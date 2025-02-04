@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
+		6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
+		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
+		6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16C2D4B5ED400FE9E22 /* TunnelKit */; };
 		6FC8D1B12D48CF8E006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
@@ -106,45 +110,10 @@
 		6FE9C3E32D49E936000E2D4F /* Shared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		6FC8D1BD2D48CF8E006107CF /* Exceptions for "TunnelExtensionmacOS" folder in "TunnelExtension-macOS" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-				PacketTunnelProvider.swift,
-			);
-			target = 6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */;
-		};
-		6FC8D1FE2D48D2B5006107CF /* Exceptions for "TunnelExtensioniOS" folder in "TunnelExtension-iOS" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-				PacketTunnelProvider.swift,
-			);
-			target = 6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		6FC1A4FF2D421C59005DF64E /* EduVPN */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = EduVPN;
-			sourceTree = "<group>";
-		};
-		6FC8D1B22D48CF8E006107CF /* TunnelExtensionmacOS */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				6FC8D1BD2D48CF8E006107CF /* Exceptions for "TunnelExtensionmacOS" folder in "TunnelExtension-macOS" target */,
-			);
-			path = TunnelExtensionmacOS;
-			sourceTree = "<group>";
-		};
-		6FC8D1F42D48D2B5006107CF /* TunnelExtensioniOS */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				6FC8D1FE2D48D2B5006107CF /* Exceptions for "TunnelExtensioniOS" folder in "TunnelExtension-iOS" target */,
-			);
-			path = TunnelExtensioniOS;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -154,6 +123,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */,
+				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
+				6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */,
+				6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -192,8 +165,6 @@
 				6FC1A4FF2D421C59005DF64E /* EduVPN */,
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
-				6FC8D1B22D48CF8E006107CF /* TunnelExtensionmacOS */,
-				6FC8D1F42D48D2B5006107CF /* TunnelExtensioniOS */,
 				6FC8D1AF2D48CF8E006107CF /* Frameworks */,
 				6FC1A4FE2D421C59005DF64E /* Products */,
 			);
@@ -333,6 +304,10 @@
 			);
 			name = EduVPN;
 			packageProductDependencies = (
+				6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */,
+				6F82E1682D4B5E9900FE9E22 /* WireGuardKit */,
+				6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */,
+				6F82E16C2D4B5ED400FE9E22 /* TunnelKit */,
 			);
 			productName = EduVPN;
 			productReference = 6FC1A4FD2D421C59005DF64E /* EduVPN.app */;
@@ -350,9 +325,6 @@
 			);
 			dependencies = (
 				6FE9C3DF2D49E6FB000E2D4F /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				6FC8D1B22D48CF8E006107CF /* TunnelExtensionmacOS */,
 			);
 			name = "TunnelExtension-macOS";
 			packageProductDependencies = (
@@ -377,9 +349,6 @@
 			);
 			dependencies = (
 				6FE9C3DD2D49E6EC000E2D4F /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				6FC8D1F42D48D2B5006107CF /* TunnelExtensioniOS */,
 			);
 			name = "TunnelExtension-iOS";
 			packageProductDependencies = (
@@ -742,13 +711,13 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6FC8D1BF2D48CFB2006107CF /* TunnelExtension.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = TunnelExtensionmacOS/TunnelExtensionmacOS.entitlements;
+				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TunnelExtensionmacOS/Info.plist;
+				INFOPLIST_FILE = TunnelExtension/Mac/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -758,7 +727,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtensionmacOS";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -771,7 +740,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6FC8D1BF2D48CFB2006107CF /* TunnelExtension.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = TunnelExtensionmacOS/TunnelExtensionmacOS.entitlements;
+				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "$(inherited)";
@@ -787,7 +756,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtensionmacOS";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -800,12 +769,12 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6FC8D1BF2D48CFB2006107CF /* TunnelExtension.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = TunnelExtensioniOS/TunnelExtensioniOS.entitlements;
+				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TunnelExtensioniOS/Info.plist;
+				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -815,7 +784,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtensioniOS";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -829,12 +798,12 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6FC8D1BF2D48CFB2006107CF /* TunnelExtension.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = TunnelExtensioniOS/TunnelExtensioniOS.entitlements;
+				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TunnelExtensioniOS/Info.plist;
+				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -844,7 +813,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtensioniOS";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -992,6 +961,26 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPNAppExtension;
+		};
+		6F82E1682D4B5E9900FE9E22 /* WireGuardKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */;
+			productName = WireGuardKit;
+		};
+		6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPN;
+		};
+		6F82E16C2D4B5ED400FE9E22 /* TunnelKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKit;
+		};
 		6FE9C3D42D49E6A7000E2D4F /* WireGuardKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */;
