@@ -5,6 +5,10 @@ import PackageDescription
 
 let package = Package(
     name: "EduVPNCommon",
+    platforms: [
+        .macOS(.v12),
+        .iOS(.v15)
+    ],
     products: [
         // Products define the executables and libraries a package produces, making them visible to other packages.
         .library(
@@ -15,10 +19,13 @@ let package = Package(
         // Targets are the basic building blocks of a package, defining a module or a test suite.
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
-            name: "EduVPNCommon"),
-        .testTarget(
-            name: "EduVPNCommonTests",
-            dependencies: ["EduVPNCommon"]
-        ),
+            name: "EduVPNCommon",
+            dependencies: ["CEduVPNCommon"]),
+        .target(
+            name: "CEduVPNCommon",
+            dependencies: [],
+            sources: ["dummy.c"],
+            publicHeadersPath: ".",
+            linkerSettings: [.linkedLibrary("eduvpn_common")]),
     ]
 )

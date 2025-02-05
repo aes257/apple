@@ -7,10 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6F6ADCDF2D5362D100B01C46 /* libeduvpn_common.so in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F6ADCDE2D5362D100B01C46 /* libeduvpn_common.so */; };
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
 		6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
 		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
 		6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16C2D4B5ED400FE9E22 /* TunnelKit */; };
+		6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6F8EF0FF2D535E60003692D3 /* EduVPNCommon */; };
 		6FC8D1B12D48CF8E006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
@@ -90,6 +92,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6F6ADCDE2D5362D100B01C46 /* libeduvpn_common.so */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libeduvpn_common.so; path = EduVPNCommon/Sources/CEduVPNCommon/libeduvpn_common.so; sourceTree = "<group>"; };
 		6FC044422D48CBB600E80B1C /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = App.xcconfig; path = xcconfig/App.xcconfig; sourceTree = "<group>"; };
 		6FC1A4FD2D421C59005DF64E /* EduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -123,8 +126,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6F6ADCDF2D5362D100B01C46 /* libeduvpn_common.so in Frameworks */,
 				6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */,
 				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
+				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
 				6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */,
 				6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */,
 			);
@@ -183,6 +188,7 @@
 		6FC8D1AF2D48CF8E006107CF /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				6F6ADCDE2D5362D100B01C46 /* libeduvpn_common.so */,
 				6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */,
 			);
 			name = Frameworks;
@@ -308,6 +314,7 @@
 				6F82E1682D4B5E9900FE9E22 /* WireGuardKit */,
 				6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */,
 				6F82E16C2D4B5ED400FE9E22 /* TunnelKit */,
+				6F8EF0FF2D535E60003692D3 /* EduVPNCommon */,
 			);
 			productName = EduVPN;
 			productReference = 6FC1A4FD2D421C59005DF64E /* EduVPN.app */;
@@ -400,6 +407,7 @@
 			packageReferences = (
 				6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */,
 				6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */,
+				6F8EF0FE2D535E60003692D3 /* XCLocalSwiftPackageReference "EduVPNCommon" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6FC1A4FE2D421C59005DF64E /* Products */;
@@ -650,6 +658,10 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/EduVPNCommon/Sources/CEduVPNCommon",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
@@ -692,6 +704,10 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/EduVPNCommon/Sources/CEduVPNCommon",
+				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
@@ -941,6 +957,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		6F8EF0FE2D535E60003692D3 /* XCLocalSwiftPackageReference "EduVPNCommon" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = EduVPNCommon;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -980,6 +1003,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
 			productName = TunnelKit;
+		};
+		6F8EF0FF2D535E60003692D3 /* EduVPNCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = EduVPNCommon;
 		};
 		6FE9C3D42D49E6A7000E2D4F /* WireGuardKit */ = {
 			isa = XCSwiftPackageProductDependency;
