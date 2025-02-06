@@ -1,0 +1,8 @@
+CEduVPNCommon enables libeduvpn_common to be imported in Swift code.
+
+When libeduvpn_common is updated, the following should be done:
+
+  - Run: make -f Makefile.update_eduvpn_common
+  - Update ./libeduvpn_common.h
+  - Update ./exports.h
+

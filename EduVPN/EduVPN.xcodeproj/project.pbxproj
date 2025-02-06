@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6F6ADCDF2D5362D100B01C46 /* libeduvpn_common.so in Frameworks */ = {isa = PBXBuildFile; fileRef = 6F6ADCDE2D5362D100B01C46 /* libeduvpn_common.so */; };
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
 		6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
 		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
@@ -17,6 +16,7 @@
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1FB2D48D2B5006107CF /* TunnelExtension-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6FE9C3C82D49E658000E2D4F /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
 		6FE9C3C92D49E658000E2D4F /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
 		6FE9C3CA2D49E665000E2D4F /* TunnelConfiguration+WgQuickConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C32D49E5F8000E2D4F /* TunnelConfiguration+WgQuickConfig.swift */; };
@@ -46,6 +46,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		6F97824D2D5B3C0D00607EF2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6F9782492D5B3B9100607EF2;
+			remoteInfo = "BuildEduVPNCommon-iOS";
+		};
 		6FC8D1B72D48CF8E006107CF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
@@ -59,6 +66,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 6FC8D1F12D48D2B5006107CF;
 			remoteInfo = TunnelExtensioniOS;
+		};
+		6FD0BC8A2D54A2A800C78717 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FD0BC862D54A27F00C78717;
+			remoteInfo = "BuildEduVPNCommon-macOS";
 		};
 		6FE9C3DC2D49E6EC000E2D4F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -92,13 +106,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		6F6ADCDE2D5362D100B01C46 /* libeduvpn_common.so */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libeduvpn_common.so; path = EduVPNCommon/Sources/CEduVPNCommon/libeduvpn_common.so; sourceTree = "<group>"; };
 		6FC044422D48CBB600E80B1C /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = App.xcconfig; path = xcconfig/App.xcconfig; sourceTree = "<group>"; };
 		6FC1A4FD2D421C59005DF64E /* EduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
 		6FC8D1BF2D48CFB2006107CF /* TunnelExtension.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = TunnelExtension.xcconfig; path = xcconfig/TunnelExtension.xcconfig; sourceTree = "<group>"; };
 		6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libeduvpn_common.a; path = EduVPNCommon/Sources/CEduVPNCommon/macosx/libeduvpn_common.a; sourceTree = "<group>"; };
 		6FE9C3B92D49E5F8000E2D4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6FE9C3BA2D49E5F8000E2D4F /* TunnelExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TunnelExtension.entitlements; sourceTree = "<group>"; };
 		6FE9C3BC2D49E5F8000E2D4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -126,7 +140,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6F6ADCDF2D5362D100B01C46 /* libeduvpn_common.so in Frameworks */,
+				6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */,
 				6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */,
 				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
@@ -188,7 +202,7 @@
 		6FC8D1AF2D48CF8E006107CF /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				6F6ADCDE2D5362D100B01C46 /* libeduvpn_common.so */,
+				6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */,
 				6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */,
 			);
 			name = Frameworks;
@@ -255,6 +269,22 @@
 /* End PBXGroup section */
 
 /* Begin PBXLegacyTarget section */
+		6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */ = {
+			isa = PBXLegacyTarget;
+			buildArgumentsString = "$(ACTION)";
+			buildConfigurationList = 6F97824C2D5B3B9100607EF2 /* Build configuration list for PBXLegacyTarget "BuildEduVPNCommon-iOS" */;
+			buildPhases = (
+			);
+			buildToolPath = make;
+			buildWorkingDirectory = "$(PROJECT_DIR)/EduVPNCommon/Sources/CEduVPNCommon";
+			dependencies = (
+			);
+			name = "BuildEduVPNCommon-iOS";
+			packageProductDependencies = (
+			);
+			passBuildSettingsInEnvironment = 1;
+			productName = "BuildEduVPNCommon-iOS";
+		};
 		6FC8D2282D48D3E8006107CF /* WireGuardGoBridge-macOS */ = {
 			isa = PBXLegacyTarget;
 			buildArgumentsString = "";
@@ -287,6 +317,22 @@
 			passBuildSettingsInEnvironment = 1;
 			productName = "WireGuardGoBridge-iOS";
 		};
+		6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */ = {
+			isa = PBXLegacyTarget;
+			buildArgumentsString = "$(ACTION)";
+			buildConfigurationList = 6FD0BC892D54A27F00C78717 /* Build configuration list for PBXLegacyTarget "BuildEduVPNCommon-macOS" */;
+			buildPhases = (
+			);
+			buildToolPath = make;
+			buildWorkingDirectory = "$(PROJECT_DIR)/EduVPNCommon/Sources/CEduVPNCommon";
+			dependencies = (
+			);
+			name = "BuildEduVPNCommon-macOS";
+			packageProductDependencies = (
+			);
+			passBuildSettingsInEnvironment = 1;
+			productName = BuildEduVPNCommon;
+		};
 /* End PBXLegacyTarget section */
 
 /* Begin PBXNativeTarget section */
@@ -302,6 +348,8 @@
 			buildRules = (
 			);
 			dependencies = (
+				6F97824E2D5B3C0D00607EF2 /* PBXTargetDependency */,
+				6FD0BC8B2D54A2A800C78717 /* PBXTargetDependency */,
 				6FC8D1B82D48CF8E006107CF /* PBXTargetDependency */,
 				6FC8D1FA2D48D2B5006107CF /* PBXTargetDependency */,
 			);
@@ -378,6 +426,9 @@
 				LastSwiftUpdateCheck = 1620;
 				LastUpgradeCheck = 1620;
 				TargetAttributes = {
+					6F9782492D5B3B9100607EF2 = {
+						CreatedOnToolsVersion = 16.2;
+					};
 					6FC1A4FC2D421C59005DF64E = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -391,6 +442,9 @@
 						CreatedOnToolsVersion = 16.2;
 					};
 					6FC8D22C2D48D94D006107CF = {
+						CreatedOnToolsVersion = 16.2;
+					};
+					6FD0BC862D54A27F00C78717 = {
 						CreatedOnToolsVersion = 16.2;
 					};
 				};
@@ -415,8 +469,10 @@
 			projectRoot = "";
 			targets = (
 				6FC1A4FC2D421C59005DF64E /* EduVPN */,
+				6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */,
 				6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */,
 				6FC8D2282D48D3E8006107CF /* WireGuardGoBridge-macOS */,
+				6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */,
 				6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */,
 				6FC8D22C2D48D94D006107CF /* WireGuardGoBridge-iOS */,
 			);
@@ -490,6 +546,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		6F97824E2D5B3C0D00607EF2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */;
+			targetProxy = 6F97824D2D5B3C0D00607EF2 /* PBXContainerItemProxy */;
+		};
 		6FC8D1B82D48CF8E006107CF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilters = (
@@ -504,6 +566,14 @@
 			target = 6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */;
 			targetProxy = 6FC8D1F92D48D2B5006107CF /* PBXContainerItemProxy */;
 		};
+		6FD0BC8B2D54A2A800C78717 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = 6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */;
+			targetProxy = 6FD0BC8A2D54A2A800C78717 /* PBXContainerItemProxy */;
+		};
 		6FE9C3DD2D49E6EC000E2D4F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 6FC8D22C2D48D94D006107CF /* WireGuardGoBridge-iOS */;
@@ -517,6 +587,35 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		6F97824A2D5B3B9100607EF2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEBUGGING_SYMBOLS = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "$(inherited)";
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				OTHER_CFLAGS = "";
+				OTHER_LDFLAGS = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		6F97824B2D5B3B9100607EF2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				OTHER_CFLAGS = "";
+				OTHER_LDFLAGS = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
 		6FC1A50A2D421C5A005DF64E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -660,7 +759,7 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/EduVPNCommon/Sources/CEduVPNCommon",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
@@ -706,7 +805,7 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
-					"$(PROJECT_DIR)/EduVPNCommon/Sources/CEduVPNCommon",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
@@ -846,7 +945,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = R2NV2FHE22;
+				DEVELOPMENT_TEAM = "$(inherited)";
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				OTHER_CFLAGS = "";
@@ -861,7 +960,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = R2NV2FHE22;
+				DEVELOPMENT_TEAM = "$(inherited)";
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -875,7 +974,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = R2NV2FHE22;
+				DEVELOPMENT_TEAM = "$(inherited)";
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				OTHER_CFLAGS = "";
@@ -890,7 +989,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = R2NV2FHE22;
+				DEVELOPMENT_TEAM = "$(inherited)";
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -898,9 +997,47 @@
 			};
 			name = Release;
 		};
+		6FD0BC872D54A27F00C78717 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEBUGGING_SYMBOLS = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "$(inherited)";
+				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				OTHER_CFLAGS = "";
+				OTHER_LDFLAGS = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		6FD0BC882D54A27F00C78717 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				OTHER_CFLAGS = "";
+				OTHER_LDFLAGS = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		6F97824C2D5B3B9100607EF2 /* Build configuration list for PBXLegacyTarget "BuildEduVPNCommon-iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F97824A2D5B3B9100607EF2 /* Debug */,
+				6F97824B2D5B3B9100607EF2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6FC1A4F82D421C59005DF64E /* Build configuration list for PBXProject "EduVPN" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -951,6 +1088,15 @@
 			buildConfigurations = (
 				6FC8D22E2D48D94D006107CF /* Debug */,
 				6FC8D22F2D48D94D006107CF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6FD0BC892D54A27F00C78717 /* Build configuration list for PBXLegacyTarget "BuildEduVPNCommon-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FD0BC872D54A27F00C78717 /* Debug */,
+				6FD0BC882D54A27F00C78717 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
