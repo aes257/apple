@@ -19,6 +19,9 @@ export CGO_ENABLED := 1
 export GOOS := $(GOOS_$(PLATFORM_NAME))
 export GOARCH := $(GOARCH_$(PLATFORM_NAME))
 
+# -tags=release is needed for libeduvpn-common to have server discovery info embedded in it
+export GOFLAGS := -tags=release
+
 EDUVPN_COMMON_OBJ_DIR := $(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)
 
 build: $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a
