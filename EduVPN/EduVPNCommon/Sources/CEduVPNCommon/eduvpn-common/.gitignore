@@ -1,0 +1,21 @@
+.vs/
+*.iml
+.idea/
+.DS_Store
+
+# locales
+/client/locales/*/out.gotext.json
+/docs/site/
+/cmd/cli/configs/
+/ci/docker/selfsigned/
+/docker/pip/out/
+
+# build output
+/eduvpn-common-cli
+/lib
+
+# coverage profile
+/common.cov
+
+# Windows resources
+/exports/resources_*.syso

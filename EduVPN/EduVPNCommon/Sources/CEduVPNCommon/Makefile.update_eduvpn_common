@@ -1,7 +1,7 @@
 # To update libeduvpn_common to a new version, change VERSION here to the version and run:
 #     make -f Makefile.update_eduvpn_common
 
-VERSION := 0.0.0
+VERSION := 2.99.0
 MINISIGN_PUBLIC_SIGNATURE := "RWQHPMlqMQmUygeB0/sVeZiHgH5E9oICMcYHk9PBUekQ98cyloCUfE9a"
 
 update: verify
