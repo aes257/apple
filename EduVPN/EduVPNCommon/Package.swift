@@ -24,7 +24,7 @@ let package = Package(
         .target(
             name: "CEduVPNCommon",
             dependencies: [],
-            sources: ["dummy.c"],
+            sources: ["shim.c"],
             publicHeadersPath: ".",
             linkerSettings: [.linkedLibrary("eduvpn_common")]),
     ]

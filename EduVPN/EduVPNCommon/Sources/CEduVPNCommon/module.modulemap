@@ -1,5 +1,5 @@
 module CEduVPNCommon {
-    umbrella header "libeduvpn_common.h"
+    umbrella header "shim.h"
     link "libeduvpn_common"
     export *
 }

@@ -4,12 +4,14 @@
 //
 
 import SwiftUI
+import EduVPNCommon
 
 @main
 struct EduVPNApp: App {
     let tunnelHandler = TunnelHandler()
     init() {
-        tunnelHandler.turnOnThenTurnOff()
+        let eduVPNCommon = EduVPNCommon.shared
+        eduVPNCommon.sayHello()
     }
     var body: some Scene {
         WindowGroup {
