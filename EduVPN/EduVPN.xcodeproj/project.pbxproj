@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
-		6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
 		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
 		6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16C2D4B5ED400FE9E22 /* TunnelKit */; };
 		6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6F8EF0FF2D535E60003692D3 /* EduVPNCommon */; };
@@ -141,7 +140,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */,
-				6F82E1692D4B5E9900FE9E22 /* WireGuardKit in Frameworks */,
 				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
 				6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */,
