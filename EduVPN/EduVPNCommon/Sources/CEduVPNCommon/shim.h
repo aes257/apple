@@ -1,3 +1,33 @@
 #include "libeduvpn_common.h"
 
+// ServerType is defined here based on
+// the declaration in eduvpn-common/types/server/server.go
+enum ServerType {
+	ServerTypeUnknown = 0,
+	ServerTypeInstituteAccess,
+	ServerTypeSecureInternet,
+	ServerTypeCustom
+};
+
+
+enum FSMState {
+	StateDeregistered = 0,
+	StateMain,
+	StateAddingServer,
+	StateOAuthStarted,
+	StateGettingConfig,
+	StateAskLocation,
+	StateAskProfile,
+	StateGotConfig,
+	StateConnecting,
+	StateConnected,
+	StateDisconnecting,
+	StateDisconnected
+};
+
 extern const char* RegisterShim(const char* name, const char* version, const char* configDirectory, StateCB cb, int debug);
+
+extern const char* AddServerShim(uintptr_t c, int _type, const char* id);
+extern const char* AddServerNonInteractiveShim(uintptr_t c, int _type, const char* id);
+extern const char* CookieReplyShim(uintptr_t c, const char* data);
+

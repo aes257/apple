@@ -1,5 +1,20 @@
 #include "shim.h"
+#include <time.h>
 
 extern const char* RegisterShim(const char* name, const char* version, const char* configDirectory, StateCB cb, int debug) {
 	return Register((char *) name, (char *) version, (char *) configDirectory, cb, debug);
 }
+
+extern const char* AddServerShim(uintptr_t c, int _type, const char* id) {
+	return AddServer(c, _type, (char *) id, 0);
+}
+
+extern const char* AddServerNonInteractiveShim(uintptr_t c, int _type, const char* id) {
+	long long currentTime = time(NULL);
+	return AddServer(c, _type, (char *) id, &currentTime);
+}
+
+extern const char* CookieReplyShim(uintptr_t c, const char* data) {
+	return CookieReply(c, (char *) data);
+}
+
