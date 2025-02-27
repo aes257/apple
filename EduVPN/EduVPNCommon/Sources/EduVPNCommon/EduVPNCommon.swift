@@ -4,6 +4,10 @@
 import CEduVPNCommon
 import Foundation
 
+public enum EduVPNCommonError: Error {
+    case error(String)
+}
+
 #if os(iOS)
 func parseAddServerResponseiOS(_ string: String) -> (UInt, URL)? {
     if let data = string.data(using: .utf8),
@@ -142,11 +146,117 @@ public class EduVPNCommon {
         }
     }
 
+    public func listServers() async throws -> Servers {
+        return try await withCheckedThrowingContinuation { continuation in
+            backgroundQueue.async {
+                let ret = ServerList()
+                let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
+                let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
+                NSLog("json string = \(jsonString)")
+                NSLog("error string = \(errorString)")
+                if errorString.isEmpty {
+                    if let jsonData = jsonString?.data(using: .utf8) {
+                        do {
+                            let servers = try JSONDecoder().decode(Servers.self, from: jsonData)
+                            continuation.resume(returning: servers)
+                        } catch {
+                            continuation.resume(throwing: error)
+                        }
+                    } else {
+                        NSLog("No json data received")
+                    }
+                } else {
+                    continuation.resume(throwing: EduVPNCommonError.error(errorString))
+                }
+            }
+        }
+    }
+
     fileprivate func cookieReply(cookie: UInt, reply: String) {
         CookieReplyShim(cookie, reply)
     }
 
     public func deregister() {
         Deregister()
+    }
+}
+
+extension EduVPNCommon {
+
+    public struct Profile: Decodable {
+        let displayName: [String:String]?
+        let isDefaultGateway: Bool
+        let priority: Int
+
+        enum CodingKeys: String, CodingKey {
+            case displayName = "display_name"
+            case isDefaultGateway = "default_gateway"
+            case priority
+        }
+    }
+
+    public struct Profiles: Decodable {
+        let map: [String:Profile]?
+        let current: String
+    }
+
+    public struct SimpleServerData: Decodable {
+        let displayName: [String: String]?
+        let identifier: String
+        let profiles: Profiles
+
+        enum CodingKeys: String, CodingKey {
+            case displayName = "display_name"
+            case identifier
+            case profiles
+        }
+    }
+
+    public struct InsituteAccessServerData: Decodable {
+        let displayName: [String: String]?
+        let identifier: String
+        let profiles: Profiles
+        let supportContacts: [String]?
+        let isDelisted: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case displayName = "display_name"
+            case identifier
+            case profiles
+            case supportContacts = "support_contacts"
+            case isDelisted = "delisted"
+        }
+    }
+
+    public struct SecureInternetServerData: Decodable {
+        let displayName: [String: String]?
+        let identifier: String
+        let profiles: Profiles
+        let countryCode: String
+        let locations: [String]?
+        let supportContacts: [String]?
+        let isDelisted: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case displayName = "display_name"
+            case identifier
+            case profiles
+            case countryCode = "country_code"
+            case locations
+            case supportContacts = "support_contacts"
+            case isDelisted = "delisted"
+        }
+    }
+
+    public struct Servers: Decodable {
+        let instituteAccessServers: [InsituteAccessServerData]?
+        let secureInternetServer: SecureInternetServerData?
+        let customServers: [SimpleServerData]?
+
+        enum CodingKeys: String, CodingKey {
+            case instituteAccessServers = "institute_access_servers"
+            case secureInternetServer = "secure_internet_server"
+            case customServers = "custom_servers"
+        }
     }
 }
