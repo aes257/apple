@@ -9,6 +9,9 @@
 
 APP_NAME = "Let’s Connect!"
 
+EDUVPN_CLIENT_ID_MACOS = org.letsconnect-vpn.app.macos
+EDUVPN_CLIENT_ID_IOS = org.letsconnect-vpn.app.ios
+
 DEVELOPMENT_TEAM = <team_id>
 
 APP_ID_MACOS = <app_id>

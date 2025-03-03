@@ -9,6 +9,9 @@
 
 APP_NAME = eduVPN
 
+EDUVPN_CLIENT_ID_MACOS = org.eduvpn.app.macos
+EDUVPN_CLIENT_ID_IOS = org.eduvpn.app.ios
+
 DEVELOPMENT_TEAM = <team_id>
 
 APP_ID_MACOS = <app_id>
