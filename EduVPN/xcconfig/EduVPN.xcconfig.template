@@ -1,0 +1,15 @@
+//
+//  EduVPN.xcconfig
+//  eduVPN
+//
+// Set this as the xcconfig for the app target in Xcode
+// to build the EduVPN app
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = eduVPN
+
+DEVELOPMENT_TEAM = <team_id>
+
+APP_ID_MACOS = <app_id>
+APP_ID_IOS = <app_id>

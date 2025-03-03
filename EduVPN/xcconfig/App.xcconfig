@@ -1,9 +1,0 @@
-//
-//  App.xcconfig
-//  eduVPN
-//
-
-// Set this as the xcconfig for the app target in Xcode
-
-#include "Developer.xcconfig"
-#include "AppVersion.xcconfig"
