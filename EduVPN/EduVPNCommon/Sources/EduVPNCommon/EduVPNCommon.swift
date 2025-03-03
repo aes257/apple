@@ -67,6 +67,8 @@ public class EduVPNCommon {
 
     private let backgroundQueue = DispatchQueue(label: "EduVPNCommonBackgroundQueue", qos: .background)
 
+    public let clientId: String
+
     public enum ServerType {
         case instituteAccess
         case secureInternet
@@ -107,11 +109,17 @@ public class EduVPNCommon {
         let appStoragePath = appStorageURL?.path ?? ""
 
         #if os(macOS)
-        let name = "org.eduvpn.app.macos"
+        let clientIdKey = "EDUVPN_CLIENT_ID_MACOS"
         #elseif os(iOS)
-        let name = "org.eduvpn.app.ios"
+        let clientIdKey = "EDUVPN_CLIENT_ID_IOS"
         #endif
-        register(name: name, version: appVersion, configDirectory: appStoragePath)
+
+        guard let clientId = (Bundle.main.infoDictionary?[clientIdKey] as? String) else {
+            fatalError("\(clientIdKey) is not configured in xcconfig")
+        }
+
+        self.clientId = clientId
+        register(name: clientId, version: appVersion, configDirectory: appStoragePath)
     }
 
     private func register(name: String, version: String, configDirectory: String) {
