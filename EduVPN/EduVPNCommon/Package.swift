@@ -20,7 +20,8 @@ let package = Package(
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "EduVPNCommon",
-            dependencies: ["CEduVPNCommon"]),
+            dependencies: ["CEduVPNCommon"],
+            sources: ["EduVPNCommon.swift", "Crypto.swift"]),
         .target(
             name: "CEduVPNCommon",
             dependencies: [],
