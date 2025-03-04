@@ -105,8 +105,22 @@ public class EduVPNCommon {
         #if os(macOS)
         appStorageURL?.appendPathComponent(appBundleId)
         #endif
-        appStorageURL?.appendPathComponent("eduvpn_common")
-        let appStoragePath = appStorageURL?.path ?? ""
+
+        var eduVPNCommonStorageURL = appStorageURL
+        eduVPNCommonStorageURL?.appendPathComponent("eduvpn_common")
+
+        var eduVPNCommonConfigStorageURL = eduVPNCommonStorageURL
+        eduVPNCommonConfigStorageURL?.appendPathComponent("config_and_state")
+
+        var eduVPNCommonTokenStorageURL = eduVPNCommonStorageURL
+        eduVPNCommonTokenStorageURL?.appendPathComponent("tokens")
+
+        if let eduVPNCommonTokenStorageURL = eduVPNCommonTokenStorageURL {
+            try? FileManager.default.createDirectory(at: eduVPNCommonTokenStorageURL,
+                                                     withIntermediateDirectories: true)
+        }
+
+        let eduVPNCommonConfigStoragePath: String = eduVPNCommonConfigStorageURL?.path ?? ""
 
         #if os(macOS)
         let clientIdKey = "EDUVPN_CLIENT_ID_MACOS"
@@ -119,7 +133,7 @@ public class EduVPNCommon {
         }
 
         self.clientId = clientId
-        register(name: clientId, version: appVersion, configDirectory: appStoragePath)
+        register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
     }
 
     private func register(name: String, version: String, configDirectory: String) {
