@@ -10,13 +10,8 @@ enum CryptoError: Error {
     case keyCreationFailed
 }
 
-@MainActor
 internal class Crypto {
-    static var shared: Crypto {
-        return self.sharedInstance
-    }
-
-    private static let sharedInstance = Crypto()
+    nonisolated(unsafe) static let shared = Crypto()
 
     private let keyName = "disk_storage_key"
 

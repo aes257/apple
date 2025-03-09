@@ -27,11 +27,10 @@ struct EduVPNApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-            Button("List") {
+            Button("Add") {
                 Task {
-                    let servers = try? await eduVPNCommon.listServers()
-                    NSLog("servers = \(servers)")
-                    NSLog("List servers completed")
+                    try? await eduVPNCommon.addServer(serverType: .custom, url: URL(string: "https://vpn.spoor.nu")!)
+                    NSLog("Add server completed")
                 }
             }
         }

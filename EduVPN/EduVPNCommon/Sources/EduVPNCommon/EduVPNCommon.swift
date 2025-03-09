@@ -59,6 +59,26 @@ public protocol EduVPNCommonOAuthDelegate: Sendable {
     #endif
 }
 
+func appStorageURL() -> URL? {
+    let appBundleId: String = Bundle.main.bundleIdentifier ?? ""
+    var storageURL = try? FileManager.default.url(for: .applicationSupportDirectory,
+                                                  in: .userDomainMask,
+                                                  appropriateFor: nil, create: true)
+    #if os(macOS)
+    storageURL?.appendPathComponent(appBundleId)
+    #endif
+
+    return storageURL
+}
+
+func eduVPNCommonConfigStorageURL() -> URL? {
+    appStorageURL()?.appendingPathComponent("eduvpn_common")
+}
+
+func eduVPNCommonTokenStorageURL() -> URL? {
+    appStorageURL()?.appendingPathComponent("tokens")
+}
+
 @MainActor
 public class EduVPNCommon {
     public static let shared = EduVPNCommon()
@@ -69,7 +89,7 @@ public class EduVPNCommon {
 
     public let clientId: String
 
-    public enum ServerType {
+    public enum ServerType: String {
         case instituteAccess
         case secureInternet
         case custom
@@ -81,6 +101,15 @@ public class EduVPNCommon {
           case .custom: return ServerTypeCustom
           }
         }
+
+        init(_ interfaceServerType: CEduVPNCommon.ServerType) {
+            switch interfaceServerType {
+            case ServerTypeInstituteAccess: self = .instituteAccess
+            case ServerTypeSecureInternet: self = .secureInternet
+            case ServerTypeCustom: self = .custom
+            default: self = .custom
+            }
+        }
     }
 
     struct OAuthStartedData: Codable {
@@ -90,6 +119,85 @@ public class EduVPNCommon {
         var oAuthURL: URL? { URL(string: data) }
     }
 
+    nonisolated(unsafe) let tokenSetter: @convention(c) (UnsafePointer<CChar>?, Int32, UnsafePointer<CChar>?) -> () = {
+        serverIdCStr, serverTypeRawValue, tokensCStr in
+
+        guard let serverIdCStr = serverIdCStr else { return }
+        let serverId = String(cString: serverIdCStr)
+        let serverType = ServerType(CEduVPNCommon.ServerType(UInt32(serverTypeRawValue)))
+        guard let tokensCStr = tokensCStr else { return }
+        let tokensJSON = String(cString: tokensCStr)
+        guard let tokensJSONData = tokensJSON.data(using: .utf8) else { return }
+        var tokenStorageDirectoryURL = eduVPNCommonTokenStorageURL()?.appendingPathComponent(serverType.rawValue)
+
+        if let tokenStorageDirectoryURL = tokenStorageDirectoryURL {
+
+            // Create the directory to hold the encrypted tokens file
+            let fileManager = FileManager.default
+            let isDirectoryExists: Bool = {
+                var isDirectory: ObjCBool = false
+                if fileManager.fileExists(atPath: tokenStorageDirectoryURL.path, isDirectory: &isDirectory) {
+                    if isDirectory.boolValue == true {
+                        return true
+                    } else {
+                        try? fileManager.removeItem(at: tokenStorageDirectoryURL)
+                        return false
+                    }
+                } else {
+                    return false
+                }
+            }()
+            if !isDirectoryExists {
+                do {
+                    try fileManager.createDirectory(at: tokenStorageDirectoryURL, withIntermediateDirectories: true)
+                } catch {
+                    NSLog("Error creating directory \(tokenStorageDirectoryURL): \(error)")
+                }
+            }
+
+            // Encrypt the tokens
+            guard let encryptedData = try? Crypto.shared.encrypt(data: tokensJSONData) else { return }
+
+            // Write the encrypted tokens to file
+            let percentEncodedId = serverId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "invalid_server_id"
+            var tokenStorageFileURL = tokenStorageDirectoryURL.appendingPathComponent("\(percentEncodedId).bin")
+            do {
+                try encryptedData.write(to: tokenStorageFileURL, options: [.atomic])
+            } catch {
+                NSLog("Error writing encrypted tokens to file \(tokenStorageFileURL): \(error)")
+            }
+        }
+
+        return
+    }
+
+    nonisolated(unsafe) let tokenGetter: @convention(c) (UnsafePointer<CChar>?, Int32, UnsafeMutablePointer<CChar>?, Int) -> () = {
+        serverIdCStr, serverTypeRawValue, out, len in
+        var serverId: String? = nil
+        if let serverIdCStr = serverIdCStr {
+            serverId = String(cString: serverIdCStr)
+        }
+        if let serverId = serverId {
+            let serverType = ServerType(CEduVPNCommon.ServerType(UInt32(serverTypeRawValue)))
+            let percentEncodedId = serverId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "invalid_server_id"
+            var tokenStorageFileURL = eduVPNCommonTokenStorageURL()?
+                .appendingPathComponent(serverType.rawValue)
+                .appendingPathComponent("\(percentEncodedId).bin")
+            if let tokenStorageFileURL = tokenStorageFileURL {
+                do {
+                    let encryptedData = try Data(contentsOf: tokenStorageFileURL)
+                    let decryptedData = try Crypto.shared.decrypt(data: encryptedData)
+                    if let decryptedData = decryptedData, len >= decryptedData.count {
+                        decryptedData.copyBytes(to: UnsafeMutableRawBufferPointer(start: out, count: Int(len)))
+                    }
+                } catch {
+                    NSLog("Error reading and decrypting tokens from file \(tokenStorageFileURL): \(error)")
+                }
+            }
+        }
+
+    }
+
     #if DEBUG
     let debug: Int32 = 1
     #else
@@ -97,30 +205,8 @@ public class EduVPNCommon {
     #endif
 
     init() {
-        let appBundleId: String = Bundle.main.bundleIdentifier ?? ""
         let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
-        var appStorageURL = try? FileManager.default.url(for: .applicationSupportDirectory,
-                                                         in: .userDomainMask,
-                                                         appropriateFor: nil, create: true)
-        #if os(macOS)
-        appStorageURL?.appendPathComponent(appBundleId)
-        #endif
-
-        var eduVPNCommonStorageURL = appStorageURL
-        eduVPNCommonStorageURL?.appendPathComponent("eduvpn_common")
-
-        var eduVPNCommonConfigStorageURL = eduVPNCommonStorageURL
-        eduVPNCommonConfigStorageURL?.appendPathComponent("config_and_state")
-
-        var eduVPNCommonTokenStorageURL = eduVPNCommonStorageURL
-        eduVPNCommonTokenStorageURL?.appendPathComponent("tokens")
-
-        if let eduVPNCommonTokenStorageURL = eduVPNCommonTokenStorageURL {
-            try? FileManager.default.createDirectory(at: eduVPNCommonTokenStorageURL,
-                                                     withIntermediateDirectories: true)
-        }
-
-        let eduVPNCommonConfigStoragePath: String = eduVPNCommonConfigStorageURL?.path ?? ""
+        let eduVPNCommonConfigStoragePath: String = eduVPNCommonConfigStorageURL()?.path ?? ""
 
         #if os(macOS)
         let clientIdKey = "EDUVPN_CLIENT_ID_MACOS"
@@ -133,7 +219,9 @@ public class EduVPNCommon {
         }
 
         self.clientId = clientId
+
         register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
+        setTokenHandlers()
     }
 
     private func register(name: String, version: String, configDirectory: String) {
@@ -148,6 +236,14 @@ public class EduVPNCommon {
                 }
             }
         }
+    }
+
+    private func setTokenHandlers() {
+        if let retCStr = SetTokenHandler(self.tokenGetter, self.tokenSetter) {
+            let retStr = String(cString: retCStr)
+            NSLog("SetTokenHandler said: \(retStr)")
+        }
+        NSLog("SetTokenHandler finished")
     }
 
     public func addServer(serverType: ServerType, url: URL) async throws {
@@ -220,6 +316,18 @@ extension EduVPNCommon {
     public struct Profiles: Decodable {
         let map: [String:Profile]?
         let current: String
+    }
+
+    public struct Tokens: Decodable {
+        let accessToken: String
+        let refreshToken: String
+        let expiresAt: Int64
+
+        enum CodingKeys: String, CodingKey {
+            case accessToken = "access_token"
+            case refreshToken = "refresh_token"
+            case expiresAt = "expires_at"
+        }
     }
 
     public struct SimpleServerData: Decodable {
