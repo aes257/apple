@@ -26,7 +26,7 @@ struct EduVPNApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainView()
             Button("Add") {
                 Task {
                     try? await eduVPNCommon.addServer(serverType: .custom, url: URL(string: "https://vpn.spoor.nu")!)
