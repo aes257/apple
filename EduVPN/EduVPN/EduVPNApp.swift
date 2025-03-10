@@ -15,5 +15,6 @@ struct EduVPNApp: App {
         WindowGroup {
             MainView()
         }
+        .windowToolbarStyle(.expanded)
     }
 }

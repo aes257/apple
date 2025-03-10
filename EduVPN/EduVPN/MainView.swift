@@ -21,24 +21,40 @@ struct MainView: View {
     @State var webAuthSession: ASWebAuthenticationSession?
     #endif
 
+    @ObservedObject var viewModel: AddedServersViewModel
+
     init() {
+        viewModel = AddedServersViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = self
     }
 
+    @State private var path = NavigationPath()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-            Button("Add") {
-                Task {
-                    try? await eduVPNCommon.addServer(serverType: .custom, url: URL(string: "https://vpn.spoor.nu")!)
-                    NSLog("Add server completed")
+        NavigationStack(path: $path) {
+            List(viewModel.sections) { section in
+                Section(section.title) {
+                    ForEach(section.servers) { server in
+                        NavigationLink(value: server) {
+                            Label(server.displayName, systemImage: "chevron.right")
+                                .labelStyle(.titleOnly)
+                        }
+                    }
+                }
+            }
+            .navigationDestination(for: AddedServersViewModel.Server.self) { server in
+                ServerDetailView(server: server)
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                if path.count == 0 {
+                    Button("Add", systemImage: "plus") {
+                        NSLog("add server")
+                    }
                 }
             }
         }
-        .padding()
     }
 }
 

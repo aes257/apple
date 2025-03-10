@@ -110,6 +110,14 @@ public class EduVPNCommon {
             default: self = .custom
             }
         }
+
+        public var description: String {
+            switch self {
+            case .instituteAccess: "Institute Access"
+            case .secureInternet: "Secure Internet"
+            case .custom: "Custom Servers"
+            }
+        }
     }
 
     struct OAuthStartedData: Codable {
@@ -301,7 +309,7 @@ public class EduVPNCommon {
 
 extension EduVPNCommon {
 
-    public struct Profile: Decodable {
+    public struct Profile: Decodable, Sendable {
         let displayName: [String:String]?
         let isDefaultGateway: Bool
         let priority: Int
@@ -313,7 +321,7 @@ extension EduVPNCommon {
         }
     }
 
-    public struct Profiles: Decodable {
+    public struct Profiles: Decodable, Sendable {
         let map: [String:Profile]?
         let current: String
     }
@@ -330,10 +338,10 @@ extension EduVPNCommon {
         }
     }
 
-    public struct SimpleServerData: Decodable {
-        let displayName: [String: String]?
-        let identifier: String
-        let profiles: Profiles
+    public struct SimpleServerData: Decodable, Sendable {
+        public let displayName: [String: String]?
+        public let identifier: String
+        public let profiles: Profiles
 
         enum CodingKeys: String, CodingKey {
             case displayName = "display_name"
@@ -342,12 +350,12 @@ extension EduVPNCommon {
         }
     }
 
-    public struct InsituteAccessServerData: Decodable {
-        let displayName: [String: String]?
-        let identifier: String
-        let profiles: Profiles
-        let supportContacts: [String]?
-        let isDelisted: Bool
+    public struct InsituteAccessServerData: Decodable, Sendable {
+        public let displayName: [String: String]?
+        public let identifier: String
+        public let profiles: Profiles
+        public let supportContacts: [String]?
+        public let isDelisted: Bool
 
         enum CodingKeys: String, CodingKey {
             case displayName = "display_name"
@@ -358,14 +366,14 @@ extension EduVPNCommon {
         }
     }
 
-    public struct SecureInternetServerData: Decodable {
-        let displayName: [String: String]?
-        let identifier: String
-        let profiles: Profiles
-        let countryCode: String
-        let locations: [String]?
-        let supportContacts: [String]?
-        let isDelisted: Bool
+    public struct SecureInternetServerData: Decodable, Sendable {
+        public let displayName: [String: String]?
+        public let identifier: String
+        public let profiles: Profiles
+        public let countryCode: String
+        public let locations: [String]?
+        public let supportContacts: [String]?
+        public let isDelisted: Bool
 
         enum CodingKeys: String, CodingKey {
             case displayName = "display_name"
@@ -378,10 +386,10 @@ extension EduVPNCommon {
         }
     }
 
-    public struct Servers: Decodable {
-        let instituteAccessServers: [InsituteAccessServerData]?
-        let secureInternetServer: SecureInternetServerData?
-        let customServers: [SimpleServerData]?
+    public struct Servers: Decodable, Sendable {
+        public let instituteAccessServers: [InsituteAccessServerData]?
+        public let secureInternetServer: SecureInternetServerData?
+        public let customServers: [SimpleServerData]?
 
         enum CodingKeys: String, CodingKey {
             case instituteAccessServers = "institute_access_servers"
