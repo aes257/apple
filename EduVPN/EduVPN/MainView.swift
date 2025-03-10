@@ -45,12 +45,23 @@ struct MainView: View {
             .navigationDestination(for: AddedServersViewModel.Server.self) { server in
                 ServerDetailView(server: server)
             }
+            .navigationDestination(for: String.self) { linkName in
+                if linkName == "add" {
+                    AddServerView(
+                        eduVPNCommon: self.eduVPNCommon,
+                        dismissWith: {
+                            path.removeLast()
+                            self.viewModel.update()
+                        }
+                    )
+                }
+            }
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if path.count == 0 {
                     Button("Add", systemImage: "plus") {
-                        NSLog("add server")
+                        path.append(String("add"))
                     }
                 }
             }
