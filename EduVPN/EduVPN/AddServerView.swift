@@ -23,6 +23,7 @@ struct AddServerView: View {
                 .onSubmit {
                     addServer()
                 }
+                .padding()
             Button("Add Server") {
                 addServer()
             }
