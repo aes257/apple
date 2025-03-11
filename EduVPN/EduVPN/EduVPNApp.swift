@@ -15,6 +15,8 @@ struct EduVPNApp: App {
         WindowGroup {
             MainView()
         }
+        #if os(macOS)
         .windowToolbarStyle(.expanded)
+        #endif
     }
 }
