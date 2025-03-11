@@ -8,12 +8,6 @@ OBJROOT ?= lib
 
 GOOS_macosx := darwin
 GOOS_iphoneos := ios
-GOARCH_macosx := $(NATIVE_ARCH)
-GOARCH_iphoneos := arm64
-
-# FIXME: Currently, the lib is built in macos for only the native arch.
-#        This is fine for debug builds, but for release, we should
-#        build for both amd64 and arm64 and merge them with lipo.
 
 export CGO_ENABLED := 1
 export GOOS := $(GOOS_$(PLATFORM_NAME))
@@ -27,9 +21,17 @@ EDUVPN_COMMON_OBJ_DIR := $(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)
 build: $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a
 install: $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a
 
-$(EDUVPN_COMMON_OBJ_DIR):
-	mkdir -p $@
+$(OBJROOT)/libeduvpn_common/macosx/libeduvpn_common.a:
+	mkdir -p $(OBJROOT)/libeduvpn_common/macosx
+	echo "Building libeduvpn_common for $(PLATFORM_NAME) (GOOS: $(GOOS), GOARCH: amd64)"
+	cd eduvpn-common && GOARCH=amd64 go build -v -o $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common_amd64.a -buildmode=c-archive ./exports
+	echo "Building libeduvpn_common for $(PLATFORM_NAME) (GOOS: $(GOOS), GOARCH: arm64)"
+	cd eduvpn-common && GOARCH=arm64 go build -v -o $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common_arm64.a -buildmode=c-archive ./exports
+	echo "Merging libeduvpn_common archives for $(PLATFORM_NAME) with lipo"
+	cd eduvpn-common && lipo -create -output "$@" $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common_amd64.a $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common_arm64.a
 
-$(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a: $(EDUVPN_COMMON_OBJ_DIR)
-	echo "Building libeduvpn_common for $(PLATFORM_NAME) (GOOS: $(GOOS), GOARCH: $(GOARCH))"
-	cd eduvpn-common && go build -v -o $@ -buildmode=c-archive ./exports
+
+$(OBJROOT)/libeduvpn_common/iphoneos/libeduvpn_common.a:
+	mkdir -p $(OBJROOT)/libeduvpn_common/iphoneos
+	echo "Building libeduvpn_common for $(PLATFORM_NAME) (GOOS: $(GOOS), GOARCH: arm64)"
+	cd eduvpn-common && GOARCH=arm64 go build -v -o $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a -buildmode=c-archive ./exports
