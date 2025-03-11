@@ -25,6 +25,7 @@ export GOFLAGS := -tags=release
 EDUVPN_COMMON_OBJ_DIR := $(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)
 
 build: $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a
+install: $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a
 
 $(EDUVPN_COMMON_OBJ_DIR):
 	mkdir -p $@
