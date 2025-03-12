@@ -13,6 +13,14 @@ class AddedServersViewModel: ObservableObject {
         case secureInternetServer(EduVPNCommon.SecureInternetServerData)
         case customServer(EduVPNCommon.SimpleServerData)
 
+        var serverType: EduVPNCommon.ServerType {
+            switch self {
+            case .instituteAccessServer: return .instituteAccess
+            case .secureInternetServer: return .secureInternet
+            case .customServer: return .custom
+            }
+        }
+
         var serverId: String {
             switch self {
             case .instituteAccessServer(let serverData):
@@ -43,6 +51,28 @@ class AddedServersViewModel: ObservableObject {
                 serverData.supportContacts?.joined(separator: ", ") ?? ""
             case .customServer(_):
                 ""
+            }
+        }
+
+        var profiles: EduVPNCommon.Profiles {
+            switch self {
+            case .instituteAccessServer(let serverData):
+                serverData.profiles
+            case .secureInternetServer(let serverData):
+                serverData.profiles
+            case .customServer(let serverData):
+                serverData.profiles
+            }
+        }
+
+        public var isDelisted: Bool {
+            switch self {
+            case .instituteAccessServer(let serverData):
+                serverData.isDelisted
+            case .secureInternetServer(let serverData):
+                serverData.isDelisted
+            case .customServer(let serverData):
+                false
             }
         }
 
