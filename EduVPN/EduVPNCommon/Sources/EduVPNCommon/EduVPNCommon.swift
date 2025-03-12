@@ -8,16 +8,12 @@ public enum EduVPNCommonError: Error {
     case error(String)
 }
 
-#if os(iOS)
-func parseAddServerResponseiOS(_ string: String) -> (UInt, URL)? {
-    if let data = string.data(using: .utf8),
-       let decoded = try? JSONDecoder().decode(EduVPNCommon.OAuthStartedData.self, from: data),
-       let oAuthURL = decoded.oAuthURL {
-        return (decoded.cookie, oAuthURL)
+func parseJSON<T: Decodable>(_ string: String, as: T.Type) -> T? {
+    if let data = string.data(using: .utf8) {
+       return try? JSONDecoder().decode(T.self, from: data)
     }
     return nil
 }
-#endif
 
 func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPointer?) -> Int32 {
     NSLog("stateCB oldState \(oldState) newState \(newState)")
@@ -38,12 +34,24 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                 delegate.openOAuthURL(url)
             }
             #elseif os(iOS)
-            if let (cookie, url) = parseAddServerResponseiOS(contextString ?? "") {
-                if let callbackURL = await delegate.openOAuthURL(url) {
-                    await eduVPNCommon.cookieReply(cookie: cookie, reply: callbackURL.absoluteString)
-                }
+            if let contextString = contextString,
+               let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self),
+               let oAuthURL = parsedData.oAuthURL,
+               let callbackURL = await delegate.openOAuthURL(oAuthURL) {
+                await eduVPNCommon.cookieReply(cookie: parsedData.cookie, reply: callbackURL.absoluteString)
             }
             #endif
+        case StateAskProfile:
+            if let contextString = contextString,
+               let parsedData = parseJSON(contextString, as: EduVPNCommon.AskProfileData.self) {
+                if let serverDelegate = await eduVPNCommon.serverDelegate {
+                    let profiles = parsedData.data
+                    NSLog("stateCB: profiles = \(profiles)")
+                    let selected = await serverDelegate.askForProfileSelection(profiles: profiles)
+                    NSLog("stateCB: selected = \(selected)")
+                    await eduVPNCommon.cookieReply(cookie: parsedData.cookie, reply: selected)
+                }
+            }
         default:
             break
         }
@@ -57,6 +65,10 @@ public protocol EduVPNCommonOAuthDelegate: Sendable {
     #elseif os(iOS)
     func openOAuthURL(_ url: URL) async -> URL?
     #endif
+}
+
+public protocol EduVPNCommonServerDelegate: AnyObject, Sendable {
+    func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String
 }
 
 func appStorageURL() -> URL? {
@@ -84,12 +96,13 @@ public class EduVPNCommon {
     public static let shared = EduVPNCommon()
 
     public var delegate: EduVPNCommonOAuthDelegate? = nil
+    weak public var serverDelegate: EduVPNCommonServerDelegate? = nil
 
     private let backgroundQueue = DispatchQueue(label: "EduVPNCommonBackgroundQueue", qos: .background)
 
     public let clientId: String
 
-    public enum ServerType: String {
+    public enum ServerType: String, Sendable {
         case instituteAccess
         case secureInternet
         case custom
@@ -125,6 +138,36 @@ public class EduVPNCommon {
         let cookie: UInt
         let data: String
         var oAuthURL: URL? { URL(string: data) }
+    }
+
+    struct AskProfileData: Decodable {
+        let cookie: UInt
+        let data: Profiles
+    }
+
+    enum VPNProtocol: Int8, Decodable {
+        case unknown
+        case openVPN
+        case wireguard
+        case wireguardProxy
+    }
+
+    public struct VPNConfigInfo: Decodable, Sendable {
+        let config: String
+        let vpnProtocolId: UInt32
+        let isDefaultGateway: Bool
+        let shouldFailover: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case config
+            case vpnProtocolId = "protocol"
+            case isDefaultGateway = "default_gateway"
+            case shouldFailover = "should_failover"
+        }
+
+        var vpnProtocol: EduVPNCommon.VPNProtocol? {
+            VPNProtocol(rawValue: Int8(self.vpnProtocolId))
+        }
     }
 
     nonisolated(unsafe) let tokenSetter: @convention(c) (UnsafePointer<CChar>?, Int32, UnsafePointer<CChar>?) -> () = {
@@ -298,8 +341,31 @@ public class EduVPNCommon {
         }
     }
 
+    public func getConfig(serverType: ServerType, serverId: String) async throws -> VPNConfigInfo {
+        let cookie = CookieNew()
+        let interfaceServerType = serverType.interfaceServerType
+        return try await withCheckedThrowingContinuation { continuation in
+            backgroundQueue.async {
+                serverId.withCString { serverIdCStr in
+                    let ret = GetConfigShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr, 0, 0)
+                    let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
+                    let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
+                    if let jsonString = jsonString {
+                        if let vpnConfigInfo = parseJSON(jsonString, as: VPNConfigInfo.self) {
+                            continuation.resume(returning: vpnConfigInfo)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fileprivate func cookieReply(cookie: UInt, reply: String) {
-        CookieReplyShim(cookie, reply)
+        if let retCStr = CookieReplyShim(cookie, reply) {
+            let retStr = String(cString: retCStr)
+            NSLog("CookieReply said: \(retStr)")
+        }
+        NSLog("CookieReply finished")
     }
 
     public func deregister() {
@@ -309,21 +375,27 @@ public class EduVPNCommon {
 
 extension EduVPNCommon {
 
-    public struct Profile: Decodable, Sendable {
-        let displayName: [String:String]?
-        let isDefaultGateway: Bool
-        let priority: Int
+    public struct Profile: Decodable, Sendable, Equatable {
+        public let displayName: [String:String]?
+        public let isDefaultGateway: Bool
+        public let priority: Int
 
         enum CodingKeys: String, CodingKey {
             case displayName = "display_name"
             case isDefaultGateway = "default_gateway"
             case priority
         }
+
+        public init(displayName: [String : String]?, isDefaultGateway: Bool, priority: Int) {
+            self.displayName = displayName
+            self.isDefaultGateway = isDefaultGateway
+            self.priority = priority
+        }
     }
 
     public struct Profiles: Decodable, Sendable {
-        let map: [String:Profile]?
-        let current: String
+        public let map: [String:Profile]?
+        public let current: String
     }
 
     public struct Tokens: Decodable {

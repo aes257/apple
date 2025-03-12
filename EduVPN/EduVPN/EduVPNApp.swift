@@ -13,7 +13,9 @@ struct EduVPNApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainView()
+            MainView(
+                viewModel: MainViewModel(eduVPNCommon: EduVPNCommon.shared)
+            )
         }
         #if os(macOS)
         .windowToolbarStyle(.expanded)

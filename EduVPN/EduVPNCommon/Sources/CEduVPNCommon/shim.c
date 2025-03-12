@@ -18,3 +18,7 @@ extern const char* CookieReplyShim(uintptr_t c, const char* data) {
 	return CookieReply(c, (char *) data);
 }
 
+extern struct GetConfig_return GetConfigShim(uintptr_t c, int _type, const char* id, int pTCP, int startup) {
+	return GetConfig(c, _type, id, pTCP, startup);
+}
+

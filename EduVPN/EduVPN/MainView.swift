@@ -21,11 +21,11 @@ struct MainView: View {
     @State var webAuthSession: ASWebAuthenticationSession?
     #endif
 
-    @ObservedObject var viewModel: AddedServersViewModel
+    @ObservedObject var viewModel: MainViewModel
 
-    init() {
-        viewModel = AddedServersViewModel(eduVPNCommon: eduVPNCommon)
-        eduVPNCommon.delegate = self
+    init(viewModel: MainViewModel) {
+        self.viewModel = viewModel
+        viewModel.eduVPNCommon.delegate = self
     }
 
     @State private var path = NavigationPath()
@@ -42,8 +42,12 @@ struct MainView: View {
                     }
                 }
             }
-            .navigationDestination(for: AddedServersViewModel.Server.self) { server in
-                ServerDetailView(server: server)
+            .navigationDestination(for: Server.self) { server in
+                ServerDetailView(
+                    viewModel: ServerDetailViewModel(
+                        server: server, eduVPNCommon: self.eduVPNCommon
+                    )
+                )
             }
             .navigationDestination(for: String.self) { linkName in
                 if linkName == "add" {
@@ -115,8 +119,3 @@ class ASWebAuthenticationPresentationContextProvider: NSObject, ASWebAuthenticat
     }
 }
 #endif
-
-
-#Preview {
-    MainView()
-}
