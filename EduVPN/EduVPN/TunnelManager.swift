@@ -1,0 +1,156 @@
+//
+//  TunnelManager.swift
+//  EduVPN
+//
+
+import EduVPNCommon
+import NetworkExtension
+import os.log
+import TunnelKit
+import TunnelKitOpenVPN
+import TunnelKitOpenVPNManager
+import TunnelKitManager
+
+enum TunnelManagerError: Error {
+    case tunnelProviderManagerIsUninitialized
+    case unsupportedVPNProtocol(protocolName: String)
+    case cannotStartTunnel
+    case cannotStopTunnel
+    case cannotSendMessageWhenNotConnected
+    case receivedEmptyMessageResponse
+}
+
+@MainActor
+class TunnelManager: ObservableObject {
+
+    struct CurrentServerInfo {
+        let serverType: EduVPNCommon.ServerType
+        let serverId: String
+        let profileId: String
+    }
+
+    @Published var connectionStatus: NEVPNStatus = .invalid
+
+    private var tunnelProviderManager: NETunnelProviderManager?
+    private var statusObservationToken: AnyObject?
+
+    static func create() async throws -> TunnelManager {
+        let tpManagers = try await NETunnelProviderManager.loadAllFromPreferences()
+        let tpManager = tpManagers.first ?? NETunnelProviderManager()
+        return TunnelManager(tunnelProviderManager: tpManager)
+    }
+
+    private init(tunnelProviderManager: NETunnelProviderManager) {
+        self.tunnelProviderManager = tunnelProviderManager
+        startObservingTunnelStatus()
+    }
+
+    public func currentServerInfo() -> CurrentServerInfo? {
+        guard let tunnelProviderProtocol = tunnelProviderManager?.protocolConfiguration as? NETunnelProviderProtocol,
+              let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
+              let stringValue = providerConfiguration[ProviderConfigurationKeys.serverType.rawValue] as? String,
+              let serverType = EduVPNCommon.ServerType(rawValue: stringValue),
+              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String,
+              let profileId = providerConfiguration[ProviderConfigurationKeys.profileId.rawValue] as? String
+        else {
+            return nil
+        }
+        return CurrentServerInfo(
+            serverType: serverType,
+            serverId: serverId,
+            profileId: profileId
+        )
+    }
+
+    func isVPNOn() -> Bool {
+        tunnelProviderManager?.isOnDemandEnabled ?? false
+    }
+
+    func startObservingTunnelStatus() {
+        statusObservationToken = NotificationCenter.default.addObserver(
+            forName: .NEVPNStatusDidChange, object: nil,
+            queue: OperationQueue.main) { [weak self] notification in
+                guard let self = self else { return }
+                guard let session = notification.object as? NETunnelProviderSession else { return }
+
+                let status = session.status
+                MainActor.assumeIsolated {
+                    self.connectionStatus = status
+                }
+            }
+    }
+}
+
+extension TunnelManager {
+    func configureVPNTunnel(
+        vpnConfigInfo: EduVPNCommon.VPNConfigInfo,
+        serverType: EduVPNCommon.ServerType,
+        serverId: String
+    ) async throws -> Void {
+        guard let tunnelProviderManager = self.tunnelProviderManager else {
+            throw TunnelManagerError.tunnelProviderManagerIsUninitialized
+        }
+        let vpnProtocol: VPNProtocol
+        switch vpnConfigInfo.vpnProtocol {
+            case .openVPN: vpnProtocol = VPNProtocol.openVPN
+            case .wireguard: vpnProtocol = VPNProtocol.wireGuard
+            default:
+                throw TunnelManagerError
+                    .unsupportedVPNProtocol(
+                        protocolName: vpnConfigInfo.vpnProtocol.description
+                    )
+        }
+
+        var providerConfiguration: [String: Any] = [
+            ProviderConfigurationKeys.vpnProtocol.rawValue: vpnProtocol.rawValue,
+            ProviderConfigurationKeys.appGroup.rawValue: Self.appGroup,
+            ProviderConfigurationKeys.serverType.rawValue: serverType.rawValue,
+            ProviderConfigurationKeys.serverId.rawValue: serverId
+        ]
+        switch vpnProtocol {
+            case .openVPN:
+                let parsedConfigJSONData = try parseOpenVPNConfig(vpnConfigInfo.config)
+                providerConfiguration[ProviderConfigurationKeys.tunnelKitOpenVPNProviderConfig.rawValue] = parsedConfigJSONData
+            case .wireGuard:
+                providerConfiguration[ProviderConfigurationKeys.wireGuardConfig.rawValue] = vpnConfigInfo.config
+        }
+
+        let protocolConfiguration = NETunnelProviderProtocol()
+        protocolConfiguration.providerBundleIdentifier = Self.tunnelExtensionBundleId
+        protocolConfiguration.serverAddress = serverId
+        protocolConfiguration.providerConfiguration = providerConfiguration
+        tunnelProviderManager.protocolConfiguration = protocolConfiguration
+        tunnelProviderManager.isEnabled = true
+        tunnelProviderManager.isOnDemandEnabled = true
+        tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
+        try await tunnelProviderManager.saveToPreferences()
+    }
+}
+
+private extension TunnelManager {
+    func parseOpenVPNConfig(_ vpnConfig: String) throws -> Data {
+        let parseResult = try OpenVPN.ConfigurationParser.parsed(fromContents: vpnConfig)
+        var configBuilder = parseResult.configuration.builder()
+        configBuilder.tlsSecurityLevel = 3 // See https://github.com/eduvpn/apple/issues/89
+        let config = configBuilder.build()
+        var providerConfig = OpenVPN.ProviderConfiguration("OpenVPN Config", appGroup: Self.appGroup, configuration: config) // FIXME
+        providerConfig.masksPrivateData = false
+        let providerConfigJson = try JSONEncoder().encode(providerConfig)
+        return providerConfigJson
+    }
+}
+
+private extension TunnelManager {
+    static var appBundleId: String {
+        guard let appId = Bundle.main.bundleIdentifier else { fatalError("missing bundle id") }
+        return appId
+    }
+
+    static var tunnelExtensionBundleId: String {
+        return "\(appBundleId).TunnelExtension"
+    }
+
+    static var appGroup: String {
+        return "group.\(appBundleId)"
+    }
+}

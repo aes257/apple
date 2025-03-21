@@ -71,9 +71,10 @@ enum ProviderConfigurationKeys: String {
     case wireGuardConfig // wg-quick format
     case tunnelKitOpenVPNProviderConfig // json format
     case appGroup
-#if os(macOS)
+    case serverType
+    case serverId
+    case profileId
     case shouldPreventAutomaticConnections // Bool as NSNumber
-#endif
 }
 
 struct StartTunnelOptions {

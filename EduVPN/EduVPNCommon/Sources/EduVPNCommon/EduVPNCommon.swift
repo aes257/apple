@@ -145,18 +145,27 @@ public class EduVPNCommon {
         let data: Profiles
     }
 
-    enum VPNProtocol: Int8, Decodable {
+    public enum VPNProtocol: Int8, Decodable {
         case unknown
         case openVPN
         case wireguard
         case wireguardProxy
+
+        public var description: String {
+            switch self {
+                case .unknown: return "unknown"
+                case .openVPN: return "openVPN"
+                case .wireguard: return "wireguard"
+                case .wireguardProxy: return "wireguardProxy"
+            }
+        }
     }
 
     public struct VPNConfigInfo: Decodable, Sendable {
-        let config: String
+        public let config: String
         let vpnProtocolId: UInt32
-        let isDefaultGateway: Bool
-        let shouldFailover: Bool
+        public let isDefaultGateway: Bool
+        public let shouldFailover: Bool
 
         enum CodingKeys: String, CodingKey {
             case config
@@ -165,8 +174,8 @@ public class EduVPNCommon {
             case shouldFailover = "should_failover"
         }
 
-        var vpnProtocol: EduVPNCommon.VPNProtocol? {
-            VPNProtocol(rawValue: Int8(self.vpnProtocolId))
+        public var vpnProtocol: EduVPNCommon.VPNProtocol {
+            VPNProtocol(rawValue: Int8(self.vpnProtocolId)) ?? .unknown
         }
     }
 
