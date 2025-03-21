@@ -17,12 +17,23 @@ class MainViewModel: ObservableObject {
     }
 
     @Published var sections: [Section] = []
+    @Published var isTunnelManagerInitialized: Bool = false
 
     let eduVPNCommon: EduVPNCommon
+    var tunnelManager: TunnelManager? = nil
 
     init(eduVPNCommon: EduVPNCommon) {
         self.eduVPNCommon = eduVPNCommon
         self.update()
+    }
+
+    func initializeTunnelManager() async {
+        do {
+            self.tunnelManager = try await TunnelManager.create()
+            self.isTunnelManagerInitialized = true
+        } catch {
+            NSLog("Error: \(error)")
+        }
     }
 
     func update() {

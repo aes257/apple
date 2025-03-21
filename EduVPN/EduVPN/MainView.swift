@@ -23,9 +23,15 @@ struct MainView: View {
 
     @ObservedObject var viewModel: MainViewModel
 
+    @State var tunnelManager: TunnelManager? = nil
+    @State private var isTunnelManagerInitialized = false
+
     init(viewModel: MainViewModel) {
         self.viewModel = viewModel
         viewModel.eduVPNCommon.delegate = self
+        Task {
+            await viewModel.initializeTunnelManager()
+        }
     }
 
     @State private var path = NavigationPath()
@@ -70,6 +76,7 @@ struct MainView: View {
                 }
             }
         }
+        .disabled(!viewModel.isTunnelManagerInitialized)
     }
 }
 
