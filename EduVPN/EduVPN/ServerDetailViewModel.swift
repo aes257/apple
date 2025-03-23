@@ -57,7 +57,7 @@ class ServerDetailViewModel: ObservableObject {
 
     let server: Server
     let eduVPNCommon: EduVPNCommon
-    let tunnelHandler: TunnelHandler
+    let tunnelManager: TunnelManager
 
     @Published var isConnectionToggleOn = false
     @Published var selectedProfileId = ""
@@ -68,10 +68,10 @@ class ServerDetailViewModel: ObservableObject {
     private var connectionToggleObserver: AnyCancellable?
     private var profileSelectionContinuation: CheckedContinuation<String, Never>?
 
-    init(server: Server, eduVPNCommon: EduVPNCommon) {
+    init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
-        self.tunnelHandler = TunnelHandler()
+        self.tunnelManager = tunnelManager
 
         self.connectionToggleObserver = $isConnectionToggleOn.sink { newValue in
             if newValue {
@@ -94,6 +94,11 @@ class ServerDetailViewModel: ObservableObject {
                 await MainActor.run {
                     self.status = .configuring
                 }
+                try await tunnelManager.configureVPNTunnel(
+                    vpnConfigInfo: vpnConfigInfo,
+                    serverType: server.serverType,
+                    serverId: server.serverId
+                )
             } catch {
                 NSLog("Error while attempting to connect to \(server.displayName): \(error)")
             }

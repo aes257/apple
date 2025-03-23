@@ -23,7 +23,6 @@ struct MainView: View {
 
     @ObservedObject var viewModel: MainViewModel
 
-    @State var tunnelManager: TunnelManager? = nil
     @State private var isTunnelManagerInitialized = false
 
     init(viewModel: MainViewModel) {
@@ -51,7 +50,9 @@ struct MainView: View {
             .navigationDestination(for: Server.self) { server in
                 ServerDetailView(
                     viewModel: ServerDetailViewModel(
-                        server: server, eduVPNCommon: self.eduVPNCommon
+                        server: server,
+                        eduVPNCommon: self.eduVPNCommon,
+                        tunnelManager: self.viewModel.tunnelManager!
                     )
                 )
             }
