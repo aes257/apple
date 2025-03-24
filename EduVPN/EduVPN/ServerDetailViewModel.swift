@@ -5,68 +5,69 @@
 
 import Combine
 import EduVPNCommon
+import NetworkExtension
 import SwiftUI
 
 @MainActor
 class ServerDetailViewModel: ObservableObject {
 
-    enum Status: Equatable {
-        case notConnected
-        case startedConnectionFlow
-        case waitingForProfileSelection([(String, EduVPNCommon.Profile)])
-        case configuring
-        case connecting
-        case connected
-        case disconnecting
-        case reconnecting
+    enum State: Equatable {
+        case notStarted
+        case proceedingToConnect
+        case waitingForProfileSelection
+        case turningOnVPN
+        case vpnIsOn
+        case turningOffVPN
+        case vpnIsOff
 
         var description: String {
             switch self {
-            case .notConnected: "Not connected"
-            case .startedConnectionFlow: "Contacting the server ..."
-            case .waitingForProfileSelection: "Select a profile and turn on the VPN"
-            case .configuring: "Configuring ..."
-            case .connecting: "Connecting ..."
-            case .connected: "Connected"
-            case .disconnecting: "Disconnecting ..."
-            case .reconnecting: "Reconnecting ..."
-            @unknown default: "Unknown status"
-            }
-        }
-
-        static func == (lhs: ServerDetailViewModel.Status, rhs: ServerDetailViewModel.Status) -> Bool {
-            switch (lhs, rhs) {
-            case (.notConnected, .notConnected): return true
-            case (.startedConnectionFlow, .startedConnectionFlow): return true
-            case (.waitingForProfileSelection(let lhsProfiles), .waitingForProfileSelection(let rhsProfiles)):
-                if (lhsProfiles.count != rhsProfiles.count) {
-                    return false
-                }
-                return zip(lhsProfiles, rhsProfiles)
-                    .allSatisfy { $0.0 == $0.1 }
-            case (.configuring, .configuring): return true
-            case (.connecting, .connecting): return true
-            case (.connected, .connected): return true
-            case (.disconnecting, .disconnecting): return true
-            case (.reconnecting, .reconnecting): return true
-            default:
-                return false
+                case .notStarted: return "Not started"
+                case .proceedingToConnect: return "Contacting the server ..."
+                case .waitingForProfileSelection: return "Select a profile and turn on the VPN"
+                case .turningOnVPN: return "Turning on VPN ..."
+                case .vpnIsOn: return "VPN is On"
+                case .turningOffVPN: return "Turning off VPN ..."
+                case .vpnIsOff: return "VPN is Off"
             }
         }
     }
 
     let server: Server
-    let eduVPNCommon: EduVPNCommon
-    let tunnelManager: TunnelManager
+    private let eduVPNCommon: EduVPNCommon
+    private let tunnelManager: TunnelManager
 
     @Published var isConnectionToggleOn = false
+    @Published var isConnectionToggleEnabled = false
     @Published var selectedProfileId = ""
-    @Published var status: Status = .notConnected
+    @Published var state: State = .notStarted {
+        didSet {
+            NSLog("State changed to \(state.description)")
+            self.isChangingVPNToggleInCode = true
+            switch state {
+                case .proceedingToConnect, .turningOnVPN, .vpnIsOn:
+                    self.isConnectionToggleOn = true
+                case .waitingForProfileSelection, .turningOffVPN, .vpnIsOff:
+                    self.isConnectionToggleOn = false
+                default:
+                    break
+            }
+            self.isChangingVPNToggleInCode = false
+            switch state {
+                case .proceedingToConnect, .turningOnVPN, .turningOffVPN:
+                    self.isConnectionToggleEnabled = false
+                default:
+                    self.isConnectionToggleEnabled = true
+            }
+        }
+    }
 
-    private var profilesMap: [String: EduVPNCommon.Profile]?
+    private(set) var availableProfiles: [(String, EduVPNCommon.Profile)] = []
+    private(set) var vpnStatus: NEVPNStatus = .invalid
 
     private var connectionToggleObserver: AnyCancellable?
     private var profileSelectionContinuation: CheckedContinuation<String, Never>?
+    private var isChangingVPNToggleInCode = false
 
     init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self.server = server
@@ -74,51 +75,78 @@ class ServerDetailViewModel: ObservableObject {
         self.tunnelManager = tunnelManager
 
         self.connectionToggleObserver = $isConnectionToggleOn.sink { newValue in
+            if self.isChangingVPNToggleInCode {
+                return
+            }
             if newValue {
-                self.connectionToggleTurnedOn()
+                Task {
+                    do {
+                        try await self.proceedToConnect()
+                    } catch {
+                        NSLog("Error: \(error)")
+                    }
+                }
             } else {
-                self.connectionToggleTurnedOff()
+                Task {
+                    do {
+                        try await self.cancelConnection()
+                    } catch {
+                        NSLog("Error: \(error)")
+                    }
+                }
             }
         }
-
-        eduVPNCommon.serverDelegate = self
-        beginConnectionProcess()
     }
 
-    func beginConnectionProcess() {
-        self.status = .startedConnectionFlow
-        Task {
-            do {
-                let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
-                NSLog("vpnConfigInfo = \(vpnConfigInfo)")
+    func proceedToConnect() async throws {
+        switch state {
+            case .notStarted, .vpnIsOff:
                 await MainActor.run {
-                    self.status = .configuring
+                    self.state = .proceedingToConnect
                 }
-                try await tunnelManager.configureVPNTunnel(
-                    vpnConfigInfo: vpnConfigInfo,
-                    serverType: server.serverType,
-                    serverId: server.serverId
-                )
-            } catch {
-                NSLog("Error while attempting to connect to \(server.displayName): \(error)")
-            }
+                let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
+                self.state = .turningOnVPN
+                do {
+                    try await tunnelManager.enableVPN(
+                        vpnConfigInfo: vpnConfigInfo,
+                        serverType: server.serverType,
+                        serverId: server.serverId
+                    )
+                    if tunnelManager.isVPNOn() {
+                        self.state = .vpnIsOn
+                    } else {
+                        self.state = .vpnIsOff
+                    }
+                } catch {
+                    if tunnelManager.isVPNOn() {
+                        self.state = .vpnIsOn
+                    } else {
+                        self.state = .vpnIsOff
+                    }
+                    throw error
+                }
+            case .waitingForProfileSelection:
+                if let continuation = self.profileSelectionContinuation {
+                    if !self.selectedProfileId.isEmpty {
+                        continuation.resume(returning: self.selectedProfileId)
+                        self.state = .proceedingToConnect
+                    }
+                }
+            default:
+                break
         }
     }
 
-    func connectionToggleTurnedOn() {
-        NSLog("connectionToggleTurnedOn")
-        if case .waitingForProfileSelection = status {
-            if let continuation = self.profileSelectionContinuation {
-                if !self.selectedProfileId.isEmpty {
-                    continuation.resume(returning: self.selectedProfileId)
-                    self.status = .startedConnectionFlow
-                }
-            }
+    func cancelConnection() async throws {
+        guard case .vpnIsOn = state else {
+            return
         }
+        self.state = .turningOffVPN
+        try await tunnelManager.disableVPN()
+        self.state = .vpnIsOff
     }
 
-    func connectionToggleTurnedOff() {
-        NSLog("connectionToggleTurnedOff")
+    func renewSession() async {
     }
 }
 
@@ -135,14 +163,14 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
                 // But if priority is the same, alphabetical order of id
                 return $0.0 < $1.0
             }
-        self.profilesMap = profilesMap
         self.selectedProfileId = {
             if !profiles.current.isEmpty {
                 return profiles.current
             }
             return availableProfiles.first?.0 ?? ""
         }()
-        self.status = .waitingForProfileSelection(availableProfiles)
+        self.availableProfiles = availableProfiles
+        self.state = .waitingForProfileSelection
         return await withCheckedContinuation { continuation in
             self.profileSelectionContinuation = continuation
         }

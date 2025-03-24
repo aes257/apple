@@ -49,11 +49,9 @@ struct MainView: View {
             }
             .navigationDestination(for: Server.self) { server in
                 ServerDetailView(
-                    viewModel: ServerDetailViewModel(
-                        server: server,
-                        eduVPNCommon: self.eduVPNCommon,
-                        tunnelManager: self.viewModel.tunnelManager!
-                    )
+                    server: server,
+                    eduVPNCommon: self.eduVPNCommon,
+                    tunnelManager: self.viewModel.tunnelManager!
                 )
             }
             .navigationDestination(for: String.self) { linkName in

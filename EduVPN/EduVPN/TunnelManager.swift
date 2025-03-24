@@ -33,6 +33,8 @@ class TunnelManager: ObservableObject {
 
     private var tunnelProviderManager: NETunnelProviderManager?
     private var statusObservationToken: AnyObject?
+    private var startTunnelContinuation: CheckedContinuation<Void, Error>?
+    private var stopTunnelContinuation: CheckedContinuation<Void, Error>?
 
     static func create() async throws -> TunnelManager {
         let tpManagers = try await NETunnelProviderManager.loadAllFromPreferences()
@@ -76,13 +78,29 @@ class TunnelManager: ObservableObject {
                 let status = session.status
                 MainActor.assumeIsolated {
                     self.connectionStatus = status
+                    if status == .connected {
+                        self.startTunnelContinuation?
+                            .resume(returning: ())
+                        self.stopTunnelContinuation?
+                            .resume(throwing: TunnelManagerError.cannotStopTunnel)
+                    }
+                    if status == .disconnected {
+                        self.startTunnelContinuation?
+                            .resume(throwing: TunnelManagerError.cannotStartTunnel)
+                        self.stopTunnelContinuation?
+                            .resume(returning: ())
+                    }
+                    if status == .connected || status == .disconnected {
+                        self.startTunnelContinuation = nil
+                        self.stopTunnelContinuation = nil
+                    }
                 }
             }
     }
 }
 
 extension TunnelManager {
-    func configureVPNTunnel(
+    func enableVPN(
         vpnConfigInfo: EduVPNCommon.VPNConfigInfo,
         serverType: EduVPNCommon.ServerType,
         serverId: String
@@ -124,6 +142,45 @@ extension TunnelManager {
         tunnelProviderManager.isOnDemandEnabled = true
         tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
         try await tunnelProviderManager.saveToPreferences()
+
+        // Load back the saved preferences to avoid NEVPNErrorConfigurationInvalid error
+        // See: https://developer.apple.com/forums/thread/25928
+        try await tunnelProviderManager.loadFromPreferences()
+        do {
+            switch tunnelProviderManager.connection.status {
+                case .connected, .connecting, .reasserting:
+                    try await self.stopTunnel()
+                    try await self.startTunnel()
+                default:
+                    try await self.startTunnel()
+            }
+        } catch {
+            if tunnelProviderManager.isOnDemandEnabled {
+                tunnelProviderManager.isOnDemandEnabled = false
+                try await tunnelProviderManager.saveToPreferences()
+            }
+            throw error
+        }
+    }
+
+    public func disableVPN() async throws {
+        guard let tunnelProviderManager = self.tunnelProviderManager else {
+            throw TunnelManagerError.tunnelProviderManagerIsUninitialized
+        }
+        if tunnelProviderManager.isOnDemandEnabled {
+            tunnelProviderManager.isEnabled = false
+            tunnelProviderManager.isOnDemandEnabled = false
+            tunnelProviderManager.onDemandRules = []
+            try await tunnelProviderManager.saveToPreferences()
+        }
+        do {
+            switch tunnelProviderManager.connection.status {
+                case .connected, .connecting, .reasserting:
+                    return try await self.stopTunnel()
+                default:
+                    break
+            }
+        }
     }
 }
 
@@ -137,6 +194,27 @@ private extension TunnelManager {
         providerConfig.masksPrivateData = false
         let providerConfigJson = try JSONEncoder().encode(providerConfig)
         return providerConfigJson
+    }
+}
+
+private extension TunnelManager {
+    func startTunnel() async throws {
+        let startTunnelOptions = StartTunnelOptions(isStartedByApp: true)
+        if let session = tunnelProviderManager?.connection as? NETunnelProviderSession {
+            try session.startTunnel(options: startTunnelOptions.options)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            self.startTunnelContinuation = continuation
+        }
+    }
+
+    func stopTunnel() async throws {
+        if let session = tunnelProviderManager?.connection as? NETunnelProviderSession {
+            session.stopTunnel()
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            self.stopTunnelContinuation = continuation
+        }
     }
 }
 

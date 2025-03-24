@@ -6,6 +6,8 @@ import Foundation
 
 public enum EduVPNCommonError: Error {
     case error(String)
+    case cannotParseVPNConfigJSON(String)
+    case nullVPNConfigJSON
 }
 
 func parseJSON<T: Decodable>(_ string: String, as: T.Type) -> T? {
@@ -359,10 +361,18 @@ public class EduVPNCommon {
                     let ret = GetConfigShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr, 0, 0)
                     let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
                     let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
+                    guard errorString.isEmpty else {
+                        continuation.resume(throwing: EduVPNCommonError.error(errorString))
+                        return
+                    }
                     if let jsonString = jsonString {
                         if let vpnConfigInfo = parseJSON(jsonString, as: VPNConfigInfo.self) {
                             continuation.resume(returning: vpnConfigInfo)
+                        } else {
+                            continuation.resume(throwing: EduVPNCommonError.cannotParseVPNConfigJSON(jsonString))
                         }
+                    } else {
+                        continuation.resume(throwing: EduVPNCommonError.nullVPNConfigJSON)
                     }
                 }
             }

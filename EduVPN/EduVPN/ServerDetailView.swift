@@ -8,10 +8,17 @@ import SwiftUI
 
 @MainActor
 struct ServerDetailView: View {
-    @ObservedObject private var viewModel: ServerDetailViewModel
+    @StateObject private var viewModel: ServerDetailViewModel
 
-    init(viewModel: ServerDetailViewModel) {
-        self.viewModel = viewModel
+    init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
+        self._viewModel = StateObject(
+            wrappedValue:
+                ServerDetailViewModel(
+                    server: server,
+                    eduVPNCommon: eduVPNCommon,
+                    tunnelManager: tunnelManager
+                )
+        )
     }
 
     var body: some View {
@@ -25,21 +32,22 @@ struct ServerDetailView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Spacer()
-            Text(viewModel.status.description)
+            Text(viewModel.state.description)
                 .font(.headline)
                 .fontWeight(.light)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
                 .frame(height: 60)
+                .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
             ZStack {
-                switch viewModel.status {
-                case .startedConnectionFlow, .configuring, .connecting:
+                switch viewModel.state {
+                    case .proceedingToConnect, .turningOnVPN, .turningOffVPN:
                     ProgressView()
                         .progressViewStyle(.circular)
-                case .waitingForProfileSelection(let profiles):
+                case .waitingForProfileSelection:
                     Picker("Profile: ", selection: $viewModel.selectedProfileId) {
-                        ForEach(profiles, id: \.0) {
+                        ForEach(viewModel.availableProfiles, id: \.0) {
                             Text($0.1.displayName?["en"] ?? "Unknown").tag($0.0)
                         }
                     }
@@ -50,6 +58,19 @@ struct ServerDetailView: View {
             }
             .frame(minHeight: 40)
             Spacer()
+        }
+        .onAppear {
+            beginConnectionFlow()
+        }
+    }
+
+    func beginConnectionFlow() {
+        Task {
+            do {
+                try await self.viewModel.proceedToConnect()
+            } catch {
+                NSLog("Error: \(error)")
+            }
         }
     }
 }
