@@ -117,6 +117,8 @@ class ServerDetailViewModel: ObservableObject {
                     } else {
                         self.state = .vpnIsOff
                     }
+                    let expiryTimes = try eduVPNCommon.getExpiryTimes()
+                    NSLog("expiryTimes = \(expiryTimes)")
                 } catch {
                     if tunnelManager.isVPNOn() {
                         self.state = .vpnIsOn

@@ -7,6 +7,7 @@ import Foundation
 public enum EduVPNCommonError: Error {
     case error(String)
     case cannotParseVPNConfigJSON(String)
+    case cannotParseExpiryTimesJSON(String)
     case nullVPNConfigJSON
 }
 
@@ -178,6 +179,32 @@ public class EduVPNCommon {
 
         public var vpnProtocol: EduVPNCommon.VPNProtocol {
             VPNProtocol(rawValue: Int8(self.vpnProtocolId)) ?? .unknown
+        }
+    }
+
+    public struct ExpiryTimesInfo: Decodable, Sendable {
+        // startTime is the time at which authentication suceeded
+        public let startTime: Int64
+
+        // endTime is the time at which the session expires
+        public let endTime: Int64
+
+        // buttonTime is the time at which to start showing the renew button in the UI
+        public let buttonTime: Int64
+
+        // countdownTime is the time at which to start showing more detailed countdown timer.
+        // Before this, show "n days left". After this, show "m minutes s seconds".
+        public let countdownTime: Int64
+
+        // notificationTimes is a list of times at which to show notifications that the VPN is about to expire
+        public let notificationTimes: [Int64]
+
+        enum CodingKeys: String, CodingKey {
+            case startTime = "start_time"
+            case endTime = "end_time"
+            case buttonTime = "button_time"
+            case countdownTime = "countdown_time"
+            case notificationTimes = "notification_times"
         }
     }
 
@@ -376,6 +403,24 @@ public class EduVPNCommon {
                     }
                 }
             }
+        }
+    }
+
+    public func getExpiryTimes() throws -> ExpiryTimesInfo {
+        let ret = ExpiryTimes()
+        let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
+        let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
+        guard errorString.isEmpty else {
+            throw EduVPNCommonError.error(errorString)
+        }
+        if let jsonString = jsonString {
+            if let expiryTimesInfo = parseJSON(jsonString, as: ExpiryTimesInfo.self) {
+                return expiryTimesInfo
+            } else {
+                throw EduVPNCommonError.cannotParseExpiryTimesJSON(jsonString)
+            }
+        } else {
+            throw EduVPNCommonError.nullVPNConfigJSON
         }
     }
 
