@@ -180,20 +180,12 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		6F2828F12D75A5FD00BA384F /* Exceptions for "EduVPN" folder in "EduVPN-macOS" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */;
-		};
 		6FBA09E42D96750D00A46C53 /* Exceptions for "EduVPN" folder in "EduVPN-iOS" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AddServerView.swift,
 				Assets.xcassets,
 				EduVPNApp.swift,
-				Info.plist,
 				MainView.swift,
 				MainViewModel.swift,
 				"Preview Content/Preview Assets.xcassets",
@@ -210,7 +202,6 @@
 		6FC1A4FF2D421C59005DF64E /* EduVPN */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				6F2828F12D75A5FD00BA384F /* Exceptions for "EduVPN" folder in "EduVPN-macOS" target */,
 				6FBA09E42D96750D00A46C53 /* Exceptions for "EduVPN" folder in "EduVPN-iOS" target */,
 			);
 			path = EduVPN;
