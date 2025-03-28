@@ -14,5 +14,13 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(APP_GROUP_ID_MACOS)</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(KEY_GROUP_ID_MACOS)</string>
+	</array>
 </dict>
 </plist>

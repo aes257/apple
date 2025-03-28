@@ -229,6 +229,10 @@ private extension TunnelManager {
     }
 
     static var appGroup: String {
-        return "group.\(appBundleId)"
+        guard let appGroup = Bundle.main.infoDictionary?["APP_GROUP_ID"] as? String else {
+            fatalError("APP_GROUP_ID is missing in Info.plist file")
+        }
+        NSLog("appGroup is \(appGroup)")
+        return appGroup
     }
 }

@@ -6,5 +6,9 @@
 	<string>$(EDUVPN_CLIENT_ID_IOS)</string>
 	<key>EDUVPN_CLIENT_ID_MACOS</key>
 	<string>$(EDUVPN_CLIENT_ID_MACOS)</string>
+	<key>APP_GROUP_ID</key>
+	<string>$(APP_GROUP_ID_MACOS)</string>
+	<key>KEY_GROUP_ID</key>
+	<string>$(KEY_GROUP_ID_MACOS)</string>
 </dict>
 </plist>
