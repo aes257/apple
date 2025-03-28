@@ -11,6 +11,16 @@
 		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
 		6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16C2D4B5ED400FE9E22 /* TunnelKit */; };
 		6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6F8EF0FF2D535E60003692D3 /* EduVPNCommon */; };
+		6FBA09CF2D96750D00A46C53 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E32D49E936000E2D4F /* Shared.swift */; };
+		6FBA09D02D96750D00A46C53 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E22D49E936000E2D4F /* Logger.swift */; };
+		6FBA09D22D96750D00A46C53 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09C92D96750D00A46C53 /* WireGuardKit */; };
+		6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
+		6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09CB2D96750D00A46C53 /* TunnelKitOpenVPN */; };
+		6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09CD2D96750D00A46C53 /* EduVPNCommon */; };
+		6FBA09D62D96750D00A46C53 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09C72D96750D00A46C53 /* TunnelKitOpenVPNAppExtension */; };
+		6FBA09D72D96750D00A46C53 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09CC2D96750D00A46C53 /* TunnelKit */; };
+		6FBA09DA2D96750D00A46C53 /* TunnelExtension-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6FBA09DB2D96750D00A46C53 /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1B12D48CF8E006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
@@ -52,6 +62,34 @@
 			remoteGlobalIDString = 6F9782492D5B3B9100607EF2;
 			remoteInfo = "BuildEduVPNCommon-iOS";
 		};
+		6FBA09C02D96750D00A46C53 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6F9782492D5B3B9100607EF2;
+			remoteInfo = "BuildEduVPNCommon-iOS";
+		};
+		6FBA09C22D96750D00A46C53 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FD0BC862D54A27F00C78717;
+			remoteInfo = "BuildEduVPNCommon-macOS";
+		};
+		6FBA09C42D96750D00A46C53 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FC8D1AD2D48CF8E006107CF;
+			remoteInfo = TunnelExtensionmacOS;
+		};
+		6FBA09C62D96750D00A46C53 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FC8D1F12D48D2B5006107CF;
+			remoteInfo = TunnelExtensioniOS;
+		};
 		6FC8D1B72D48CF8E006107CF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
@@ -90,6 +128,18 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		6FBA09D92D96750D00A46C53 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6FBA09DA2D96750D00A46C53 /* TunnelExtension-iOS.appex in Embed Foundation Extensions */,
+				6FBA09DB2D96750D00A46C53 /* TunnelExtension-macOS.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6FC8D1BA2D48CF8E006107CF /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -108,7 +158,9 @@
 		6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = xcconfig/EduVPN.xcconfig; sourceTree = "<group>"; };
 		6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = xcconfig/LetsConnect.xcconfig; sourceTree = "<group>"; };
 		6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = xcconfig/GovVPN.xcconfig; sourceTree = "<group>"; };
-		6FC1A4FD2D421C59005DF64E /* EduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FBA09E32D96750D00A46C53 /* EduVPN-iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "EduVPN-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FBA09E52D96750D00A46C53 /* EduVPN copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "EduVPN copy-Info.plist"; path = "/Users/roop/Projects/eduVPN/eduVPN-common-apple/EduVPN/EduVPN copy-Info.plist"; sourceTree = "<absolute>"; };
+		6FC1A4FD2D421C59005DF64E /* EduVPN-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "EduVPN-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
 		6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -128,12 +180,29 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		6F2828F12D75A5FD00BA384F /* Exceptions for "EduVPN" folder in "EduVPN" target */ = {
+		6F2828F12D75A5FD00BA384F /* Exceptions for "EduVPN" folder in "EduVPN-macOS" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 6FC1A4FC2D421C59005DF64E /* EduVPN */;
+			target = 6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */;
+		};
+		6FBA09E42D96750D00A46C53 /* Exceptions for "EduVPN" folder in "EduVPN-iOS" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AddServerView.swift,
+				Assets.xcassets,
+				EduVPNApp.swift,
+				Info.plist,
+				MainView.swift,
+				MainViewModel.swift,
+				"Preview Content/Preview Assets.xcassets",
+				Server.swift,
+				ServerDetailView.swift,
+				ServerDetailViewModel.swift,
+				TunnelManager.swift,
+			);
+			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -141,7 +210,8 @@
 		6FC1A4FF2D421C59005DF64E /* EduVPN */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				6F2828F12D75A5FD00BA384F /* Exceptions for "EduVPN" folder in "EduVPN" target */,
+				6F2828F12D75A5FD00BA384F /* Exceptions for "EduVPN" folder in "EduVPN-macOS" target */,
+				6FBA09E42D96750D00A46C53 /* Exceptions for "EduVPN" folder in "EduVPN-iOS" target */,
 			);
 			path = EduVPN;
 			sourceTree = "<group>";
@@ -149,6 +219,19 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6FBA09D12D96750D00A46C53 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FBA09D22D96750D00A46C53 /* WireGuardKit in Frameworks */,
+				6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */,
+				6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */,
+				6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */,
+				6FBA09D62D96750D00A46C53 /* TunnelKitOpenVPNAppExtension in Frameworks */,
+				6FBA09D72D96750D00A46C53 /* TunnelKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6FC1A4FA2D421C59005DF64E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -198,6 +281,7 @@
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
 				6FC8D1AF2D48CF8E006107CF /* Frameworks */,
+				6FBA09E52D96750D00A46C53 /* EduVPN copy-Info.plist */,
 				6FC1A4FE2D421C59005DF64E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -205,9 +289,10 @@
 		6FC1A4FE2D421C59005DF64E /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				6FC1A4FD2D421C59005DF64E /* EduVPN.app */,
+				6FC1A4FD2D421C59005DF64E /* EduVPN-macOS.app */,
 				6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */,
 				6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */,
+				6FBA09E32D96750D00A46C53 /* EduVPN-iOS.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -349,9 +434,41 @@
 /* End PBXLegacyTarget section */
 
 /* Begin PBXNativeTarget section */
-		6FC1A4FC2D421C59005DF64E /* EduVPN */ = {
+		6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6FC1A50C2D421C5A005DF64E /* Build configuration list for PBXNativeTarget "EduVPN" */;
+			buildConfigurationList = 6FBA09DC2D96750D00A46C53 /* Build configuration list for PBXNativeTarget "EduVPN-iOS" */;
+			buildPhases = (
+				6FBA09CE2D96750D00A46C53 /* Sources */,
+				6FBA09D12D96750D00A46C53 /* Frameworks */,
+				6FBA09D82D96750D00A46C53 /* Resources */,
+				6FBA09D92D96750D00A46C53 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6FBA09BF2D96750D00A46C53 /* PBXTargetDependency */,
+				6FBA09C12D96750D00A46C53 /* PBXTargetDependency */,
+				6FBA09C32D96750D00A46C53 /* PBXTargetDependency */,
+				6FBA09C52D96750D00A46C53 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6FC1A4FF2D421C59005DF64E /* EduVPN */,
+			);
+			name = "EduVPN-iOS";
+			packageProductDependencies = (
+				6FBA09C72D96750D00A46C53 /* TunnelKitOpenVPNAppExtension */,
+				6FBA09C92D96750D00A46C53 /* WireGuardKit */,
+				6FBA09CB2D96750D00A46C53 /* TunnelKitOpenVPN */,
+				6FBA09CC2D96750D00A46C53 /* TunnelKit */,
+				6FBA09CD2D96750D00A46C53 /* EduVPNCommon */,
+			);
+			productName = EduVPN;
+			productReference = 6FBA09E32D96750D00A46C53 /* EduVPN-iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6FC1A50C2D421C5A005DF64E /* Build configuration list for PBXNativeTarget "EduVPN-macOS" */;
 			buildPhases = (
 				6FC1A4F92D421C59005DF64E /* Sources */,
 				6FC1A4FA2D421C59005DF64E /* Frameworks */,
@@ -369,7 +486,7 @@
 			fileSystemSynchronizedGroups = (
 				6FC1A4FF2D421C59005DF64E /* EduVPN */,
 			);
-			name = EduVPN;
+			name = "EduVPN-macOS";
 			packageProductDependencies = (
 				6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */,
 				6F82E1682D4B5E9900FE9E22 /* WireGuardKit */,
@@ -378,7 +495,7 @@
 				6F8EF0FF2D535E60003692D3 /* EduVPNCommon */,
 			);
 			productName = EduVPN;
-			productReference = 6FC1A4FD2D421C59005DF64E /* EduVPN.app */;
+			productReference = 6FC1A4FD2D421C59005DF64E /* EduVPN-macOS.app */;
 			productType = "com.apple.product-type.application";
 		};
 		6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */ = {
@@ -481,10 +598,11 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				6FC1A4FC2D421C59005DF64E /* EduVPN */,
+				6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */,
 				6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */,
 				6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */,
 				6FC8D2282D48D3E8006107CF /* WireGuardGoBridge-macOS */,
+				6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */,
 				6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */,
 				6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */,
 				6FC8D22C2D48D94D006107CF /* WireGuardGoBridge-iOS */,
@@ -493,6 +611,13 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6FBA09D82D96750D00A46C53 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6FC1A4FB2D421C59005DF64E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -517,6 +642,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6FBA09CE2D96750D00A46C53 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FBA09CF2D96750D00A46C53 /* Shared.swift in Sources */,
+				6FBA09D02D96750D00A46C53 /* Logger.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6FC1A4F92D421C59005DF64E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -564,6 +698,34 @@
 			platformFilter = ios;
 			target = 6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */;
 			targetProxy = 6F97824D2D5B3C0D00607EF2 /* PBXContainerItemProxy */;
+		};
+		6FBA09BF2D96750D00A46C53 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */;
+			targetProxy = 6FBA09C02D96750D00A46C53 /* PBXContainerItemProxy */;
+		};
+		6FBA09C12D96750D00A46C53 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = 6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */;
+			targetProxy = 6FBA09C22D96750D00A46C53 /* PBXContainerItemProxy */;
+		};
+		6FBA09C32D96750D00A46C53 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = 6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */;
+			targetProxy = 6FBA09C42D96750D00A46C53 /* PBXContainerItemProxy */;
+		};
+		6FBA09C52D96750D00A46C53 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */;
+			targetProxy = 6FBA09C62D96750D00A46C53 /* PBXContainerItemProxy */;
 		};
 		6FC8D1B82D48CF8E006107CF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -667,7 +829,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = EduVPN/EduVPN.entitlements;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -675,35 +837,20 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = EduVPN/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				INFOPLIST_FILE = EduVPN/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos macosx";
+				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.2;
 			};
 			name = "LetsConnect-Debug";
@@ -889,7 +1036,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = EduVPN/EduVPN.entitlements;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -897,35 +1044,20 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = EduVPN/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				INFOPLIST_FILE = EduVPN/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos macosx";
+				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.2;
 			};
 			name = "LetsConnect-Release";
@@ -1108,7 +1240,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = EduVPN/EduVPN.entitlements;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1116,35 +1248,20 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = EduVPN/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				INFOPLIST_FILE = EduVPN/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos macosx";
+				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.2;
 			};
 			name = "GovVPN-Debug";
@@ -1330,7 +1447,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = EduVPN/EduVPN.entitlements;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1338,35 +1455,20 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = EduVPN/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				INFOPLIST_FILE = EduVPN/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos macosx";
+				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.2;
 			};
 			name = "GovVPN-Release";
@@ -1511,6 +1613,285 @@
 			};
 			name = "EduVPN-Release";
 		};
+		6FBA09DD2D96750D00A46C53 /* EduVPN-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EduVPN/iOS/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				XROS_DEPLOYMENT_TARGET = 2.2;
+			};
+			name = "EduVPN-Debug";
+		};
+		6FBA09DE2D96750D00A46C53 /* GovVPN-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EduVPN/iOS/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				XROS_DEPLOYMENT_TARGET = 2.2;
+			};
+			name = "GovVPN-Debug";
+		};
+		6FBA09DF2D96750D00A46C53 /* LetsConnect-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EduVPN/iOS/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				XROS_DEPLOYMENT_TARGET = 2.2;
+			};
+			name = "LetsConnect-Debug";
+		};
+		6FBA09E02D96750D00A46C53 /* EduVPN-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EduVPN/iOS/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				XROS_DEPLOYMENT_TARGET = 2.2;
+			};
+			name = "EduVPN-Release";
+		};
+		6FBA09E12D96750D00A46C53 /* GovVPN-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EduVPN/iOS/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				XROS_DEPLOYMENT_TARGET = 2.2;
+			};
+			name = "GovVPN-Release";
+		};
+		6FBA09E22D96750D00A46C53 /* LetsConnect-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = EduVPN/iOS/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				XROS_DEPLOYMENT_TARGET = 2.2;
+			};
+			name = "LetsConnect-Release";
+		};
 		6FC1A50A2D421C5A005DF64E /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1631,7 +2012,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = EduVPN/EduVPN.entitlements;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1639,35 +2020,20 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = EduVPN/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				INFOPLIST_FILE = EduVPN/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos macosx";
+				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.2;
 			};
 			name = "EduVPN-Debug";
@@ -1678,7 +2044,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = EduVPN/EduVPN.entitlements;
+				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1686,35 +2052,20 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = EduVPN/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				INFOPLIST_FILE = EduVPN/macOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos macosx";
+				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 2.2;
 			};
 			name = "EduVPN-Release";
@@ -1939,6 +2290,19 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "EduVPN-Release";
 		};
+		6FBA09DC2D96750D00A46C53 /* Build configuration list for PBXNativeTarget "EduVPN-iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FBA09DD2D96750D00A46C53 /* EduVPN-Debug */,
+				6FBA09DE2D96750D00A46C53 /* GovVPN-Debug */,
+				6FBA09DF2D96750D00A46C53 /* LetsConnect-Debug */,
+				6FBA09E02D96750D00A46C53 /* EduVPN-Release */,
+				6FBA09E12D96750D00A46C53 /* GovVPN-Release */,
+				6FBA09E22D96750D00A46C53 /* LetsConnect-Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "EduVPN-Release";
+		};
 		6FC1A4F82D421C59005DF64E /* Build configuration list for PBXProject "EduVPN" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1952,7 +2316,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "EduVPN-Release";
 		};
-		6FC1A50C2D421C5A005DF64E /* Build configuration list for PBXNativeTarget "EduVPN" */ = {
+		6FC1A50C2D421C5A005DF64E /* Build configuration list for PBXNativeTarget "EduVPN-macOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6FC1A50D2D421C5A005DF64E /* EduVPN-Debug */,
@@ -2040,6 +2404,22 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		6FBA09C82D96750D00A46C53 /* XCRemoteSwiftPackageReference "tunnelkit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/eduvpn/tunnelkit.git";
+			requirement = {
+				kind = revision;
+				revision = 1792a5a5497227517907ceecda72e7471e254b46;
+			};
+		};
+		6FBA09CA2D96750D00A46C53 /* XCRemoteSwiftPackageReference "wireguard-apple" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/roop/wireguard-apple.git";
+			requirement = {
+				kind = revision;
+				revision = 1f105ca1f1bcf4522bc5e832abb79e7b7c930d43;
+			};
+		};
 		6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/roop/wireguard-apple.git";
@@ -2080,6 +2460,30 @@
 			productName = TunnelKit;
 		};
 		6F8EF0FF2D535E60003692D3 /* EduVPNCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = EduVPNCommon;
+		};
+		6FBA09C72D96750D00A46C53 /* TunnelKitOpenVPNAppExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FBA09C82D96750D00A46C53 /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPNAppExtension;
+		};
+		6FBA09C92D96750D00A46C53 /* WireGuardKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FBA09CA2D96750D00A46C53 /* XCRemoteSwiftPackageReference "wireguard-apple" */;
+			productName = WireGuardKit;
+		};
+		6FBA09CB2D96750D00A46C53 /* TunnelKitOpenVPN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FBA09C82D96750D00A46C53 /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPN;
+		};
+		6FBA09CC2D96750D00A46C53 /* TunnelKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FBA09C82D96750D00A46C53 /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKit;
+		};
+		6FBA09CD2D96750D00A46C53 /* EduVPNCommon */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = EduVPNCommon;
 		};
