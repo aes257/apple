@@ -297,14 +297,8 @@ public class EduVPNCommon {
         let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
         let eduVPNCommonConfigStoragePath: String = eduVPNCommonConfigStorageURL()?.path ?? ""
 
-        #if os(macOS)
-        let clientIdKey = "EDUVPN_CLIENT_ID_MACOS"
-        #elseif os(iOS)
-        let clientIdKey = "EDUVPN_CLIENT_ID_IOS"
-        #endif
-
-        guard let clientId = (Bundle.main.infoDictionary?[clientIdKey] as? String) else {
-            fatalError("\(clientIdKey) is not configured in xcconfig")
+        guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
+            fatalError("EDUVPN_CLIENT_ID is not configured in xcconfig or Info.plist")
         }
 
         self.clientId = clientId
