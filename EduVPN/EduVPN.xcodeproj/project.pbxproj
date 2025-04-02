@@ -13,7 +13,6 @@
 		6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6F8EF0FF2D535E60003692D3 /* EduVPNCommon */; };
 		6FBA09CF2D96750D00A46C53 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E32D49E936000E2D4F /* Shared.swift */; };
 		6FBA09D02D96750D00A46C53 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E22D49E936000E2D4F /* Logger.swift */; };
-		6FBA09D22D96750D00A46C53 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09C92D96750D00A46C53 /* WireGuardKit */; };
 		6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09CB2D96750D00A46C53 /* TunnelKitOpenVPN */; };
 		6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09CD2D96750D00A46C53 /* EduVPNCommon */; };
@@ -214,7 +213,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6FBA09D22D96750D00A46C53 /* WireGuardKit in Frameworks */,
 				6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */,
 				6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */,
 				6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */,
