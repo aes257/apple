@@ -435,6 +435,23 @@ public class EduVPNCommon {
         }
     }
 
+    public func cleanup() async throws {
+        let cookie = CookieNew()
+        return try await withCheckedThrowingContinuation { continuation in
+            backgroundQueue.async {
+                let ret = Cleanup(cookie)
+                let errorString = (ret == nil) ? "" : String(cString: ret!)
+                if errorString.isEmpty {
+                    continuation.resume(returning: ())
+                } else {
+                    continuation
+                        .resume(throwing: EduVPNCommonError.error(errorString))
+                    return
+                }
+            }
+        }
+    }
+
     fileprivate func cookieReply(cookie: UInt, reply: String) {
         if let retCStr = CookieReplyShim(cookie, reply) {
             let retStr = String(cString: retCStr)

@@ -156,6 +156,13 @@ class ServerDetailViewModel: ObservableObject {
         self.state = .turningOffVPN
         try await tunnelManager.disableVPN()
         self.state = .vpnIsOff
+        Task.detached {
+            do {
+                try await self.eduVPNCommon.cleanup()
+            } catch {
+                NSLog("Error while cleaning up server: \(error)")
+            }
+        }
     }
 
     func resumeConnection() async throws {
@@ -164,10 +171,15 @@ class ServerDetailViewModel: ObservableObject {
         }
         self.state = .turningOnVPN
         try await tunnelManager.enableVPN()
-        self.state = .vpnIsOn
-        let expiryTimes = try eduVPNCommon.getExpiryTimes()
-        let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
-        scheduleShowRenewSessionButton(at: buttonShowTime)
+
+        if tunnelManager.isVPNOn() {
+            self.state = .vpnIsOn
+            let expiryTimes = try eduVPNCommon.getExpiryTimes()
+            let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
+            scheduleShowRenewSessionButton(at: buttonShowTime)
+        } else {
+            self.state = .vpnIsOff
+        }
     }
 
     func scheduleShowRenewSessionButton(at showTime: Date) {
