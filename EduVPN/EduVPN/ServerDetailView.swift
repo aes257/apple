@@ -52,6 +52,18 @@ struct ServerDetailView: View {
                         }
                     }
                     .padding()
+                case .vpnIsOn:
+                    if viewModel.isRenewButtonShown {
+                        Button("Renew Session") {
+                            Task {
+                                do {
+                                    try await viewModel.renewSession()
+                                } catch {
+                                    NSLog("Error: \(error)")
+                                }
+                            }
+                        }
+                    }
                 default:
                     EmptyView()
                 }

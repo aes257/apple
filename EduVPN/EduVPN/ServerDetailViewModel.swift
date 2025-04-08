@@ -59,15 +59,24 @@ class ServerDetailViewModel: ObservableObject {
                 default:
                     self.isConnectionToggleEnabled = true
             }
+            switch state {
+                case .vpnIsOn:
+                    break
+                default:
+                    isRenewButtonShown = false
+            }
         }
     }
 
     private(set) var availableProfiles: [(String, EduVPNCommon.Profile)] = []
     private(set) var vpnStatus: NEVPNStatus = .invalid
 
+    @Published var isRenewButtonShown: Bool = false
+
     private var connectionToggleObserver: AnyCancellable?
     private var profileSelectionContinuation: CheckedContinuation<String, Never>?
     private var isChangingVPNToggleInCode = false
+    private var showRenewButtonTimer: Timer?
 
     init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self.server = server
@@ -118,7 +127,8 @@ class ServerDetailViewModel: ObservableObject {
                         self.state = .vpnIsOff
                     }
                     let expiryTimes = try eduVPNCommon.getExpiryTimes()
-                    NSLog("expiryTimes = \(expiryTimes)")
+                    let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
+                    scheduleShowRenewSessionButton(at: buttonShowTime)
                 } catch {
                     if tunnelManager.isVPNOn() {
                         self.state = .vpnIsOn
@@ -148,7 +158,39 @@ class ServerDetailViewModel: ObservableObject {
         self.state = .vpnIsOff
     }
 
-    func renewSession() async {
+    func resumeConnection() async throws {
+        guard case .vpnIsOff = state else {
+            return
+        }
+        self.state = .turningOnVPN
+        try await tunnelManager.enableVPN()
+        self.state = .vpnIsOn
+        let expiryTimes = try eduVPNCommon.getExpiryTimes()
+        let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
+        scheduleShowRenewSessionButton(at: buttonShowTime)
+    }
+
+    func scheduleShowRenewSessionButton(at showTime: Date) {
+        let now = Date().timeIntervalSince1970
+        let showAt = showTime.timeIntervalSince1970
+        if now <= showAt {
+            let timer = Timer(fire: showTime, interval: 0, repeats: false) { [weak self] _ in
+                guard let self = self else { return }
+                Task {
+                    await MainActor.run {
+                        self.isRenewButtonShown = true
+                    }
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            self.showRenewButtonTimer = timer
+        }
+    }
+
+    func renewSession() async throws {
+        try await self.cancelConnection()
+        try await self.eduVPNCommon.renewSession()
+        try await self.resumeConnection()
     }
 }
 

@@ -163,6 +163,33 @@ extension TunnelManager {
         }
     }
 
+    public func enableVPN() async throws {
+        guard let tunnelProviderManager = self.tunnelProviderManager else {
+            throw TunnelManagerError.tunnelProviderManagerIsUninitialized
+        }
+        if !tunnelProviderManager.isEnabled || !tunnelProviderManager.isOnDemandEnabled {
+            tunnelProviderManager.isEnabled = true
+            tunnelProviderManager.isOnDemandEnabled = true
+            tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
+            try await tunnelProviderManager.saveToPreferences()
+        }
+        do {
+            switch tunnelProviderManager.connection.status {
+                case .connected, .connecting, .reasserting:
+                    try await self.stopTunnel()
+                    try await self.startTunnel()
+                default:
+                    try await self.startTunnel()
+            }
+        } catch {
+            if tunnelProviderManager.isOnDemandEnabled {
+                tunnelProviderManager.isOnDemandEnabled = false
+                try await tunnelProviderManager.saveToPreferences()
+            }
+            throw error
+        }
+    }
+
     public func disableVPN() async throws {
         guard let tunnelProviderManager = self.tunnelProviderManager else {
             throw TunnelManagerError.tunnelProviderManagerIsUninitialized
