@@ -66,6 +66,12 @@ struct MainView: View {
                 }
             }
         }
+        .onChange(of: path) { value in
+            if value.count == 0 {
+                // It's a pop-to-root
+                self.eduVPNCommon.setClientConnectionState(.main)
+            }
+        }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if path.count == 0 {

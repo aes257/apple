@@ -65,6 +65,18 @@ class ServerDetailViewModel: ObservableObject {
                 default:
                     isRenewButtonShown = false
             }
+            switch state {
+                case .vpnIsOn:
+                    self.eduVPNCommon.setClientConnectionState(.connected)
+                case .turningOnVPN:
+                    self.eduVPNCommon.setClientConnectionState(.connecting)
+                case .turningOffVPN:
+                    self.eduVPNCommon.setClientConnectionState(.disconnecting)
+                case .vpnIsOff:
+                    self.eduVPNCommon.setClientConnectionState(.disconnected)
+                default:
+                    break
+            }
         }
     }
 

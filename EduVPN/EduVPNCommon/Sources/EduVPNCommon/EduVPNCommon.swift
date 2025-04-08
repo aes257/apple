@@ -208,6 +208,14 @@ public class EduVPNCommon {
         }
     }
 
+    public enum ClientConnectionState {
+        case main
+        case connecting
+        case connected
+        case disconnecting
+        case disconnected
+    }
+
     nonisolated(unsafe) let tokenSetter: @convention(c) (UnsafePointer<CChar>?, Int32, UnsafePointer<CChar>?) -> () = {
         serverIdCStr, serverTypeRawValue, tokensCStr in
 
@@ -449,6 +457,21 @@ public class EduVPNCommon {
                     return
                 }
             }
+        }
+    }
+
+    public func setClientConnectionState(_ clientConnectionState: ClientConnectionState) {
+        switch clientConnectionState {
+            case .main:
+                SetState(Int32(StateMain.rawValue))
+            case .connecting:
+                SetState(Int32(StateConnecting.rawValue))
+            case .connected:
+                SetState(Int32(StateConnected.rawValue))
+            case .disconnecting:
+                SetState(Int32(StateDisconnecting.rawValue))
+            case .disconnected:
+                SetState(Int32(StateDisconnected.rawValue))
         }
     }
 
