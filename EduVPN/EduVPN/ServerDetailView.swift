@@ -71,6 +71,7 @@ struct ServerDetailView: View {
             .frame(minHeight: 40)
             Spacer()
         }
+        .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {
             beginConnectionFlow()
         }

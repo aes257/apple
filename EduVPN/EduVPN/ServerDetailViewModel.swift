@@ -40,6 +40,8 @@ class ServerDetailViewModel: ObservableObject {
     @Published var isConnectionToggleOn = false
     @Published var isConnectionToggleEnabled = false
     @Published var selectedProfileId = ""
+    @Published var canGoBack = true
+
     @Published var state: State = .notStarted {
         didSet {
             NSLog("State changed to \(state.description)")
@@ -76,6 +78,12 @@ class ServerDetailViewModel: ObservableObject {
                     self.eduVPNCommon.setClientConnectionState(.disconnected)
                 default:
                     break
+            }
+            switch state {
+                case .proceedingToConnect, .vpnIsOn, .turningOnVPN, .turningOffVPN:
+                    self.canGoBack = false
+                default:
+                    self.canGoBack = true
             }
         }
     }
