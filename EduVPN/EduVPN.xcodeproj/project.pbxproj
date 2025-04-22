@@ -183,6 +183,9 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				iOS/Info.plist,
+				"Resources/iOS/Assets-Common.xcassets",
+				"Resources/iOS/Assets-eduVPN.xcassets",
+				"Resources/iOS/Assets-LetsConnectVPN.xcassets",
 			);
 			target = 6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */;
 		};
@@ -196,6 +199,9 @@
 				MainView.swift,
 				MainViewModel.swift,
 				"Preview Content/Preview Assets.xcassets",
+				"Resources/macOS/Assets-Common.xcassets",
+				"Resources/macOS/Assets-eduVPN.xcassets",
+				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
 				Server.swift,
 				ServerDetailView.swift,
 				ServerDetailViewModel.swift,
