@@ -8,6 +8,7 @@
 #include "AppVersion.xcconfig"
 
 APP_NAME = govVPN
+APP_DISPLAY_NAME = govVPN
 
 EDUVPN_CLIENT_ID_MACOS = org.govvpn.app.macos
 EDUVPN_CLIENT_ID_IOS = org.govvpn.app.ios

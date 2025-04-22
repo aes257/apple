@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "6FC1A4FC2D421C59005DF64E"
-               BuildableName = "EduVPN-macOS.app"
+               BuildableName = "eduVPN.app"
                BlueprintName = "EduVPN-macOS"
                ReferencedContainer = "container:EduVPN.xcodeproj">
             </BuildableReference>
@@ -45,7 +45,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6FC1A4FC2D421C59005DF64E"
-            BuildableName = "EduVPN-macOS.app"
+            BuildableName = "eduVPN.app"
             BlueprintName = "EduVPN-macOS"
             ReferencedContainer = "container:EduVPN.xcodeproj">
          </BuildableReference>
@@ -62,7 +62,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6FC1A4FC2D421C59005DF64E"
-            BuildableName = "EduVPN-macOS.app"
+            BuildableName = "eduVPN.app"
             BlueprintName = "EduVPN-macOS"
             ReferencedContainer = "container:EduVPN.xcodeproj">
          </BuildableReference>
