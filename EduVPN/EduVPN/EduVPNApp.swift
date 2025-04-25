@@ -16,7 +16,7 @@ struct EduVPNApp: App {
             )
         }
         #if os(macOS)
-        .windowToolbarStyle(.expanded)
+        .windowToolbarStyle(.unified(showsTitle: false))
         #endif
     }
 }
