@@ -31,6 +31,17 @@ class ServerDetailViewModel: ObservableObject {
                 case .vpnIsOff: return "VPN is Off"
             }
         }
+
+        var imageResource: ImageResource {
+            switch self {
+                case .notStarted, .proceedingToConnect, .waitingForProfileSelection, .vpnIsOff:
+                    return ImageResource(name: "StatusNotConnected", bundle: .main)
+                case .turningOnVPN, .turningOffVPN:
+                    return ImageResource(name: "StatusConnecting", bundle: .main)
+                case .vpnIsOn:
+                    return ImageResource(name: "StatusConnected", bundle: .main)
+            }
+        }
     }
 
     let server: Server
