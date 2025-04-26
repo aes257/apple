@@ -5,10 +5,7 @@
 
 import EduVPNCommon
 
-enum Server: Identifiable, Hashable, Equatable {
-    case instituteAccessServer(EduVPNCommon.InsituteAccessServerData)
-    case secureInternetServer(EduVPNCommon.SecureInternetServerData)
-    case customServer(EduVPNCommon.SimpleServerData)
+extension EduVPNCommon.Server: @retroactive Identifiable, @retroactive Hashable, @retroactive Equatable {
 
     var serverType: EduVPNCommon.ServerType {
         switch self {
@@ -73,13 +70,13 @@ enum Server: Identifiable, Hashable, Equatable {
         }
     }
 
-    var id: String { serverId }
+    public var id: String { serverId }
 
-    func hash(into hasher: inout Hasher) {
+    public func hash(into hasher: inout Hasher) {
         hasher.combine(serverId)
     }
 
-    static func == (lhs: Self, rhs: Self) -> Bool {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
         switch (lhs, rhs) {
         case (.instituteAccessServer, .instituteAccessServer),
             (.secureInternetServer, .secureInternetServer),

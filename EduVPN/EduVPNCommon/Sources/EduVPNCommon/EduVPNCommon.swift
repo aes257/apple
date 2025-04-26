@@ -9,6 +9,7 @@ public enum EduVPNCommonError: Error {
     case cannotParseVPNConfigJSON(String)
     case cannotParseExpiryTimesJSON(String)
     case nullVPNConfigJSON
+    case unknownServerType(UInt32)
 }
 
 func parseJSON<T: Decodable>(_ string: String, as: T.Type) -> T? {
@@ -582,6 +583,38 @@ extension EduVPNCommon {
             case instituteAccessServers = "institute_access_servers"
             case secureInternetServer = "secure_internet_server"
             case customServers = "custom_servers"
+        }
+    }
+
+    public enum Server: Decodable, Sendable {
+        case instituteAccessServer(EduVPNCommon.InsituteAccessServerData)
+        case secureInternetServer(EduVPNCommon.SecureInternetServerData)
+        case customServer(EduVPNCommon.SimpleServerData)
+
+        enum CodingKeys: String, CodingKey {
+            case instituteAccessServer = "institute_access_server"
+            case secureInternetServer = "secure_internet_server"
+            case customServer = "custom_server"
+            case serverType = "server_type"
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            let serverTypeCode = try values.decode(UInt32.self, forKey: .serverType)
+            let serverType = CEduVPNCommon.ServerType(rawValue: serverTypeCode)
+            switch serverType {
+                case ServerTypeInstituteAccess:
+                    let instituteAccessServerData = try values.decode(EduVPNCommon.InsituteAccessServerData.self, forKey: .instituteAccessServer)
+                    self = .instituteAccessServer(instituteAccessServerData)
+                case ServerTypeSecureInternet:
+                    let secureInternetServerData = try values.decode(EduVPNCommon.SecureInternetServerData.self, forKey: .secureInternetServer)
+                    self = .secureInternetServer(secureInternetServerData)
+                case ServerTypeCustom:
+                    let customServerData = try values.decode(EduVPNCommon.SimpleServerData.self, forKey: .customServer)
+                    self = .customServer(customServerData)
+                default:
+                    throw EduVPNCommonError.unknownServerType(serverTypeCode)
+            }
         }
     }
 }

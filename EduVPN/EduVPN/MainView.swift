@@ -48,7 +48,7 @@ struct MainView: View {
                     }
                 }
             }
-            .navigationDestination(for: Server.self) { server in
+            .navigationDestination(for: EduVPNCommon.Server.self) { server in
                 ServerDetailView(
                     server: server,
                     eduVPNCommon: self.eduVPNCommon,

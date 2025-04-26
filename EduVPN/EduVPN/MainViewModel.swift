@@ -10,7 +10,7 @@ import SwiftUI
 class MainViewModel: ObservableObject {
     struct Section: Identifiable {
         let serverType: EduVPNCommon.ServerType
-        let servers: [Server]
+        let servers: [EduVPNCommon.Server]
 
         var title: String { serverType.description }
         var id: EduVPNCommon.ServerType { serverType }

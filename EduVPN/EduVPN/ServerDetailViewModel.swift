@@ -44,7 +44,7 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    let server: Server
+    let server: EduVPNCommon.Server
     private let eduVPNCommon: EduVPNCommon
     private let tunnelManager: TunnelManager
 
@@ -111,7 +111,7 @@ class ServerDetailViewModel: ObservableObject {
     private var showRenewButtonTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
 
-    init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
+    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
         self.tunnelManager = tunnelManager

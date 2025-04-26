@@ -10,7 +10,7 @@ import SwiftUI
 struct ServerDetailView: View {
     @StateObject private var viewModel: ServerDetailViewModel
 
-    init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
+    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self._viewModel = StateObject(
             wrappedValue:
                 ServerDetailViewModel(
