@@ -1,14 +1,14 @@
 //
-//  SessionExpiryHelper.swift
+//  SessionValidityMessageHelper.swift
 //  EduVPN
 //
 
 import Foundation
 
-class SessionExpiryHelper {
+class SessionValidityMessageHelper {
 
     enum SessionStatus: Equatable {
-        case validFor(total: TimeInterval, remaining: TimeInterval, showRenewButton: Bool)
+        case validFor(total: TimeInterval, remaining: TimeInterval)
         case expired
     }
 
@@ -16,7 +16,6 @@ class SessionExpiryHelper {
 
     let expiresAt: Date
     let authenticatedAt: Date
-    let showRenewButtonAt: Date
 
     private let handler: (SessionStatus) -> Void
 
@@ -29,13 +28,12 @@ class SessionExpiryHelper {
         }
     }
 
-    init(expiresAt: Date, authenticatedAt: Date, showRenewButtonAt: Date, handler: @escaping (SessionStatus) -> Void) {
+    init(expiresAt: Date, authenticatedAt: Date, handler: @escaping (SessionStatus) -> Void) {
         self.expiresAt = expiresAt
         self.authenticatedAt = authenticatedAt
-        self.showRenewButtonAt = showRenewButtonAt
         self.handler = handler
         self.sessionDuration = expiresAt.timeIntervalSince(authenticatedAt)
-        self.refreshTimes = Self.computeRefreshTimes(from: Date(), to: expiresAt, showRenewButtonAt: showRenewButtonAt)
+        self.refreshTimes = Self.computeRefreshTimes(from: Date(), to: expiresAt)
         self.scheduleNextRefresh()
     }
 
@@ -44,7 +42,7 @@ class SessionExpiryHelper {
     }
 }
 
-private extension SessionExpiryHelper {
+private extension SessionValidityMessageHelper {
     struct NumberOfSeconds {
         static let inADay: Int = 60 * 60 * 24
         static let inAnHour: Int = 60 * 60
@@ -60,21 +58,13 @@ private extension SessionExpiryHelper {
     static let browserSessionValidity: TimeInterval = 60 * 32 // 32 minutes
 
     static func computeRefreshTimes(from startDate: Date,
-                                    to endDate: Date,
-                                    showRenewButtonAt: Date) -> [Date] {
+                                    to endDate: Date) -> [Date] {
         let endingTimeInterval = endDate.timeIntervalSince(startDate)
-        let showRenewButtonTimeInterval = showRenewButtonAt.timeIntervalSince(startDate)
 
         var refreshTimes: [Date] = []
         var currentTimeInterval: TimeInterval = 0
-        var isAddedShowRenewButtonTime = false
 
         while currentTimeInterval < endingTimeInterval {
-
-            if currentTimeInterval > showRenewButtonTimeInterval && !isAddedShowRenewButtonTime {
-                refreshTimes.append(Date(timeInterval: showRenewButtonTimeInterval, since: startDate))
-                isAddedShowRenewButtonTime = true
-            }
 
             refreshTimes.append(Date(timeInterval: currentTimeInterval, since: startDate))
 
@@ -107,8 +97,7 @@ private extension SessionExpiryHelper {
             let status = Self.status(
                 at: Date(),
                 expiryDate: self.expiresAt,
-                sessionDuration: self.sessionDuration,
-                showRenewButtonAt: self.showRenewButtonAt
+                sessionDuration: self.sessionDuration
             )
             self.handler(status)
             self.pruneRefreshTimesInThePast()
@@ -131,18 +120,17 @@ private extension SessionExpiryHelper {
         refreshTimes.removeFirst(pastRefreshTimeCount)
     }
 
-    static func status(at date: Date, expiryDate: Date, sessionDuration: TimeInterval, showRenewButtonAt: Date) -> SessionStatus {
+    static func status(at date: Date, expiryDate: Date, sessionDuration: TimeInterval) -> SessionStatus {
         let timeToExpiry = expiryDate.timeIntervalSince(date)
         if timeToExpiry >= 0 {
-            let canRenew: Bool = (date > showRenewButtonAt)
-            return .validFor(total: sessionDuration, remaining: timeToExpiry, showRenewButton: canRenew)
+            return .validFor(total: sessionDuration, remaining: timeToExpiry)
         } else {
             return .expired
         }
     }
 }
 
-extension SessionExpiryHelper.SessionStatus {
+extension SessionValidityMessageHelper.SessionStatus {
     static let daysHoursFormatter: DateComponentsFormatter = {
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = [.day, .hour]
@@ -177,13 +165,13 @@ extension SessionExpiryHelper.SessionStatus {
 
     var localizedText: String {
         switch self {
-        case .validFor(_, let timeInterval, _):
+        case .validFor(_, let timeInterval):
             let localizedTimeLeftString: String?
-            if timeInterval > TimeInterval(SessionExpiryHelper.NumberOfSeconds.tillWhichToShowDaysHours) {
+            if timeInterval > TimeInterval(SessionValidityMessageHelper.NumberOfSeconds.tillWhichToShowDaysHours) {
                 localizedTimeLeftString = Self.daysHoursFormatter.string(from: timeInterval)
-            } else if timeInterval > TimeInterval(SessionExpiryHelper.NumberOfSeconds.tillWhichToShowHoursMinutes) {
+            } else if timeInterval > TimeInterval(SessionValidityMessageHelper.NumberOfSeconds.tillWhichToShowHoursMinutes) {
                 localizedTimeLeftString = Self.hoursMinutesFormatter.string(from: timeInterval)
-            } else if timeInterval > TimeInterval(SessionExpiryHelper.NumberOfSeconds.tillWhichToShowMinutesOnly) {
+            } else if timeInterval > TimeInterval(SessionValidityMessageHelper.NumberOfSeconds.tillWhichToShowMinutesOnly) {
                 localizedTimeLeftString = Self.minutesOnlyFormatter.string(from: timeInterval)
             } else {
                 localizedTimeLeftString = Self.minutesSecondsFormatter.string(from: timeInterval)
@@ -201,29 +189,19 @@ extension SessionExpiryHelper.SessionStatus {
                 comment: "Connection screen session expired")
         }
     }
-
-    var shouldShowRenewSessionButton: Bool {
-        switch self {
-        case .validFor(_, _, let showRenewButton):
-            return showRenewButton
-        case .expired:
-            return true
-        }
-    }
 }
 
 // To test this helper as a script, uncomment and run:
 // $ xcrun swift /path/to/this/file.swift | less
 /*
-let helper = SessionExpiryHelper(
+let helper = SessionValidityMessageHelper(
     expiresAt: Date(timeIntervalSinceNow: (4 * 60 * 60 * 24 + 60 * 60 * 11 + 125)),
     authenticatedAt: Date(timeIntervalSinceNow: -1 * 20 * 60),
-    showRenewButtonAt: Date(timeIntervalSinceNow: 4 * 60 * 60),
     handler: { _ in })
 print("\(helper.refreshTimes.count) refresh times from: \(Date())")
 for refreshAt in helper.refreshTimes {
-    let status = SessionExpiryHelper.status(
-        at: refreshAt, expiryDate: helper.expiresAt, sessionDuration: helper.sessionDuration, showRenewButtonAt: helper.showRenewButtonAt)
-    print("    At \(refreshAt) (\(refreshAt.timeIntervalSince1970)): [\(status.localizedText)]   [\(status.shouldShowRenewSessionButton)]")
+    let status = SessionValidityMessageHelper.status(
+        at: refreshAt, expiryDate: helper.expiresAt, sessionDuration: helper.sessionDuration)
+    print("    At \(refreshAt) (\(refreshAt.timeIntervalSince1970)): [\(status.localizedText)]")
 }
 */
