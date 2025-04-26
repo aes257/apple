@@ -243,7 +243,7 @@ class ServerDetailViewModel: ObservableObject {
     func scheduleShowRenewSessionButton(at showTime: Date) {
         let now = Date().timeIntervalSince1970
         let showAt = showTime.timeIntervalSince1970
-        if now <= showAt {
+        if now < showAt {
             let timer = Timer(fire: showTime, interval: 0, repeats: false) { [weak self] _ in
                 guard let self = self else { return }
                 Task {
@@ -254,13 +254,16 @@ class ServerDetailViewModel: ObservableObject {
             }
             RunLoop.main.add(timer, forMode: .common)
             self.showRenewButtonTimer = timer
+        } else {
+            self.isRenewButtonShown = true
+            self.showRenewButtonTimer = nil
         }
     }
 
     func renewSession() async throws {
         try await self.cancelConnection()
         try await self.eduVPNCommon.renewSession()
-        try await self.resumeConnection()
+        try await self.proceedToConnect()
     }
 }
 
