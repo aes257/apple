@@ -10,6 +10,8 @@ import SwiftUI
 struct ServerDetailView: View {
     @StateObject private var viewModel: ServerDetailViewModel
 
+    @State private var isConnectionInfoShown: Bool = false
+
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self._viewModel = StateObject(
             wrappedValue:
@@ -46,12 +48,40 @@ struct ServerDetailView: View {
             }.frame(minHeight: 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
-                .frame(height: 40)
+                .frame(height: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
             ServerDetailAdditionalControl(viewModel: viewModel)
-                .frame(minHeight: 40)
-            Spacer()
+                .frame(height: isConnectionInfoShown ? 0 : 40)
+                .opacity(isConnectionInfoShown ? 0 : 1)
+                .animation(.easeOut, value: isConnectionInfoShown)
+            VStack {
+                Divider()
+                Button {
+                    if isConnectionInfoShown {
+                        isConnectionInfoShown = false
+                    } else {
+                        isConnectionInfoShown = true
+                    }
+                } label: {
+                    HStack {
+                        Text("Connection Info")
+                        Spacer()
+                        Image(systemName: isConnectionInfoShown ? "xmark" : "chevron.up")
+                    }
+                    .padding(10)
+                }
+                .buttonStyle(.borderless)
+                .padding(10)
+                .frame(height: 30)
+                VStack {
+                    Text("Connection Info Detail Goes Here")
+                }
+                .frame(height: isConnectionInfoShown ? 100 : 0)
+                .opacity(isConnectionInfoShown ? 1 : 0)
+            }
+            .padding(5)
+            .animation(.easeOut, value: isConnectionInfoShown)
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {
