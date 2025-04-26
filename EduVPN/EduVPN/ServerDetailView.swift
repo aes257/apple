@@ -49,35 +49,8 @@ struct ServerDetailView: View {
                 .frame(height: 40)
                 .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
-            ZStack {
-                switch viewModel.state {
-                    case .proceedingToConnect, .turningOnVPN, .turningOffVPN:
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                case .waitingForProfileSelection:
-                    Picker("Profile: ", selection: $viewModel.selectedProfileId) {
-                        ForEach(viewModel.availableProfiles, id: \.0) {
-                            Text($0.1.displayName?["en"] ?? "Unknown").tag($0.0)
-                        }
-                    }
-                    .padding()
-                case .vpnIsOn:
-                    if viewModel.isRenewButtonShown {
-                        Button("Renew Session") {
-                            Task {
-                                do {
-                                    try await viewModel.renewSession()
-                                } catch {
-                                    NSLog("Error: \(error)")
-                                }
-                            }
-                        }
-                    }
-                default:
-                    EmptyView()
-                }
-            }
-            .frame(minHeight: 40)
+            ServerDetailAdditionalControl(viewModel: viewModel)
+                .frame(minHeight: 40)
             Spacer()
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
@@ -94,6 +67,47 @@ struct ServerDetailView: View {
                 try await self.viewModel.proceedToConnect()
             } catch {
                 NSLog("Error: \(error)")
+            }
+        }
+    }
+}
+
+@MainActor
+struct ServerDetailAdditionalControl: View {
+
+    @ObservedObject private var viewModel: ServerDetailViewModel
+
+    init(viewModel: ServerDetailViewModel) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
+    }
+
+    var body: some View {
+        ZStack {
+            switch viewModel.state {
+                case .proceedingToConnect, .turningOnVPN, .turningOffVPN:
+                ProgressView()
+                    .progressViewStyle(.circular)
+            case .waitingForProfileSelection:
+                Picker("Profile: ", selection: $viewModel.selectedProfileId) {
+                    ForEach(viewModel.availableProfiles, id: \.0) {
+                        Text($0.1.displayName?["en"] ?? "Unknown").tag($0.0)
+                    }
+                }
+                .padding()
+            case .vpnIsOn:
+                if viewModel.isRenewButtonShown {
+                    Button("Renew Session") {
+                        Task {
+                            do {
+                                try await viewModel.renewSession()
+                            } catch {
+                                NSLog("Error: \(error)")
+                            }
+                        }
+                    }
+                }
+            default:
+                EmptyView()
             }
         }
     }
