@@ -39,14 +39,14 @@ struct ServerDetailView: View {
             VStack {
                 Text(viewModel.state.description)
                     .font(.headline)
-                Text("") // State detail
+                Text(viewModel.sessionValidityMessage)
                     .font(.subheadline)
                     .fontWeight(.light)
                     .foregroundStyle(.secondary)
-            }.frame(minHeight: 100)
+            }.frame(minHeight: 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
-                .frame(height: 60)
+                .frame(height: 40)
                 .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
             ZStack {

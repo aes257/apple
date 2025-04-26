@@ -103,11 +103,13 @@ class ServerDetailViewModel: ObservableObject {
     private(set) var vpnStatus: NEVPNStatus = .invalid
 
     @Published var isRenewButtonShown: Bool = false
+    @Published var sessionValidityMessage: String = ""
 
     private var connectionToggleObserver: AnyCancellable?
     private var profileSelectionContinuation: CheckedContinuation<String, Never>?
     private var isChangingVPNToggleInCode = false
     private var showRenewButtonTimer: Timer?
+    private var sessionValidityMessageHelper: SessionValidityMessageHelper?
 
     init(server: Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
         self.server = server
@@ -160,6 +162,13 @@ class ServerDetailViewModel: ObservableObject {
                     let expiryTimes = try eduVPNCommon.getExpiryTimes()
                     let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
                     scheduleShowRenewSessionButton(at: buttonShowTime)
+                    self.sessionValidityMessageHelper = SessionValidityMessageHelper(
+                        expiresAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime)),
+                        authenticatedAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime)),
+                        handler: { status in
+                            self.sessionValidityMessage = status.localizedText
+                        }
+                        )
                 } catch {
                     if tunnelManager.isVPNOn() {
                         self.state = .vpnIsOn
@@ -187,6 +196,8 @@ class ServerDetailViewModel: ObservableObject {
         self.state = .turningOffVPN
         try await tunnelManager.disableVPN()
         self.state = .vpnIsOff
+        self.sessionValidityMessageHelper = nil
+        self.sessionValidityMessage = ""
         Task.detached {
             do {
                 try await self.eduVPNCommon.cleanup()
