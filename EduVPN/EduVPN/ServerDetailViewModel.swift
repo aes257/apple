@@ -116,6 +116,14 @@ class ServerDetailViewModel: ObservableObject {
         self.eduVPNCommon = eduVPNCommon
         self.tunnelManager = tunnelManager
 
+        if tunnelManager.isVPNOn() {
+            do {
+                try updateControlsWhenVPNTurnsOn()
+            } catch {
+                NSLog("Error: \(error)")
+            }
+        }
+
         self.connectionToggleObserver = $isConnectionToggleOn.sink { newValue in
             if self.isChangingVPNToggleInCode {
                 return
@@ -140,6 +148,10 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
+    func isVPNOn() -> Bool {
+        tunnelManager.isVPNOn()
+    }
+
     func proceedToConnect() async throws {
         switch state {
             case .notStarted, .vpnIsOff:
@@ -154,21 +166,7 @@ class ServerDetailViewModel: ObservableObject {
                         serverType: server.serverType,
                         serverId: server.serverId
                     )
-                    if tunnelManager.isVPNOn() {
-                        self.state = .vpnIsOn
-                    } else {
-                        self.state = .vpnIsOff
-                    }
-                    let expiryTimes = try eduVPNCommon.getExpiryTimes()
-                    let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
-                    scheduleShowRenewSessionButton(at: buttonShowTime)
-                    self.sessionValidityMessageHelper = SessionValidityMessageHelper(
-                        expiresAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime)),
-                        authenticatedAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime)),
-                        handler: { status in
-                            self.sessionValidityMessage = status.localizedText
-                        }
-                        )
+                    try updateControlsWhenVPNTurnsOn()
                 } catch {
                     if tunnelManager.isVPNOn() {
                         self.state = .vpnIsOn
@@ -187,6 +185,24 @@ class ServerDetailViewModel: ObservableObject {
             default:
                 break
         }
+    }
+
+    func updateControlsWhenVPNTurnsOn() throws {
+        if tunnelManager.isVPNOn() {
+            self.state = .vpnIsOn
+        } else {
+            self.state = .vpnIsOff
+        }
+        let expiryTimes = try eduVPNCommon.getExpiryTimes()
+        let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
+        scheduleShowRenewSessionButton(at: buttonShowTime)
+        self.sessionValidityMessageHelper = SessionValidityMessageHelper(
+            expiresAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime)),
+            authenticatedAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime)),
+            handler: { status in
+                self.sessionValidityMessage = status.localizedText
+            }
+            )
     }
 
     func cancelConnection() async throws {

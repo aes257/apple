@@ -476,6 +476,21 @@ public class EduVPNCommon {
         }
     }
 
+    public func getCurrentServer() -> Server? {
+        let ret = CurrentServer()
+        let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
+        let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
+        if let jsonString = jsonString {
+            if let server = parseJSON(jsonString, as: Server.self) {
+                return server
+            } else {
+                return nil
+            }
+        } else {
+            return nil
+        }
+    }
+
     fileprivate func cookieReply(cookie: UInt, reply: String) {
         if let retCStr = CookieReplyShim(cookie, reply) {
             let retStr = String(cString: retCStr)
@@ -586,7 +601,7 @@ extension EduVPNCommon {
         }
     }
 
-    public enum Server: Decodable, Sendable {
+    public enum Server: Decodable, Sendable, Identifiable, Hashable, Equatable {
         case instituteAccessServer(EduVPNCommon.InsituteAccessServerData)
         case secureInternetServer(EduVPNCommon.SecureInternetServerData)
         case customServer(EduVPNCommon.SimpleServerData)
@@ -614,6 +629,34 @@ extension EduVPNCommon {
                     self = .customServer(customServerData)
                 default:
                     throw EduVPNCommonError.unknownServerType(serverTypeCode)
+            }
+        }
+
+        public var serverId: String {
+            switch self {
+            case .instituteAccessServer(let serverData):
+                serverData.identifier
+            case .secureInternetServer(let serverData):
+                serverData.identifier
+            case .customServer(let serverData):
+                serverData.identifier
+            }
+        }
+
+        public var id: String { serverId }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(serverId)
+        }
+
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            switch (lhs, rhs) {
+            case (.instituteAccessServer, .instituteAccessServer),
+                (.secureInternetServer, .secureInternetServer),
+                (.customServer, .customServer):
+                return (lhs.serverId == rhs.serverId)
+            default:
+                return false
             }
         }
     }

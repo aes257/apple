@@ -18,6 +18,7 @@ class MainViewModel: ObservableObject {
 
     @Published var sections: [Section] = []
     @Published var isTunnelManagerInitialized: Bool = false
+    @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
 
     let eduVPNCommon: EduVPNCommon
     var tunnelManager: TunnelManager? = nil
@@ -33,8 +34,22 @@ class MainViewModel: ObservableObject {
 
     func initializeTunnelManager() async {
         do {
-            self.tunnelManager = try await TunnelManager.create()
+            let tunnelManager = try await TunnelManager.create()
+            self.tunnelManager = tunnelManager
             self.isTunnelManagerInitialized = true
+            if tunnelManager.isVPNOn() {
+                if let currentServer = eduVPNCommon.getCurrentServer() {
+                    if let serverInfo = tunnelManager.currentServerInfo() {
+                        if (serverInfo.serverType == currentServer.serverType),
+                           (serverInfo.serverId == currentServer.serverId) {
+                            connectedOnInitServer = currentServer
+                        } else {
+                            try await tunnelManager.disableVPN()
+                            connectedOnInitServer = nil
+                        }
+                    }
+                }
+            }
         } catch {
             NSLog("Error: \(error)")
         }

@@ -24,6 +24,7 @@ struct MainView: View {
     @ObservedObject var viewModel: MainViewModel
 
     @State private var isTunnelManagerInitialized = false
+    @State private var path = NavigationPath()
 
     init(viewModel: MainViewModel) {
         self.viewModel = viewModel
@@ -33,8 +34,6 @@ struct MainView: View {
             await viewModel.initializeTunnelManager()
         }
     }
-
-    @State private var path = NavigationPath()
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -71,6 +70,12 @@ struct MainView: View {
             if value.count == 0 {
                 // It's a pop-to-root
                 self.eduVPNCommon.setClientConnectionState(.main)
+            }
+        }
+        .onChange(of: viewModel.connectedOnInitServer) { value in
+            if let value = value {
+                // VPN is on at app launch -- push the server detail view
+                path.append(value)
             }
         }
         .toolbar {

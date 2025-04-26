@@ -26,7 +26,6 @@ class TunnelManager: ObservableObject {
     struct CurrentServerInfo {
         let serverType: EduVPNCommon.ServerType
         let serverId: String
-        let profileId: String
     }
 
     @Published var connectionStatus: NEVPNStatus = .invalid
@@ -44,6 +43,7 @@ class TunnelManager: ObservableObject {
 
     private init(tunnelProviderManager: NETunnelProviderManager) {
         self.tunnelProviderManager = tunnelProviderManager
+        self.connectionStatus = tunnelProviderManager.connection.status
         startObservingTunnelStatus()
     }
 
@@ -52,15 +52,13 @@ class TunnelManager: ObservableObject {
               let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
               let stringValue = providerConfiguration[ProviderConfigurationKeys.serverType.rawValue] as? String,
               let serverType = EduVPNCommon.ServerType(rawValue: stringValue),
-              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String,
-              let profileId = providerConfiguration[ProviderConfigurationKeys.profileId.rawValue] as? String
+              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String
         else {
             return nil
         }
         return CurrentServerInfo(
             serverType: serverType,
-            serverId: serverId,
-            profileId: profileId
+            serverId: serverId
         )
     }
 

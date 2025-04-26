@@ -82,7 +82,9 @@ struct ServerDetailView: View {
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {
-            beginConnectionFlow()
+            if !viewModel.isVPNOn() {
+                beginConnectionFlow()
+            }
         }
     }
 
