@@ -12,13 +12,16 @@ struct ServerDetailView: View {
 
     @State private var isConnectionInfoShown: Bool = false
 
-    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
+    private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
+
+    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager, notificationManager: NotificationManager) {
         self._viewModel = StateObject(
             wrappedValue:
                 ServerDetailViewModel(
                     server: server,
                     eduVPNCommon: eduVPNCommon,
-                    tunnelManager: tunnelManager
+                    tunnelManager: tunnelManager,
+                    notificationManager: notificationManager
                 )
         )
     }
@@ -95,13 +98,59 @@ struct ServerDetailView: View {
                 beginConnectionFlow()
             }
         }
+        .alert(isPresented: viewModel.notificationManager.$shouldShowNotificationPrePromptAlert) {
+            Alert(
+                title: Text("Would you like to be notified when the current session is about to expire?"),
+                message: Text("You can change this option later in Settings"),
+                primaryButton:
+                        .default(
+                            Text("Notify"),
+                            action: { viewModel.notificationManager.userWantsToBeNotifiedInPrePrompt() }
+                        ),
+                secondaryButton:
+                        .cancel(
+                            Text("Cancel"),
+                            action: {
+                                viewModel.notificationManager.userDoesntWantToBeNotifiedInPrePrompt()
+                            }
+                        )
+            )
+        }
+        .alert(isPresented: viewModel.notificationManager.$shouldShowNotificationPleaseAllowAlert) {
+            Alert(
+                title: Text(
+                    NSLocalizedString(
+                        "Please Allow Notifications",
+                        comment: "Alert title asking user to see the macOS notification"
+                    )
+                ),
+                message: Text(
+                    NSLocalizedString(
+                        """
+                        If you see a notification about “\(appName)” Notifications \
+                        at the top-right of the screen, please click on "Options > Allow" \
+                        in that notification to allow notifications from this app.
+                        """,
+                        comment: "Alert text asking user to see the macOS notification"
+                    )
+                ),
+                dismissButton:
+                        .default(
+                            Text("OK"),
+                            action: {
+                                Task {
+                                    if let expiresAt = viewModel.sessionExpiresAt {
+                                        await viewModel.notificationManager.scheduleSessionExpiryNotifications(
+                                            expiresAt: expiresAt,
+                                            notificationsAt: viewModel.sessionNotificationsAt
+                                        )
+                                    }
+                                }
+                            }
+                        )
+            )
+        }
     }
-
-    static var notificationPrePromptAlert: Alert = Alert(
-        title: Text("Would you like to be notified when the current session is about to expire?"),
-        message: Text("You can change this option later in Settings"),
-        primaryButton: .default(Text("Notify")), secondaryButton: .cancel()
-    )
 
     func beginConnectionFlow() {
         Task {

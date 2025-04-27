@@ -47,6 +47,7 @@ class ServerDetailViewModel: ObservableObject {
     let server: EduVPNCommon.Server
     private let eduVPNCommon: EduVPNCommon
     private let tunnelManager: TunnelManager
+    let notificationManager: NotificationManager
     private var connectionInfoHelper: ConnectionInfoHelper?
 
     @Published var isConnectionToggleOn = false
@@ -103,6 +104,9 @@ class ServerDetailViewModel: ObservableObject {
 
     private(set) var availableProfiles: [(String, EduVPNCommon.Profile)] = []
     private(set) var connectionStatus: NEVPNStatus = .invalid
+    private(set) var sessionAuthenticatedAt: Date? = nil
+    private(set) var sessionExpiresAt: Date? = nil
+    private(set) var sessionNotificationsAt: [Date] = []
 
     @Published var isRenewButtonShown: Bool = false
     @Published var sessionValidityMessage: String = ""
@@ -114,11 +118,15 @@ class ServerDetailViewModel: ObservableObject {
     private var showRenewButtonTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
 
-    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager) {
+    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon,
+         tunnelManager: TunnelManager, notificationManager: NotificationManager) {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
         self.tunnelManager = tunnelManager
+        self.notificationManager = notificationManager
         self.connectionInfoHelper = nil
+
+        notificationManager.delegate = self
 
         self.connectionStatus = tunnelManager.connectionStatus
         self.connectionStatusObserver = tunnelManager.$connectionStatus.sink { status in
@@ -211,11 +219,13 @@ class ServerDetailViewModel: ObservableObject {
         }
 
         let expiryTimes = try eduVPNCommon.getExpiryTimes()
+        let authenticatedAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime))
+        let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime))
         let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
         scheduleShowRenewSessionButton(at: buttonShowTime)
         self.sessionValidityMessageHelper = SessionValidityMessageHelper(
-            expiresAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime)),
-            authenticatedAt: Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime)),
+            expiresAt: expiresAt,
+            authenticatedAt: authenticatedAt,
             handler: { status in
                 self.sessionValidityMessage = status.localizedText
             }
@@ -228,6 +238,21 @@ class ServerDetailViewModel: ObservableObject {
                 self.connectionInfo = info
             }
         )
+
+        let notificationsAt = expiryTimes.notificationTimes.map {
+            Date(timeIntervalSince1970: TimeInterval($0))
+        }
+
+        self.sessionAuthenticatedAt = authenticatedAt
+        self.sessionExpiresAt = expiresAt
+        self.sessionNotificationsAt = notificationsAt
+
+        Task {
+            await self.notificationManager.attemptSchedulingSessionExpiryNotifications(
+                expiresAt: expiresAt,
+                notificationsAt: notificationsAt
+            )
+        }
     }
 
     func cancelConnection() async throws {
@@ -240,6 +265,9 @@ class ServerDetailViewModel: ObservableObject {
         self.sessionValidityMessageHelper = nil
         self.sessionValidityMessage = ""
         self.connectionInfoHelper = nil
+        self.sessionAuthenticatedAt = nil
+        self.sessionExpiresAt = nil
+
         Task.detached {
             do {
                 try await self.eduVPNCommon.cleanup()
@@ -324,6 +352,20 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
         self.state = .waitingForProfileSelection
         return await withCheckedContinuation { continuation in
             self.profileSelectionContinuation = continuation
+        }
+    }
+}
+
+extension ServerDetailViewModel: NotificationManagerDelegate {
+    nonisolated func notificationManagerDidReceiveRenewSessionRequest(
+        _ notificationManager: NotificationManager
+    ) {
+        Task {
+            do {
+                try await self.renewSession()
+            } catch {
+                NSLog("Error: \(error)")
+            }
         }
     }
 }
