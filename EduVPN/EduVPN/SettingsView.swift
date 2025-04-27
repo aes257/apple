@@ -59,40 +59,37 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.borderless)
                     .popover(isPresented: $isShouldNotifyPopoverShown) {
-                        Text("If enabled, a notification is triggered 1 hour before session expiry, and when the session expires.\n\nWhen enabling, if you see a notification about this app's notifications at the top-right of the screen, please click on \"Options > Allow\" in that notification to allow notifications from this app.")
-                        .frame(width: 480)
-                        .padding()
+                        Text("If enabled, a notification is triggered 1 hour before session expiry, and when the session expires.")
+                            .frame(width: 480)
+                            .padding()
                     }
                 }
                 .onChange(of: shouldNotify) { shouldNotify in
                     if shouldNotify {
                         Task {
                             let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
-                            if !isAuthorized {
+                            if isAuthorized {
+                                notificationManager.shouldShowNotificationsDisabledMessage = false
+                            } else {
                                 self.shouldNotify = false
                             }
                         }
                     }
                 }
-                .alert(isPresented: notificationManager.$shouldShowNotificationsDisabledAlert) {
-                    Alert(
-                        title: Text(
-                            String(
-                                format: NSLocalizedString(
-                                    "Notifications are disabled for %@",
-                                    comment: "alert title"),
-                                appName)
-                        ),
-                        message: Text(
-                            String(
-                                format: NSLocalizedString(
-                                    "Please enable notifications for ‘%@’ in System Preferences > Notifications > %@",
-                                    comment: "alert detail"),
-                                appName, appName)
-                        ),
-                        dismissButton: .default(Text("OK"))
-                    )
+                VStack {
+                    if notificationManager.shouldShowNotificationsDisabledMessage {
+                        Text("""
+                      Notifications for this app seem to be disabled in macOS Settings.
+                      Please enable notifications in 'System Preferences > Notifications > \(appName)' before enabling notifications here.
+                      """)
+                    } else {
+                        Text("""
+                      When enabling, if you see a notification about this app's notifications at the top-right of the screen, please click on \"Options > Allow\" in that notification to allow notifications from this app.
+                      """)
+                    }
                 }
+                .font(.caption)
+                .frame(minHeight: 60)
                 Divider()
                     .padding(.vertical, 5)
                 HStack {

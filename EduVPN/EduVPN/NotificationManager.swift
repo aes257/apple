@@ -51,11 +51,10 @@ class NotificationManager: NSObject, ObservableObject {
 
     @Binding var shouldShowNotificationPrePromptAlert: Bool
     @Binding var shouldShowNotificationPleaseAllowAlert: Bool
-    @Binding var shouldShowNotificationsDisabledAlert: Bool
+    @Published var shouldShowNotificationsDisabledMessage: Bool = false
 
     override init() {
         self._shouldShowNotificationPrePromptAlert = .constant(false)
-        self._shouldShowNotificationsDisabledAlert = .constant(false)
         self._shouldShowNotificationPleaseAllowAlert = .constant(false)
 
         super.init()
@@ -122,8 +121,8 @@ class NotificationManager: NSObject, ObservableObject {
             if isAuthorized {
                 shouldNotifyBeforeSessionExpiry = true
             } else {
+                shouldShowNotificationsDisabledMessage = true
                 shouldNotifyBeforeSessionExpiry = false
-                shouldShowNotificationsDisabledAlert = true
             }
         }
         return isAuthorized
