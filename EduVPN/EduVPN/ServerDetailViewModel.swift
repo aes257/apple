@@ -131,6 +131,18 @@ class ServerDetailViewModel: ObservableObject {
         self.connectionStatus = tunnelManager.connectionStatus
         self.connectionStatusObserver = tunnelManager.$connectionStatus.sink { status in
             self.connectionStatus = status
+            switch status {
+                case .connecting:
+                    eduVPNCommon.setClientConnectionState(.connecting)
+                case .connected:
+                    eduVPNCommon.setClientConnectionState(.connected)
+                case .disconnecting:
+                    eduVPNCommon.setClientConnectionState(.disconnecting)
+                case .disconnected:
+                    eduVPNCommon.setClientConnectionState(.disconnected)
+                default:
+                    break
+            }
         }
 
         if tunnelManager.isVPNOn() {
