@@ -10,13 +10,13 @@ struct SettingsView: View {
     @ObservedObject var notificationManager: NotificationManager
     private let onResetClicked: () -> Void
 
-    @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey) private var forceTCP = false
-    @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey) private var shouldNotify = false
+    @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey.rawValue) private var forceTCP = false
+    @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue) private var shouldNotify = false
 
-    @AppStorage(UserDefaultsKeys.showInStatusBarKey) private var showInStatusBar: Bool = true
-    @AppStorage(UserDefaultsKeys.isStatusItemInColorKey) private var isStatusItemInColor: Bool = false
-    @AppStorage(UserDefaultsKeys.showInDockKey) private var showInDock: Bool = true
-    @AppStorage(UserDefaultsKeys.launchAtLoginKey) private var launchAtLogin: Bool = false
+    @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
+    @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
+    @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
+    @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
 
     @State private var isForceTCPPopoverShown: Bool = false
     @State private var isShouldNotifyPopoverShown: Bool = false

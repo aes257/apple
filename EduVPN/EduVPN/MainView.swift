@@ -130,7 +130,8 @@ struct MainView: View {
             isPresented: $isResetConfirmationAlertShown,
             actions: {
                 Button("Reset App") {
-                    print("reset")
+                    AppDataRemover.removeAllData()
+                    viewModel.sections = []
                 }
                 Button("Cancel") {
                     print("cancel")

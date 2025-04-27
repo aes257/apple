@@ -7,31 +7,34 @@ import Foundation
 import CoreData
 
 class AppDataRemover {
-    static func removeAllData(persistenceService: PersistenceService?) {
-        persistenceService?.removeAllData()
-        removeLegacyData()
-        clearCaches()
+    static func removeAllData() {
+        removeAppData()
         resetPreferences()
     }
 
-    static func clearCaches() {
-        DiscoveryDataFetcher.diskCache.removeAllCachedResponses()
-        URLCache.shared.removeAllCachedResponses()
+    static func appStorageURL() -> URL? {
+        let appBundleId: String = Bundle.main.bundleIdentifier ?? ""
+        var storageURL = try? FileManager.default.url(for: .applicationSupportDirectory,
+                                                      in: .userDomainMask,
+                                                      appropriateFor: nil, create: true)
+        #if os(macOS)
+        storageURL?.appendPathComponent(appBundleId)
+        #endif
+
+        return storageURL
     }
 
-    static func resetPreferences() {
-        UserDefaults.standard.clearPreferences()
-    }
-
-    static func removeLegacyData() {
+    static func removeAppData() {
         let coreDataDbURL = NSPersistentContainer.defaultDirectoryURL()
         removeContentsOfDirectory(at: coreDataDbURL, where: { url in
             url.isFileURL && url.pathExtension.starts(with: "sqlite")
         })
 
-        if let appSupportURL = FileHelper.applicationSupportDirectoryUrl() {
-            removeContentsOfDirectory(at: appSupportURL, where: { url in
-                url.lastPathComponent != "AddedServers"
+        if let storageURL = appStorageURL() {
+            removeContentsOfDirectory(at: storageURL, where: { url in
+                url.lastPathComponent == "AddedServers" ||
+                url.lastPathComponent == "eduvpn_common" ||
+                url.lastPathComponent == "tokens"
             })
         }
     }
@@ -44,7 +47,15 @@ class AppDataRemover {
         while let url = enumerator?.nextObject() as? URL {
             if condition(url) {
                 try? fileManager.removeItem(at: url)
+            } else {
+                NSLog("Not removing \(url)")
             }
+        }
+    }
+
+    static func resetPreferences() {
+        for userDefaultKey in UserDefaultsKeys.allCases {
+            UserDefaults.standard.removeObject(forKey: userDefaultKey.rawValue)
         }
     }
 }

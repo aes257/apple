@@ -43,10 +43,10 @@ class NotificationManager: NSObject, ObservableObject {
     private var pleaseAllowNotificationsAlert: NSAlert?
     #endif
 
-    @AppStorage(UserDefaultsKeys.hasAskedUserOnNotifyBeforeSessionExpiryKey)
+    @AppStorage(UserDefaultsKeys.hasAskedUserOnNotifyBeforeSessionExpiryKey.rawValue)
     private var hasAskedUserOnNotifyBeforeSessionExpiry: Bool = false
     
-    @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey)
+    @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue)
     private var shouldNotifyBeforeSessionExpiry: Bool = false
 
     @Binding var shouldShowNotificationPrePromptAlert: Bool
