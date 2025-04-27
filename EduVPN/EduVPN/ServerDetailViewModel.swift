@@ -47,11 +47,13 @@ class ServerDetailViewModel: ObservableObject {
     let server: EduVPNCommon.Server
     private let eduVPNCommon: EduVPNCommon
     private let tunnelManager: TunnelManager
+    private var connectionInfoHelper: ConnectionInfoHelper?
 
     @Published var isConnectionToggleOn = false
     @Published var isConnectionToggleEnabled = false
     @Published var selectedProfileId = ""
     @Published var canGoBack = true
+    @Published var connectionInfo: ConnectionInfoHelper.ConnectionInfo?
 
     @Published var state: State = .notStarted {
         didSet {
@@ -100,12 +102,13 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     private(set) var availableProfiles: [(String, EduVPNCommon.Profile)] = []
-    private(set) var vpnStatus: NEVPNStatus = .invalid
+    private(set) var connectionStatus: NEVPNStatus = .invalid
 
     @Published var isRenewButtonShown: Bool = false
     @Published var sessionValidityMessage: String = ""
 
     private var connectionToggleObserver: AnyCancellable?
+    private var connectionStatusObserver: AnyCancellable?
     private var profileSelectionContinuation: CheckedContinuation<String, Never>?
     private var isChangingVPNToggleInCode = false
     private var showRenewButtonTimer: Timer?
@@ -115,6 +118,12 @@ class ServerDetailViewModel: ObservableObject {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
         self.tunnelManager = tunnelManager
+        self.connectionInfoHelper = nil
+
+        self.connectionStatus = tunnelManager.connectionStatus
+        self.connectionStatusObserver = tunnelManager.$connectionStatus.sink { status in
+            self.connectionStatus = status
+        }
 
         if tunnelManager.isVPNOn() {
             do {
@@ -164,7 +173,8 @@ class ServerDetailViewModel: ObservableObject {
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
                         serverType: server.serverType,
-                        serverId: server.serverId
+                        serverId: server.serverId,
+                        profileId: selectedProfileId
                     )
                     try updateControlsWhenVPNTurnsOn()
                 } catch {
@@ -193,6 +203,13 @@ class ServerDetailViewModel: ObservableObject {
         } else {
             self.state = .vpnIsOff
         }
+
+        var currentProfileName = ""
+        if let currentServer = eduVPNCommon.getCurrentServer() {
+            let currentProfileId = currentServer.profiles.current
+            currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName?["en"] ?? ""
+        }
+
         let expiryTimes = try eduVPNCommon.getExpiryTimes()
         let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
         scheduleShowRenewSessionButton(at: buttonShowTime)
@@ -203,6 +220,14 @@ class ServerDetailViewModel: ObservableObject {
                 self.sessionValidityMessage = status.localizedText
             }
             )
+
+        self.connectionInfoHelper = ConnectionInfoHelper(
+            tunnelManager: tunnelManager,
+            profileName: currentProfileName,
+            handler: { info in
+                self.connectionInfo = info
+            }
+        )
     }
 
     func cancelConnection() async throws {
@@ -214,6 +239,7 @@ class ServerDetailViewModel: ObservableObject {
         self.state = .vpnIsOff
         self.sessionValidityMessageHelper = nil
         self.sessionValidityMessage = ""
+        self.connectionInfoHelper = nil
         Task.detached {
             do {
                 try await self.eduVPNCommon.cleanup()
@@ -264,6 +290,14 @@ class ServerDetailViewModel: ObservableObject {
         try await self.cancelConnection()
         try await self.eduVPNCommon.renewSession()
         try await self.proceedToConnect()
+    }
+
+    func startUpdatingConnectionInfo() {
+        self.connectionInfoHelper?.startUpdating()
+    }
+
+    func stopUpdatingConnectionInfo() {
+        self.connectionInfoHelper?.stopUpdating()
     }
 }
 

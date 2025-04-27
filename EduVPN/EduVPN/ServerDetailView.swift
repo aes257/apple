@@ -60,28 +60,34 @@ struct ServerDetailView: View {
                 Button {
                     if isConnectionInfoShown {
                         isConnectionInfoShown = false
+                        viewModel.stopUpdatingConnectionInfo()
                     } else {
                         isConnectionInfoShown = true
+                        viewModel.startUpdatingConnectionInfo()
                     }
                 } label: {
                     HStack {
                         Text("Connection Info")
                         Spacer()
-                        Image(systemName: isConnectionInfoShown ? "xmark" : "chevron.up")
+                        Image(systemName: isConnectionInfoShown ? "chevron.down" : "chevron.up")
                     }
                     .padding(10)
                 }
                 .buttonStyle(.borderless)
                 .padding(10)
                 .frame(height: 30)
-                VStack {
-                    Text("Connection Info Detail Goes Here")
-                }
+                ConnectionInfoView(viewModel: viewModel)
                 .frame(height: isConnectionInfoShown ? 100 : 0)
                 .opacity(isConnectionInfoShown ? 1 : 0)
             }
             .padding(5)
+            .opacity((viewModel.connectionStatus == .connected) ? 1 : 0)
             .animation(.easeOut, value: isConnectionInfoShown)
+            .onChange(of: viewModel.connectionStatus) { status in
+                if viewModel.connectionStatus != .connected {
+                    isConnectionInfoShown = false
+                }
+            }
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {
@@ -138,6 +144,47 @@ struct ServerDetailAdditionalControl: View {
                 }
             default:
                 EmptyView()
+            }
+        }
+    }
+}
+
+@MainActor
+struct ConnectionInfoView : View {
+    @ObservedObject private var viewModel: ServerDetailViewModel
+
+    init(viewModel: ServerDetailViewModel) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
+    }
+
+    var body: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading) {
+                Text("DURATION")
+                Text(viewModel.connectionInfo?.duration ?? "")
+                    .fontWeight(.light)
+                    .textSelection(.enabled)
+                Text("")
+                    .fontWeight(.light)
+                    .font(.caption)
+                Text("DATA TRANSFERRED")
+                Text(viewModel.connectionInfo?.dataTransferred ?? "")
+                    .fontWeight(.light)
+                    .textSelection(.enabled)
+            }
+            VStack(alignment: .leading) {
+                Text("PROFILE")
+                Text(viewModel.connectionInfo?.profileName ?? "")
+                    .fontWeight(.light)
+                    .textSelection(.enabled)
+                Text(viewModel.connectionInfo?.vpnProtocol == nil ? "" : "(\((viewModel.connectionInfo?.vpnProtocol)!))")
+                    .fontWeight(.light)
+                    .font(.caption)
+                    .textSelection(.enabled)
+                Text("ADDRESS")
+                Text(viewModel.connectionInfo?.addresses ?? "")
+                    .fontWeight(.light)
+                    .textSelection(.enabled)
             }
         }
     }

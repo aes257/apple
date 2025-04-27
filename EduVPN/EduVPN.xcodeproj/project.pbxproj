@@ -194,6 +194,7 @@
 			membershipExceptions = (
 				AddServerView.swift,
 				Assets.xcassets,
+				ConnectionInfoHelper.swift,
 				EduVPNApp.swift,
 				macOS/Info.plist,
 				MainView.swift,

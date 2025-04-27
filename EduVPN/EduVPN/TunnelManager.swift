@@ -62,6 +62,16 @@ class TunnelManager: ObservableObject {
         )
     }
 
+    func currentVPNProtocol() -> VPNProtocol? {
+        guard let tunnelProviderProtocol = tunnelProviderManager?.protocolConfiguration as? NETunnelProviderProtocol,
+              let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
+              let vpnProtocolString = providerConfiguration[ProviderConfigurationKeys.vpnProtocol.rawValue] as? String
+        else {
+            return nil
+        }
+        return VPNProtocol(rawValue: vpnProtocolString)
+    }
+
     func isVPNOn() -> Bool {
         tunnelProviderManager?.isOnDemandEnabled ?? false
     }
@@ -101,7 +111,8 @@ extension TunnelManager {
     func enableVPN(
         vpnConfigInfo: EduVPNCommon.VPNConfigInfo,
         serverType: EduVPNCommon.ServerType,
-        serverId: String
+        serverId: String,
+        profileId: String
     ) async throws -> Void {
         guard let tunnelProviderManager = self.tunnelProviderManager else {
             throw TunnelManagerError.tunnelProviderManagerIsUninitialized
@@ -121,7 +132,8 @@ extension TunnelManager {
             ProviderConfigurationKeys.vpnProtocol.rawValue: vpnProtocol.rawValue,
             ProviderConfigurationKeys.appGroup.rawValue: Self.appGroup,
             ProviderConfigurationKeys.serverType.rawValue: serverType.rawValue,
-            ProviderConfigurationKeys.serverId.rawValue: serverId
+            ProviderConfigurationKeys.serverId.rawValue: serverId,
+            ProviderConfigurationKeys.profileId.rawValue: profileId
         ]
         switch vpnProtocol {
             case .openVPN:
@@ -259,5 +271,75 @@ private extension TunnelManager {
         }
         NSLog("appGroup is \(appGroup)")
         return appGroup
+    }
+}
+
+extension TunnelManager {
+    func getNetworkAddresses() async -> [String] {
+        guard let tunnelProviderManager = tunnelProviderManager else {
+            fatalError("TunnelManager not initialized yet")
+        }
+        do {
+            if let reponseData = try await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getNetworkAddresses.data) {
+                guard let addresses = try? JSONDecoder().decode([String].self, from: reponseData) else {
+                    return []
+                }
+                return addresses
+            }
+        } catch {
+            NSLog("Error getting network addresses from tunnel: \(error)")
+        }
+        return []
+    }
+
+    func getTransferredByteCount() async -> TransferredByteCount? {
+        guard let tunnelProviderManager = tunnelProviderManager else {
+            fatalError("TunnelManager not initialized yet")
+        }
+        do {
+            if let responseData = try await tunnelProviderManager.sendProviderMessage(
+                TunnelMessageCode.getTransferredByteCount.data) {
+                return TransferredByteCount(from: responseData)
+            }
+        } catch {
+            NSLog("Error getting transferred bytes from tunnel: \(error)")
+        }
+        return nil
+    }
+
+    func getConnectedDate() async -> Date? {
+        guard let tunnelProviderManager = tunnelProviderManager else {
+            fatalError("TunnelManager not initialized yet")
+        }
+        do {
+            if let responseData = try await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getConnectedDate.data) {
+                return Date(fromData: responseData)
+            } else {
+                return nil
+            }
+        } catch {
+            NSLog("Error getting connected date from tunnel: \(error)")
+        }
+        return nil
+    }
+}
+
+private extension NETunnelProviderManager {
+    func sendProviderMessage(_ messageData: Data) async throws -> Data? {
+        guard connection.status == .connected else {
+            return nil
+        }
+        guard let session = connection as? NETunnelProviderSession else {
+            fatalError("Tunnel provider connection is not an NETunnelProviderSession")
+        }
+        return await withCheckedContinuation { continuation in
+            do {
+                try session.sendProviderMessage(messageData) { responseData in
+                    continuation.resume(returning: responseData)
+                }
+            } catch {
+                continuation.resume(returning: nil)
+            }
+        }
     }
 }
