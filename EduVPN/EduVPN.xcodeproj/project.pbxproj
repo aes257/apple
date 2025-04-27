@@ -193,6 +193,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AddServerView.swift,
+				AppDataRemover.swift,
 				Assets.xcassets,
 				ConnectionInfoHelper.swift,
 				EduVPNApp.swift,
