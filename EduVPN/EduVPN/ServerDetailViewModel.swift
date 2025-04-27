@@ -15,30 +15,34 @@ class ServerDetailViewModel: ObservableObject {
         case notStarted
         case proceedingToConnect
         case waitingForProfileSelection
-        case turningOnVPN
-        case vpnIsOn
-        case turningOffVPN
-        case vpnIsOff
+        case configuring
+        case notConnected
+        case connecting
+        case connected
+        case reconnecting
+        case disconnecting
 
         var description: String {
             switch self {
-                case .notStarted: return "Not started"
-                case .proceedingToConnect: return "Contacting the server ..."
-                case .waitingForProfileSelection: return "Select a profile and turn on the VPN"
-                case .turningOnVPN: return "Turning on VPN ..."
-                case .vpnIsOn: return "VPN is On"
-                case .turningOffVPN: return "Turning off VPN ..."
-                case .vpnIsOff: return "VPN is Off"
+                case .notStarted: return "Not connected"
+                case .proceedingToConnect: return NSLocalizedString("Contacting the server...", comment: "connection flow status")
+                case .waitingForProfileSelection: return NSLocalizedString("Select a profile and turn on the VPN", comment: "connection flow status")
+                case .configuring: return NSLocalizedString("Configuring...", comment: "connection flow status")
+                case .notConnected: return NSLocalizedString("Not connected", comment: "connection flow status")
+                case .connecting: return NSLocalizedString("Connecting...", comment: "connection flow status")
+                case .connected: return NSLocalizedString("Connected", comment: "connection flow status")
+                case .reconnecting: return NSLocalizedString("Reconnecting...", comment: "connection flow status")
+                case .disconnecting: return NSLocalizedString("Disconnecting...", comment: "connection flow status")
             }
         }
 
         var imageResource: ImageResource {
             switch self {
-                case .notStarted, .proceedingToConnect, .waitingForProfileSelection, .vpnIsOff:
+                case .notStarted, .notConnected, .proceedingToConnect, .waitingForProfileSelection, .configuring:
                     return ImageResource(name: "StatusNotConnected", bundle: .main)
-                case .turningOnVPN, .turningOffVPN:
+                case .connecting, .reconnecting, .disconnecting:
                     return ImageResource(name: "StatusConnecting", bundle: .main)
-                case .vpnIsOn:
+                case .connected:
                     return ImageResource(name: "StatusConnected", bundle: .main)
             }
         }
@@ -61,40 +65,40 @@ class ServerDetailViewModel: ObservableObject {
             NSLog("State changed to \(state.description)")
             self.isChangingVPNToggleInCode = true
             switch state {
-                case .proceedingToConnect, .turningOnVPN, .vpnIsOn:
+                case .proceedingToConnect:
                     self.isConnectionToggleOn = true
-                case .waitingForProfileSelection, .turningOffVPN, .vpnIsOff:
+                case .waitingForProfileSelection, .notStarted:
                     self.isConnectionToggleOn = false
                 default:
-                    break
+                    self.isConnectionToggleOn = tunnelManager.isVPNOn()
             }
             self.isChangingVPNToggleInCode = false
             switch state {
-                case .proceedingToConnect, .turningOnVPN, .turningOffVPN:
+                case .proceedingToConnect, .connecting, .disconnecting:
                     self.isConnectionToggleEnabled = false
                 default:
                     self.isConnectionToggleEnabled = true
             }
             switch state {
-                case .vpnIsOn:
+                case .connected:
                     break
                 default:
                     isRenewButtonShown = false
             }
             switch state {
-                case .vpnIsOn:
+                case .connected:
                     self.eduVPNCommon.setClientConnectionState(.connected)
-                case .turningOnVPN:
+                case .connecting:
                     self.eduVPNCommon.setClientConnectionState(.connecting)
-                case .turningOffVPN:
+                case .disconnecting:
                     self.eduVPNCommon.setClientConnectionState(.disconnecting)
-                case .vpnIsOff:
+                case .notConnected, .notStarted:
                     self.eduVPNCommon.setClientConnectionState(.disconnected)
                 default:
                     break
             }
             switch state {
-                case .proceedingToConnect, .vpnIsOn, .turningOnVPN, .turningOffVPN:
+                case .proceedingToConnect, .connecting, .connected, .disconnecting:
                     self.canGoBack = false
                 default:
                     self.canGoBack = true
@@ -133,12 +137,16 @@ class ServerDetailViewModel: ObservableObject {
             self.connectionStatus = status
             switch status {
                 case .connecting:
+                    self.state = .connecting
                     eduVPNCommon.setClientConnectionState(.connecting)
                 case .connected:
+                    self.state = .connected
                     eduVPNCommon.setClientConnectionState(.connected)
                 case .disconnecting:
+                    self.state = .disconnecting
                     eduVPNCommon.setClientConnectionState(.disconnecting)
                 case .disconnected:
+                    self.state = .notConnected
                     eduVPNCommon.setClientConnectionState(.disconnected)
                 default:
                     break
@@ -183,12 +191,12 @@ class ServerDetailViewModel: ObservableObject {
 
     func proceedToConnect() async throws {
         switch state {
-            case .notStarted, .vpnIsOff:
+            case .notStarted, .notConnected:
                 await MainActor.run {
                     self.state = .proceedingToConnect
                 }
                 let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
-                self.state = .turningOnVPN
+                self.state = .configuring
                 do {
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
@@ -198,11 +206,6 @@ class ServerDetailViewModel: ObservableObject {
                     )
                     try updateControlsWhenVPNTurnsOn()
                 } catch {
-                    if tunnelManager.isVPNOn() {
-                        self.state = .vpnIsOn
-                    } else {
-                        self.state = .vpnIsOff
-                    }
                     throw error
                 }
             case .waitingForProfileSelection:
@@ -218,16 +221,12 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func updateControlsWhenVPNTurnsOn() throws {
-        if tunnelManager.isVPNOn() {
-            self.state = .vpnIsOn
-        } else {
-            self.state = .vpnIsOff
-        }
-
         var currentProfileName = ""
         if let currentServer = eduVPNCommon.getCurrentServer() {
             let currentProfileId = currentServer.profiles.current
             currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName?["en"] ?? ""
+            self.availableProfiles = currentServer.profiles.map?.map { ($0, $1) } ?? []
+            self.selectedProfileId = currentProfileId
         }
 
         let expiryTimes = try eduVPNCommon.getExpiryTimes()
@@ -268,18 +267,17 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func cancelConnection() async throws {
-        guard case .vpnIsOn = state else {
+        guard case .connected = state else {
             return
         }
-        self.state = .turningOffVPN
         try await tunnelManager.disableVPN()
-        self.state = .vpnIsOff
-        self.sessionValidityMessageHelper = nil
-        self.sessionValidityMessage = ""
-        self.connectionInfoHelper = nil
-        self.sessionAuthenticatedAt = nil
-        self.sessionExpiresAt = nil
-
+        if tunnelManager.isVPNOn() == false {
+            self.sessionValidityMessageHelper = nil
+            self.sessionValidityMessage = ""
+            self.connectionInfoHelper = nil
+            self.sessionAuthenticatedAt = nil
+            self.sessionExpiresAt = nil
+        }
         Task.detached {
             do {
                 try await self.eduVPNCommon.cleanup()
@@ -290,19 +288,15 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func resumeConnection() async throws {
-        guard case .vpnIsOff = state else {
+        guard case .connected = state else {
             return
         }
-        self.state = .turningOnVPN
         try await tunnelManager.enableVPN()
 
         if tunnelManager.isVPNOn() {
-            self.state = .vpnIsOn
             let expiryTimes = try eduVPNCommon.getExpiryTimes()
             let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
             scheduleShowRenewSessionButton(at: buttonShowTime)
-        } else {
-            self.state = .vpnIsOff
         }
     }
 
@@ -338,6 +332,10 @@ class ServerDetailViewModel: ObservableObject {
 
     func stopUpdatingConnectionInfo() {
         self.connectionInfoHelper?.stopUpdating()
+    }
+    
+    func commitSelectedProfileId() {
+        self.eduVPNCommon.setProfileId(self.selectedProfileId)
     }
 }
 

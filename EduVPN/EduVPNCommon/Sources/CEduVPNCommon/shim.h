@@ -31,4 +31,5 @@ extern const char* AddServerShim(uintptr_t c, int _type, const char* id);
 extern const char* AddServerNonInteractiveShim(uintptr_t c, int _type, const char* id);
 extern const char* CookieReplyShim(uintptr_t c, const char* data);
 extern struct GetConfig_return GetConfigShim(uintptr_t c, int _type, const char* id, int pTCP, int startup);
+extern const char* SetProfileIDShim(const char* data);
 

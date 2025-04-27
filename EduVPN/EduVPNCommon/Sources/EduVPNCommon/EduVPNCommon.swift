@@ -491,6 +491,13 @@ public class EduVPNCommon {
         }
     }
 
+    public func setProfileId(_ profileId: String) {
+        profileId.withCString { profileIdCStr in
+            let retStr = SetProfileIDShim(profileIdCStr)
+            NSLog("SetProfileID said: \(retStr)")
+        }
+    }
+
     fileprivate func cookieReply(cookie: UInt, reply: String) {
         if let retCStr = CookieReplyShim(cookie, reply) {
             let retStr = String(cString: retCStr)

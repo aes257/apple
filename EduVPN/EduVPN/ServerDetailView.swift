@@ -175,30 +175,37 @@ struct ServerDetailAdditionalControl: View {
     var body: some View {
         ZStack {
             switch viewModel.state {
-                case .proceedingToConnect, .turningOnVPN, .turningOffVPN:
-                ProgressView()
-                    .progressViewStyle(.circular)
-            case .waitingForProfileSelection:
-                Picker("Profile: ", selection: $viewModel.selectedProfileId) {
-                    ForEach(viewModel.availableProfiles, id: \.0) {
-                        Text($0.1.displayName?["en"] ?? "Unknown").tag($0.0)
-                    }
-                }
-                .padding()
-            case .vpnIsOn:
-                if viewModel.isRenewButtonShown {
-                    Button("Renew Session") {
-                        Task {
-                            do {
-                                try await viewModel.renewSession()
-                            } catch {
-                                NSLog("Error: \(error)")
+                case .proceedingToConnect, .connecting, .disconnecting:
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                case .waitingForProfileSelection, .notConnected:
+                    if !viewModel.availableProfiles.isEmpty {
+                        Picker("Profile: ", selection: $viewModel.selectedProfileId) {
+                            ForEach(viewModel.availableProfiles, id: \.0) {
+                                Text($0.1.displayName?["en"] ?? "Unknown").tag($0.0)
+                            }
+                        }
+                        .padding(.horizontal)
+                        .onChange(of: viewModel.selectedProfileId) { value in
+                            if viewModel.state != .waitingForProfileSelection {
+                                viewModel.commitSelectedProfileId()
                             }
                         }
                     }
-                }
-            default:
-                EmptyView()
+                case .connected:
+                    if viewModel.isRenewButtonShown {
+                        Button("Renew Session") {
+                            Task {
+                                do {
+                                    try await viewModel.renewSession()
+                                } catch {
+                                    NSLog("Error: \(error)")
+                                }
+                            }
+                        }
+                    }
+                default:
+                    EmptyView()
             }
         }
     }

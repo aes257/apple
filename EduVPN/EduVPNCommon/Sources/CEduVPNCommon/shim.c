@@ -22,3 +22,6 @@ extern struct GetConfig_return GetConfigShim(uintptr_t c, int _type, const char*
 	return GetConfig(c, _type, id, pTCP, startup);
 }
 
+extern const char* SetProfileIDShim(const char* data) {
+    return SetProfileID(data);
+}
