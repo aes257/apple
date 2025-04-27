@@ -199,6 +199,7 @@
 				macOS/Info.plist,
 				MainView.swift,
 				MainViewModel.swift,
+				NotificationManager.swift,
 				"Preview Content/Preview Assets.xcassets",
 				"Resources/macOS/Assets-Common.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",

@@ -114,7 +114,7 @@ struct MainView: View {
         }
         .disabled(!viewModel.isTunnelManagerInitialized)
         .sheet(isPresented: $isSettingsShown) {
-            SettingsView(isSettingsShown: $isSettingsShown)
+            SettingsView(isSettingsShown: $isSettingsShown, notificationManager: viewModel.notificationManager)
                 .padding()
         }
     }

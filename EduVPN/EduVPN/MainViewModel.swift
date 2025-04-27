@@ -22,6 +22,7 @@ class MainViewModel: ObservableObject {
 
     let eduVPNCommon: EduVPNCommon
     var tunnelManager: TunnelManager? = nil
+    var notificationManager = NotificationManager()
 
     var clientId: String {
         self.eduVPNCommon.clientId

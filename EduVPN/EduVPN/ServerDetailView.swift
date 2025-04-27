@@ -97,6 +97,12 @@ struct ServerDetailView: View {
         }
     }
 
+    static var notificationPrePromptAlert: Alert = Alert(
+        title: Text("Would you like to be notified when the current session is about to expire?"),
+        message: Text("You can change this option later in Settings"),
+        primaryButton: .default(Text("Notify")), secondaryButton: .cancel()
+    )
+
     func beginConnectionFlow() {
         Task {
             do {

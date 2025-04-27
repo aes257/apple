@@ -7,6 +7,7 @@ import SwiftUI
 
 struct SettingsView: View {
     private let isSettingsShown: Binding<Bool>
+    @ObservedObject var notificationManager: NotificationManager
 
     @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey) private var forceTCP = false
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey) private var shouldNotify = false
@@ -20,8 +21,11 @@ struct SettingsView: View {
     @State private var isShouldNotifyPopoverShown: Bool = false
     @State private var isResetAppPopoverShown: Bool = false
 
-    init(isSettingsShown: Binding<Bool>) {
+    private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
+
+    init(isSettingsShown: Binding<Bool>, notificationManager: NotificationManager) {
         self.isSettingsShown = isSettingsShown
+        self.notificationManager = notificationManager
     }
 
     var body: some View {
@@ -59,6 +63,35 @@ struct SettingsView: View {
                         .frame(width: 480)
                         .padding()
                     }
+                }
+                .onChange(of: shouldNotify) { shouldNotify in
+                    if shouldNotify {
+                        Task {
+                            let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
+                            if !isAuthorized {
+                                self.shouldNotify = false
+                            }
+                        }
+                    }
+                }
+                .alert(isPresented: notificationManager.$shouldShowNotificationsDisabledAlert) {
+                    Alert(
+                        title: Text(
+                            String(
+                                format: NSLocalizedString(
+                                    "Notifications are disabled for %@",
+                                    comment: "alert title"),
+                                appName)
+                        ),
+                        message: Text(
+                            String(
+                                format: NSLocalizedString(
+                                    "Please enable notifications for ‘%@’ in System Preferences > Notifications > %@",
+                                    comment: "alert detail"),
+                                appName, appName)
+                        ),
+                        dismissButton: .default(Text("OK"))
+                    )
                 }
                 Divider()
                     .padding(.vertical, 5)
