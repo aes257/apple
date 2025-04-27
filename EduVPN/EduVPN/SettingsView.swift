@@ -8,6 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     private let isSettingsShown: Binding<Bool>
     @ObservedObject var notificationManager: NotificationManager
+    private let onResetClicked: () -> Void
 
     @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey) private var forceTCP = false
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey) private var shouldNotify = false
@@ -23,9 +24,10 @@ struct SettingsView: View {
 
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
 
-    init(isSettingsShown: Binding<Bool>, notificationManager: NotificationManager) {
+    init(isSettingsShown: Binding<Bool>, notificationManager: NotificationManager, onResetClicked: @escaping () -> Void) {
         self.isSettingsShown = isSettingsShown
         self.notificationManager = notificationManager
+        self.onResetClicked = onResetClicked
     }
 
     var body: some View {
@@ -122,7 +124,8 @@ struct SettingsView: View {
                         }
                         Spacer()
                         Button("Reset") {
-                            print("reset clicked")
+                            isSettingsShown.wrappedValue = false
+                            self.onResetClicked()
                         }
                     }
                 }

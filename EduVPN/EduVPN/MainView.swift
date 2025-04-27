@@ -26,6 +26,7 @@ struct MainView: View {
     @State private var isTunnelManagerInitialized = false
     @State private var path = NavigationPath()
     @State private var isSettingsShown = false
+    @State private var isResetConfirmationAlertShown = false
 
     init(viewModel: MainViewModel) {
         self.viewModel = viewModel
@@ -115,9 +116,30 @@ struct MainView: View {
         }
         .disabled(!viewModel.isTunnelManagerInitialized)
         .sheet(isPresented: $isSettingsShown) {
-            SettingsView(isSettingsShown: $isSettingsShown, notificationManager: viewModel.notificationManager)
-                .padding()
+            SettingsView(
+                isSettingsShown: $isSettingsShown,
+                notificationManager: viewModel.notificationManager,
+                onResetClicked: {
+                    isResetConfirmationAlertShown = true
+                }
+            )
+            .padding()
         }
+        .alert(
+            "Are you sure you want to reset the app?",
+            isPresented: $isResetConfirmationAlertShown,
+            actions: {
+                Button("Reset App") {
+                    print("reset")
+                }
+                Button("Cancel") {
+                    print("cancel")
+                }
+            },
+            message: {
+                Text("All user data and preferences will be removed")
+            }
+        )
     }
 }
 
