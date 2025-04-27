@@ -208,6 +208,7 @@
 				ServerDetailViewModel.swift,
 				SettingsView.swift,
 				TunnelManager.swift,
+				UserDefaultsKeys.swift,
 			);
 			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
 		};
