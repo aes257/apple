@@ -54,7 +54,7 @@ extension EduVPNCommon.Server {
             serverData.isDelisted
         case .secureInternetServer(let serverData):
             serverData.isDelisted
-        case .customServer(let serverData):
+        case .customServer(_):
             false
         }
     }
