@@ -25,6 +25,7 @@ struct MainView: View {
 
     @State private var isTunnelManagerInitialized = false
     @State private var path = NavigationPath()
+    @State private var isSettingsShown = false
 
     init(viewModel: MainViewModel) {
         self.viewModel = viewModel
@@ -94,7 +95,7 @@ struct MainView: View {
             }
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
-                    print("Settings")
+                    isSettingsShown = true
                 } label: {
                     Image(systemName: "gearshape")
                 }
@@ -112,6 +113,10 @@ struct MainView: View {
             }
         }
         .disabled(!viewModel.isTunnelManagerInitialized)
+        .sheet(isPresented: $isSettingsShown) {
+            SettingsView(isSettingsShown: $isSettingsShown)
+                .padding()
+        }
     }
 }
 
