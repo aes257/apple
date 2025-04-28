@@ -31,7 +31,11 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         guard let delegate = await eduVPNCommon.delegate else {
             return
         }
-        switch FSMState(UInt32(newState)) {
+
+        let newFSMState = FSMState(UInt32(newState))
+        let oldFSMState = FSMState(UInt32(oldState))
+
+        switch newFSMState {
         case StateOAuthStarted:
             #if os(macOS)
             if let url = URL(string: contextString ?? "") {
@@ -59,11 +63,21 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         default:
             break
         }
+
+        if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
+            delegate.startedAuthenticating()
+            await eduVPNCommon.saveCurrentAuthenticatingCookie()
+        }
+        if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
+            delegate.doneAuthenticating()
+        }
     }
     return 1
 }
 
 public protocol EduVPNCommonOAuthDelegate: Sendable {
+    func startedAuthenticating()
+    func doneAuthenticating()
     #if os(macOS)
     func openOAuthURL(_ url: URL)
     #elseif os(iOS)
@@ -302,6 +316,9 @@ public class EduVPNCommon {
     let debug: Int32 = 0
     #endif
 
+    var currentOperationCookie: UInt?
+    var currentAuthenticatingOperationCookie: UInt?
+
     init() {
         let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
         let eduVPNCommonConfigStoragePath: String = eduVPNCommonConfigStorageURL()?.path ?? ""
@@ -340,6 +357,7 @@ public class EduVPNCommon {
 
     public func addServer(serverType: ServerType, url: URL) async throws {
         let cookie = CookieNew()
+        self.currentOperationCookie = cookie
         let serverURLString = url.absoluteString
         let interfaceServerType = serverType.interfaceServerType
         return await withCheckedContinuation { continuation in
@@ -384,6 +402,7 @@ public class EduVPNCommon {
 
     public func getConfig(serverType: ServerType, serverId: String) async throws -> VPNConfigInfo {
         let cookie = CookieNew()
+        self.currentOperationCookie = cookie
         let interfaceServerType = serverType.interfaceServerType
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
@@ -429,6 +448,7 @@ public class EduVPNCommon {
 
     public func renewSession() async throws {
         let cookie = CookieNew()
+        self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 let ret = RenewSession(cookie)
@@ -446,6 +466,7 @@ public class EduVPNCommon {
 
     public func cleanup() async throws {
         let cookie = CookieNew()
+        self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 let ret = Cleanup(cookie)
@@ -504,6 +525,27 @@ public class EduVPNCommon {
             NSLog("CookieReply said: \(retStr)")
         }
         NSLog("CookieReply finished")
+    }
+
+    fileprivate func cookieCancel(cookie: UInt) {
+        if let retCStr = CookieCancel(cookie) {
+            let retStr = String(cString: retCStr)
+            NSLog("CookieCancel said: \(retStr)")
+        }
+        NSLog("CookieCancel finished")
+    }
+
+    fileprivate func saveCurrentAuthenticatingCookie() {
+        self.currentAuthenticatingOperationCookie = self.currentOperationCookie
+    }
+
+    public func cancelAuthenticatingOperation() {
+        if let cookie = self.currentAuthenticatingOperationCookie {
+            NSLog("Cancelling cookie \(cookie)")
+            self.cookieCancel(cookie: cookie)
+        } else {
+            NSLog("No cookie found to cancel")
+        }
     }
 
     public func deregister() {

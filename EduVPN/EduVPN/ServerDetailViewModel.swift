@@ -190,33 +190,42 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func proceedToConnect() async throws {
-        switch state {
-            case .notStarted, .notConnected:
-                await MainActor.run {
-                    self.state = .proceedingToConnect
-                }
-                let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
-                self.state = .configuring
-                do {
-                    try await tunnelManager.enableVPN(
-                        vpnConfigInfo: vpnConfigInfo,
-                        serverType: server.serverType,
-                        serverId: server.serverId,
-                        profileId: selectedProfileId
-                    )
-                    try updateControlsWhenVPNTurnsOn()
-                } catch {
-                    throw error
-                }
-            case .waitingForProfileSelection:
-                if let continuation = self.profileSelectionContinuation {
-                    if !self.selectedProfileId.isEmpty {
-                        continuation.resume(returning: self.selectedProfileId)
+        do {
+            switch state {
+                case .notStarted, .notConnected:
+                    await MainActor.run {
                         self.state = .proceedingToConnect
                     }
-                }
-            default:
-                break
+                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
+                    self.state = .configuring
+                    do {
+                        try await tunnelManager.enableVPN(
+                            vpnConfigInfo: vpnConfigInfo,
+                            serverType: server.serverType,
+                            serverId: server.serverId,
+                            profileId: selectedProfileId
+                        )
+                        try updateControlsWhenVPNTurnsOn()
+                    } catch {
+                        throw error
+                    }
+                case .waitingForProfileSelection:
+                    if let continuation = self.profileSelectionContinuation {
+                        if !self.selectedProfileId.isEmpty {
+                            continuation.resume(returning: self.selectedProfileId)
+                            self.state = .proceedingToConnect
+                        }
+                    }
+                default:
+                    break
+            }
+        } catch {
+            if tunnelManager.isVPNOn() {
+                self.state = .connected
+            } else {
+                self.state = .notConnected
+            }
+            throw error
         }
     }
 

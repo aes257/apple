@@ -39,64 +39,136 @@ struct MainView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List(viewModel.sections) { section in
-                Section {
-                    ForEach(section.servers) { server in
-                        NavigationLink(value: server) {
-                            Label(server.displayName, systemImage: "chevron.right")
-                                .labelStyle(.titleOnly)
-                                .font(.headline)
-                                .fontWeight(.light)
-                                .padding(.vertical, 5)
+        ZStack {
+            VStack {
+                Text("This app needs authorization and will open your web browser. It will proceed when you have completed authorization in the browser.")
+                    .multilineTextAlignment(.center)
+                    .padding(20)
+                Button("Cancel") {
+                    viewModel.eduVPNCommon.cancelAuthenticatingOperation()
+                }
+            }
+            .opacity(viewModel.isAuthenticatingInmacOS ? 1 : 0)
+            NavigationStack(path: $path) {
+                List(viewModel.sections) { section in
+                    Section {
+                        ForEach(section.servers) { server in
+                            NavigationLink(value: server) {
+                                Label(server.displayName, systemImage: "chevron.right")
+                                    .labelStyle(.titleOnly)
+                                    .font(.headline)
+                                    .fontWeight(.light)
+                                    .padding(.vertical, 5)
+                            }
                         }
-                    }
-                } header: {
-                    if viewModel.sections.count > 1 {
-                        HStack(spacing: 0) {
-                            Image(decorative: section.sectionHeaderImageResourceName)
-                            Text(section.title)
-                                .font(.headline)
-                                .fontWeight(.medium)
-                            Spacer()
+                    } header: {
+                        if viewModel.sections.count > 1 {
+                            HStack(spacing: 0) {
+                                Image(decorative: section.sectionHeaderImageResourceName)
+                                Text(section.title)
+                                    .font(.headline)
+                                    .fontWeight(.medium)
+                                Spacer()
+                            }
                         }
                     }
                 }
-            }
-            .scrollContentBackground(.hidden)
-            .background(Color.appBackgroundColor)
-            .navigationDestination(for: EduVPNCommon.Server.self) { server in
-                ServerDetailView(
-                    server: server,
-                    eduVPNCommon: self.eduVPNCommon,
-                    tunnelManager: self.viewModel.tunnelManager!,
-                    notificationManager: self.viewModel.notificationManager
-                )
-            }
-            .navigationDestination(for: String.self) { linkName in
-                if linkName == "add" {
-                    AddServerView(
+                .scrollContentBackground(.hidden)
+                .background(Color.appBackgroundColor)
+                .navigationDestination(for: EduVPNCommon.Server.self) { server in
+                    ServerDetailView(
+                        server: server,
                         eduVPNCommon: self.eduVPNCommon,
-                        dismissWith: {
-                            path.removeLast()
-                            self.viewModel.update()
-                        }
+                        tunnelManager: self.viewModel.tunnelManager!,
+                        notificationManager: self.viewModel.notificationManager
                     )
                 }
+                .navigationDestination(for: String.self) { linkName in
+                    if linkName == "add" {
+                        AddServerView(
+                            eduVPNCommon: self.eduVPNCommon,
+                            dismissWith: {
+                                path.removeLast()
+                                self.viewModel.update()
+                            }
+                        )
+                    }
+                }
             }
-        }
-        .onChange(of: path) { value in
-            if value.count == 0 {
-                // It's a pop-to-root
-                self.eduVPNCommon.setClientConnectionState(.main)
+            .onChange(of: path) { value in
+                if value.count == 0 {
+                    // It's a pop-to-root
+                    self.eduVPNCommon.setClientConnectionState(.main)
+                }
             }
-        }
-        .onChange(of: viewModel.connectedOnInitServer) { value in
-            if let value = value {
-                // VPN is on at app launch -- push the server detail view
-                path.append(value)
+            .onChange(of: viewModel.connectedOnInitServer) { value in
+                if let value = value {
+                    // VPN is on at app launch -- push the server detail view
+                    path.append(value)
+                }
             }
+            .toolbar {
+                ToolbarItemGroup(placement: .principal) {
+                    Image(decorative: "TopBarLogo_\(viewModel.clientId)")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(maxHeight: 24)
+                }
+                ToolbarItemGroup(placement: .navigation) {
+                    if path.count == 0 {
+                        Button("Add", systemImage: "plus") {
+                            path.append(String("add"))
+                        }
+                    }
+                }
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button {
+                        isSettingsShown = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    Button {
+                        if let urlString = ClientConfiguration.supprtURLString[viewModel.clientId],
+                           let url = URL(string: urlString) {
+                            NSLog("Opening app support URL: \(url.absoluteString)")
+                            openURL(url)
+                        } else {
+                            NSLog("App support URL not found")
+                        }
+                    } label: {
+                        Image(systemName: "questionmark.circle")
+                    }
+                }
+            }
+            .opacity(viewModel.isAuthenticatingInmacOS ? 0 : 1)
+            .sheet(isPresented: $isSettingsShown) {
+                SettingsView(
+                    isSettingsShown: $isSettingsShown,
+                    notificationManager: viewModel.notificationManager,
+                    onResetClicked: {
+                        isResetConfirmationAlertShown = true
+                    }
+                )
+                .padding()
+            }
+            .alert(
+                "Are you sure you want to reset the app?",
+                isPresented: $isResetConfirmationAlertShown,
+                actions: {
+                    Button("Reset App") {
+                        AppDataRemover.removeAllData()
+                        viewModel.sections = []
+                    }
+                    Button("Cancel") {
+                        print("cancel")
+                    }
+                },
+                message: {
+                    Text("All user data and preferences will be removed")
+                }
+            )
         }
+        .disabled(!viewModel.isTunnelManagerInitialized)
         .onChange(of: viewModel.urlToOpen) { url in
             if let url = url {
                 #if os(macOS)
@@ -104,66 +176,6 @@ struct MainView: View {
                 #endif
             }
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .principal) {
-                Image(decorative: "TopBarLogo_\(viewModel.clientId)")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(maxHeight: 24)
-            }
-            ToolbarItemGroup(placement: .navigation) {
-                if path.count == 0 {
-                    Button("Add", systemImage: "plus") {
-                        path.append(String("add"))
-                    }
-                }
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button {
-                    isSettingsShown = true
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                Button {
-                    if let urlString = ClientConfiguration.supprtURLString[viewModel.clientId],
-                       let url = URL(string: urlString) {
-                        NSLog("Opening app support URL: \(url.absoluteString)")
-                        openURL(url)
-                    } else {
-                        NSLog("App support URL not found")
-                    }
-                } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-            }
-        }
-        .disabled(!viewModel.isTunnelManagerInitialized)
-        .sheet(isPresented: $isSettingsShown) {
-            SettingsView(
-                isSettingsShown: $isSettingsShown,
-                notificationManager: viewModel.notificationManager,
-                onResetClicked: {
-                    isResetConfirmationAlertShown = true
-                }
-            )
-            .padding()
-        }
-        .alert(
-            "Are you sure you want to reset the app?",
-            isPresented: $isResetConfirmationAlertShown,
-            actions: {
-                Button("Reset App") {
-                    AppDataRemover.removeAllData()
-                    viewModel.sections = []
-                }
-                Button("Cancel") {
-                    print("cancel")
-                }
-            },
-            message: {
-                Text("All user data and preferences will be removed")
-            }
-        )
     }
 }
 
