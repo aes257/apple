@@ -277,6 +277,7 @@ class ServerDetailViewModel: ObservableObject {
             self.connectionInfoHelper = nil
             self.sessionAuthenticatedAt = nil
             self.sessionExpiresAt = nil
+            self.notificationManager.descheduleSessionExpiryNotifications()
         }
         Task.detached {
             do {
