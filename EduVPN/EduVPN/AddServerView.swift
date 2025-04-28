@@ -19,6 +19,7 @@ struct AddServerView: View {
 
     var body: some View {
         VStack {
+            Image("AddServerTopImage")
             TextField("Server URL", text: $serverURL)
                 .onSubmit {
                     addServer()
