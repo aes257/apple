@@ -14,6 +14,17 @@ class MainViewModel: ObservableObject {
 
         var title: String { serverType.description }
         var id: EduVPNCommon.ServerType { serverType }
+
+        var sectionHeaderImageResourceName: String {
+            switch serverType {
+                case .instituteAccess:
+                    return "SectionHeaderSecureInternet"
+                case .secureInternet:
+                    return "SectionHeaderSecureInternet"
+                case .custom:
+                    return "SectionHeaderCustomServer"
+            }
+        }
     }
 
     @Published var sections: [Section] = []

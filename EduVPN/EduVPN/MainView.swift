@@ -40,12 +40,22 @@ struct MainView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List(viewModel.sections) { section in
-                Section(section.title) {
+                Section {
                     ForEach(section.servers) { server in
                         NavigationLink(value: server) {
                             Label(server.displayName, systemImage: "chevron.right")
                                 .labelStyle(.titleOnly)
+                                .font(.headline)
+                                .fontWeight(.light)
+                                .padding(.vertical, 5)
                         }
+                    }
+                } header: {
+                    HStack {
+                        Image(decorative: section.sectionHeaderImageResourceName)
+                        Text(section.title)
+                            .font(.headline)
+                            .fontWeight(.medium)
                     }
                 }
             }
