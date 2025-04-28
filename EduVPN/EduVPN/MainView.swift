@@ -51,14 +51,19 @@ struct MainView: View {
                         }
                     }
                 } header: {
-                    HStack {
-                        Image(decorative: section.sectionHeaderImageResourceName)
-                        Text(section.title)
-                            .font(.headline)
-                            .fontWeight(.medium)
+                    if viewModel.sections.count > 1 {
+                        HStack(spacing: 0) {
+                            Image(decorative: section.sectionHeaderImageResourceName)
+                            Text(section.title)
+                                .font(.headline)
+                                .fontWeight(.medium)
+                            Spacer()
+                        }
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.appBackgroundColor)
             .navigationDestination(for: EduVPNCommon.Server.self) { server in
                 ServerDetailView(
                     server: server,
@@ -200,3 +205,7 @@ class ASWebAuthenticationPresentationContextProvider: NSObject, ASWebAuthenticat
     }
 }
 #endif
+
+extension Color {
+    static let appBackgroundColor = Color("AppBackgroundColor")
+}
