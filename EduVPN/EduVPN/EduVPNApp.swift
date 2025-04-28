@@ -11,9 +11,7 @@ import SwiftUI
 struct EduVPNApp: App {
     var body: some Scene {
         WindowGroup {
-            MainView(
-                viewModel: MainViewModel(eduVPNCommon: EduVPNCommon.shared)
-            )
+            MainView(eduVPNCommon: EduVPNCommon.shared)
         }
         #if os(macOS)
         .windowToolbarStyle(.unified(showsTitle: false))
