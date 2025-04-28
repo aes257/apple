@@ -162,6 +162,7 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
                 urlToOpen = nil
                 #if os(macOS)
                 isAuthenticatingInmacOS = false
+                NSApp.activate(ignoringOtherApps: true)
                 #endif
             }
         }
