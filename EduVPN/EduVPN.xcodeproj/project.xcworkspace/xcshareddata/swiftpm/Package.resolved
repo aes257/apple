@@ -32,7 +32,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/roop/wireguard-apple.git",
       "state" : {
-        "revision" : "1f105ca1f1bcf4522bc5e832abb79e7b7c930d43"
+        "revision" : "9183f55aaf465c3781788a70fb650f4a79138fd5"
       }
     }
   ],
