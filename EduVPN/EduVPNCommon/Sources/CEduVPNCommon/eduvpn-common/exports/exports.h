@@ -11,7 +11,6 @@ typedef int (*StateCB)(int oldstate, int newstate, void* data);
 typedef void (*RefreshList)();
 typedef void (*TokenGetter)(const char* server_id, int server_type, char* out, size_t len);
 typedef void (*TokenSetter)(const char* server_id, int server_type, const char* tokens);
-typedef void (*ProxySetup)(int fd);
 
 static long long int get_read_rx_bytes(ReadRxBytes read)
 {
@@ -32,10 +31,6 @@ static void call_token_getter(TokenGetter getter, const char* server_id, int ser
 static void call_token_setter(TokenSetter setter, const char* server_id, int server_type, const char* tokens)
 {
     setter(server_id, server_type, tokens);
-}
-static void call_proxy_setup(ProxySetup proxysetup, int fd)
-{
-    proxysetup(fd);
 }
 
 #endif /* EXPORTS_H */

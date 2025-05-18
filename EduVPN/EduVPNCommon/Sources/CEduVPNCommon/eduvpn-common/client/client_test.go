@@ -60,7 +60,7 @@ func stateCallback(
 	ck *cookie.Cookie,
 	_ FSMStateID,
 	newState FSMStateID,
-	data interface{},
+	data any,
 ) {
 	if newState == StateOAuthStarted {
 		url, ok := data.(string)
@@ -82,7 +82,7 @@ func TestServer(t *testing.T) {
 		"org.letsconnect-vpn.app.linux",
 		"0.1.0-test",
 		dir,
-		func(oldState FSMStateID, newState FSMStateID, data interface{}) bool {
+		func(oldState FSMStateID, newState FSMStateID, data any) bool {
 			// test if main server server list succeeds
 			if newState == StateMain {
 				_, listErr := state.ServerList()
@@ -137,7 +137,7 @@ func TestTokenExpired(t *testing.T) {
 		"org.letsconnect-vpn.app.linux",
 		"0.1.0-test",
 		dir,
-		func(oldState FSMStateID, newState FSMStateID, data interface{}) bool {
+		func(oldState FSMStateID, newState FSMStateID, data any) bool {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
@@ -196,7 +196,7 @@ func TestInvalidProfileCorrected(t *testing.T) {
 		"org.letsconnect-vpn.app.linux",
 		"0.1.0-test",
 		dir,
-		func(oldState FSMStateID, newState FSMStateID, data interface{}) bool {
+		func(oldState FSMStateID, newState FSMStateID, data any) bool {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
@@ -253,7 +253,7 @@ func TestConfigStartup(t *testing.T) {
 		"org.letsconnect-vpn.app.linux",
 		"0.1.0-test",
 		dir,
-		func(oldState FSMStateID, newState FSMStateID, data interface{}) bool {
+		func(oldState FSMStateID, newState FSMStateID, data any) bool {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
@@ -314,7 +314,7 @@ func TestPreferTCP(t *testing.T) {
 		"org.letsconnect-vpn.app.linux",
 		"0.1.0-test",
 		dir,
-		func(oldState FSMStateID, newState FSMStateID, data interface{}) bool {
+		func(oldState FSMStateID, newState FSMStateID, data any) bool {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
@@ -379,7 +379,7 @@ func TestInvalidClientID(t *testing.T) {
 			k,
 			"0.1.0-test",
 			dir,
-			func(_ FSMStateID, _ FSMStateID, _ interface{}) bool {
+			func(_ FSMStateID, _ FSMStateID, _ any) bool {
 				return true
 			},
 			false,

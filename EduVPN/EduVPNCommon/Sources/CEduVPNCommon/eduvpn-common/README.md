@@ -8,7 +8,7 @@ written using some FFI framework for each language used in eduVPN clients to eas
 
 The only wrapper inside of this repository is Python, used for the Linux clients. Other clients define their own wrappers, see:
 
-- https://github.com/Amebis/eduVPN
+- https://codeberg.org/eduVPN/windows
 - https://codeberg.org/eduVPN/android
 
 ## Documentation
@@ -18,7 +18,7 @@ The documentation for this library can be found at [Codeberg pages](https://eduv
 Contributions are welcome. Helping with translations can be done on weblate:
 
 <a href="https://hosted.weblate.org/engage/eduvpn-common/">
-<img src="https://hosted.weblate.org/widget/eduvpn-common/eduvpn-common/multi-auto.svg" alt="Translation status" />
+<img src="https://hosted.weblate.org/widget/eduvpn/eduvpn-common/multi-auto.svg" alt="Translation status" />
 </a>
 
 ## License

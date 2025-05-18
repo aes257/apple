@@ -5,17 +5,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 
 	"codeberg.org/eduVPN/eduvpn-common/internal/http"
-	"codeberg.org/eduVPN/eduvpn-common/internal/log"
 
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"
-
-	// this blank/dummy import is here to make `go mod tidy` work
-	// as `go mod tidy` otherwise removes this import that is needed for `go generate`
-	_ "golang.org/x/text/message/pipeline"
 )
 
 var (
@@ -45,7 +41,7 @@ func TranslatedInner(inner error) (string, bool) {
 // The inner error always consists of the translation key and some formatting
 type Error struct {
 	key     message.Reference
-	args    []interface{}
+	args    []any
 	wrapped *Error
 	Misc    bool
 }
@@ -102,12 +98,12 @@ func (e *Error) Unwrap() error {
 func printerOrNew(tag language.Tag) *message.Printer {
 	v, ok := printers.Load(tag)
 	if !ok {
-		log.Logger.Debugf("i18n: could not load printer with tag: '%v' from map", tag)
+		slog.Debug("i18n could not load printer from map", "tag", tag)
 		return message.NewPrinter(tag)
 	}
 	p, ok := v.(*message.Printer)
 	if !ok {
-		log.Logger.Debugf("i18n: could not load printer with tag: '%v' as the type is not correct: '%T'", tag, p)
+		slog.Debug("i18n could not load printer from map with incorrect type", "tag", tag, "type", fmt.Sprintf("%T", p))
 		return message.NewPrinter(tag)
 	}
 	return p
@@ -121,7 +117,7 @@ func New(key message.Reference) *Error {
 
 // Newf creates a new i18n error using a message reference and arguments.
 // It formats this with fmt.Errorf
-func Newf(key message.Reference, args ...interface{}) *Error {
+func Newf(key message.Reference, args ...any) *Error {
 	_ = printerOrNew(language.English).Sprintf(key, args...)
 	return &Error{key: key, args: args}
 }
@@ -136,7 +132,7 @@ func Wrap(err error, key message.Reference) *Error {
 
 // Wrapf creates a new i18n error using an error to be wrapped 'err' and a prefix message reference 'key' with format arguments 'args'.
 // It formats this with fmt.Errorf
-func Wrapf(err error, key message.Reference, args ...interface{}) *Error {
+func Wrapf(err error, key message.Reference, args ...any) *Error {
 	_ = printerOrNew(language.English).Sprintf(key, args...)
 	t, misc := TranslatedInner(err)
 	return &Error{key: key, args: args, wrapped: &Error{key: t, Misc: misc}, Misc: misc}
@@ -148,7 +144,7 @@ func NewInternal(disp string) *Error {
 }
 
 // NewInternalf creates an internal localised error from a display string and arguments
-func NewInternalf(disp string, args ...interface{}) *Error {
+func NewInternalf(disp string, args ...any) *Error {
 	return NewInternal(fmt.Sprintf(disp, args...))
 }
 
@@ -158,14 +154,14 @@ func WrapInternal(err error, disp string) *Error {
 }
 
 // WrapInternalf wraps an error and a display string with args into a localised internal error
-func WrapInternalf(err error, disp string, args ...interface{}) *Error {
+func WrapInternalf(err error, disp string, args ...any) *Error {
 	return WrapInternal(err, fmt.Sprintf(disp, args...))
 }
 
 // initializeLangs initializes the printers from the default catalog into the sync map
 // we cannot do this in init() because this is too early
 func inititializeLangs() {
-	log.Logger.Debugf("i18n: initializing languages...")
+	slog.Debug("i18n initializing languages")
 	for _, t := range message.DefaultCatalog.Languages() {
 		printers.Store(t, message.NewPrinter(t))
 	}

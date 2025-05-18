@@ -6,7 +6,7 @@ eduVPN-common is a library for [eduVPN](https://www.eduvpn.org/), which is a VPN
 - [Android](https://codeberg.org/eduVPN/android)
 - [Linux](https://github.com/eduvpn/python-eduvpn-client)
 - [MacOS/iOS](https://github.com/eduvpn/apple)
-- [Windows](https://github.com/Amebis/eduVPN)
+- [Windows](https://codeberg.org/eduVPN/windows)
 
 ## The problem
 However, as these clients are rather similar in functionality, apart from platform specific differences, right now there is duplicate code between them. For example, the process to discover institution's servers, the authorization process (OAuth) and Wireguard key generation.

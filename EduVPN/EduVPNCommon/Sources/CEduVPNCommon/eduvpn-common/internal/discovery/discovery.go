@@ -6,12 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
 	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
 	"codeberg.org/eduVPN/eduvpn-common/internal/levenshtein"
-	"codeberg.org/eduVPN/eduvpn-common/internal/log"
 	"codeberg.org/eduVPN/eduvpn-common/internal/verify"
 	discotypes "codeberg.org/eduVPN/eduvpn-common/types/discovery"
 )
@@ -44,6 +44,7 @@ type Organization struct {
 	KeywordList discotypes.MapOrString `json:"keyword_list,omitempty"`
 }
 
+// Score returns the levenshstein score for a search query `search` on the organizations
 func (o *Organization) Score(search string) int {
 	return levenshtein.DiscoveryScore(search, o.DisplayName, o.KeywordList)
 }
@@ -75,7 +76,7 @@ type Server struct {
 	SupportContact []string `json:"support_contact,omitempty"`
 }
 
-// Matches returns if the search query `str` matches with this server
+// Score returns the score of the search query `str` on this server
 func (s *Server) Score(search string) int {
 	return levenshtein.DiscoveryScore(search, s.DisplayName, s.KeywordList)
 }
@@ -97,7 +98,7 @@ var DiscoURL = "https://disco.eduvpn.org/v2/"
 
 // file is a helper function that gets a disco JSON and fills the structure with it
 // If it was unsuccessful it returns an error.
-func (discovery *Discovery) file(ctx context.Context, jsonFile string, previousVersion uint64, last time.Time, structure interface{}) (time.Time, error) {
+func (discovery *Discovery) file(ctx context.Context, jsonFile string, previousVersion uint64, last time.Time, structure any) (time.Time, error) {
 	var newUpdate time.Time
 	// No HTTP client present, create one
 	if discovery.httpClient == nil {
@@ -128,13 +129,13 @@ func (discovery *Discovery) file(ctx context.Context, jsonFile string, previousV
 	if lms != "" {
 		lm, err := http.ParseTime(lms)
 		if err != nil {
-			log.Logger.Warningf("failed to parse 'Last-Modified' header: %v", err)
+			slog.Warn("failed to parse 'Last-Modified' header", "error", err)
 		} else {
 			newUpdate = lm
-			log.Logger.Debugf("got 'Last-Modified' header: %v", lm)
+			slog.Debug("got 'Last-Modified' header", "value", lm)
 		}
 	} else {
-		log.Logger.Warningf("no 'Last-Modified' header found")
+		slog.Warn("no 'Last-Modified' header found")
 	}
 
 	// Get signature
@@ -338,22 +339,22 @@ func (discovery *Discovery) Organizations(ctx context.Context) (*Organizations, 
 		statErr := &httpw.StatusError{}
 		if errors.As(err, &statErr) {
 			if statErr.Status != 304 {
-				log.Logger.Warningf("failed to get fresh organizations: %v", err)
+				slog.Warn("failed to get fresh organization", "error", err)
 			} else {
 				discovery.OrganizationList.Timestamp = time.Now()
-				log.Logger.Debugf("got 304 for discovery, organization_list.json not modified")
+				slog.Debug("got HTTP 304 for discovery, organization_list.json is not modified")
 				err = nil
 			}
 		}
 		// Return previous with an error
 		orgs, perr := discovery.previousOrganizations()
 		if perr != nil {
-			log.Logger.Warningf("failed to get previous discovery organizations: %v", perr)
+			slog.Warn("failed to get previous discovery organizations", "error", perr)
 		}
 		return orgs, false, err
 	}
 	if len(jsonDecode.List) == 0 {
-		log.Logger.Warningf("fresh organization list is empty")
+		slog.Warn("fresh organization list is empty")
 	} else {
 		discovery.OrganizationList = jsonDecode
 	}
@@ -378,22 +379,22 @@ func (discovery *Discovery) Servers(ctx context.Context) (*Servers, bool, error)
 		statErr := &httpw.StatusError{}
 		if errors.As(err, &statErr) {
 			if statErr.Status != 304 {
-				log.Logger.Warningf("failed to get fresh servers: %v", err)
+				slog.Warn("failed to get fresh servers", "error", err)
 			} else {
 				discovery.ServerList.Timestamp = time.Now()
-				log.Logger.Debugf("got 304 for discovery, server_list.json not modified")
+				slog.Debug("got HTTP 304 for discovery, server_list.json is not modified")
 				err = nil
 			}
 		}
 		// Return previous with an error
 		srvs, perr := discovery.previousServers()
 		if perr != nil {
-			log.Logger.Warningf("failed to get previous discovery servers: %v", perr)
+			slog.Warn("failed to get previous discovery server", "error", perr)
 		}
 		return srvs, false, err
 	}
 	if len(jsonDecode.List) == 0 {
-		log.Logger.Warningf("fresh server list is empty")
+		slog.Warn("fresh server list is empty")
 	} else {
 		discovery.ServerList = jsonDecode
 	}
@@ -404,12 +405,16 @@ func (discovery *Discovery) Servers(ctx context.Context) (*Servers, bool, error)
 	return &discovery.ServerList, true, nil
 }
 
+// UpdateServers updates the discovery servers to the new version
+// It does this by checking versions
 func (discovery *Discovery) UpdateServers(other Discovery) {
 	if other.ServerList.Version >= discovery.ServerList.Version {
 		discovery.ServerList = other.ServerList
 	}
 }
 
+// Copy creates a deep-copy for the discovery struct
+// It does this by marshalling and unmarshalling it as JSON
 func (discovery *Discovery) Copy() (Discovery, error) {
 	var dest Discovery
 	b, err := json.Marshal(discovery)

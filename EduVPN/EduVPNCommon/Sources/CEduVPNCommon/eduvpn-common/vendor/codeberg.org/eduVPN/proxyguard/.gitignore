@@ -1,5 +1,0 @@
-*.nix
-/proxyguard-*
-/release
-.envrc
-.direnv

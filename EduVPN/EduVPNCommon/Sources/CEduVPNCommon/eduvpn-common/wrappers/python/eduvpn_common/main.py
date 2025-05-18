@@ -1,13 +1,12 @@
 import ctypes
 import json
 from enum import IntEnum
-from typing import Any, Callable, Iterator, List, Optional
+from typing import Any, Callable, Iterator, Optional
 
 from eduvpn_common.event import EventHandler
 from eduvpn_common.loader import initialize_functions, load_lib
 from eduvpn_common.state import State
 from eduvpn_common.types import (
-    ProxySetup,
     ReadRxBytes,
     RefreshList,
     TokenGetter,
@@ -18,29 +17,6 @@ from eduvpn_common.types import (
 )
 
 global_object = None
-
-
-class Proxyguard(object):
-    def __init__(self, parent, handler):
-        self.parent = parent
-        self.handler = handler
-
-    def tunnel(self, wglisten: int):
-        tunnel_err = self.parent.go_cookie_function(self.parent.lib.ProxyguardTunnel, self.handler, wglisten)
-        if tunnel_err:
-            forwardError(tunnel_err)
-
-    @property
-    def peer_ips(self) -> List[str]:
-        peer_ips, peer_ips_err = self.parent.go_function(self.parent.lib.ProxyguardPeerIPs, self.handler)
-        if peer_ips_err:
-            forwardError(peer_ips_err)
-        return json.loads(peer_ips)
-
-    def restart(self):
-        restart_err = self.parent.go_function(self.parent.lib.ProxyguardRestart, self.handler)
-        if restart_err:
-            forwardError(restart_err)
 
 
 class WrappedError(Exception):
@@ -380,24 +356,6 @@ class EduVPN(object):
         if dropped_err:
             forwardError(dropped_err)
         return dropped
-
-    def new_proxyguard(
-        self,
-        listen_port: int,
-        tcp_source_port: int,
-        peer: str,
-        setup: ProxySetup,
-    ) -> Proxyguard:
-        proxy, proxy_err = self.go_cookie_function(
-            self.lib.NewProxyguard,
-            listen_port,
-            tcp_source_port,
-            peer,
-            setup,
-        )
-        if proxy_err:
-            forwardError(proxy_err)
-        return Proxyguard(self, proxy)
 
     def cancel(self):
         self.jar.cancel()

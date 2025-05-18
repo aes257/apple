@@ -1,6 +1,7 @@
 package v2
 
 import (
+	"maps"
 	"time"
 
 	"codeberg.org/eduVPN/eduvpn-common/internal/config/v1"
@@ -51,9 +52,7 @@ func FromV1(ver1 *v1.V1) *V2 {
 		lc = glc
 	}
 
-	for k, v := range cust {
-		res[k] = v
-	}
+	maps.Copy(res, cust)
 	sec := gsrvs.SecureInternetHome
 	// if the home organization ID is filled we have secure internet present
 	if sec.HomeOrganizationID == "" {

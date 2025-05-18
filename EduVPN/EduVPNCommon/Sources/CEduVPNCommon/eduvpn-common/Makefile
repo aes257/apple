@@ -12,10 +12,17 @@ fmt:
 	gofumpt -w .
 
 lint:
-	golangci-lint run -E stylecheck,revive,gocritic ./...
+	golangci-lint run -E staticcheck,revive,gocritic ./...
+
+gen:
+	go generate ./...
+
+update:
+	GOPROXY=direct go get -u ./...
+	go mod tidy
 
 cli:
-	go build -o eduvpn-common-cli ./cmd/cli
+	go build ./cmd/eduvpn-cli
 
 docs:
 	mkdocs build -f docs/mkdocs.yml

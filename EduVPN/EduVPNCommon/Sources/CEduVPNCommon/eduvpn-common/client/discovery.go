@@ -112,6 +112,8 @@ func (c *Client) DiscoServers(ck *cookie.Cookie, search string) (*discotypes.Ser
 	}, err
 }
 
+// DiscoveryStartup gets the discovery when the client is just starting up
+// cb is called when discovery has finished in the background
 func (c *Client) DiscoveryStartup(cb func()) error {
 	// Not supported with Let's Connect! & govVPN
 	if !c.hasDiscovery() {

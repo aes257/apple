@@ -2,11 +2,12 @@ package discovery
 
 import (
 	"context"
+	"log/slog"
 	"sync"
-
-	"codeberg.org/eduVPN/eduvpn-common/internal/log"
 )
 
+// Manager is the discovery struct that is cached
+// with some bookkeeping to avoid race conditions
 type Manager struct {
 	disco *Discovery
 
@@ -15,6 +16,7 @@ type Manager struct {
 	wait   sync.WaitGroup
 }
 
+// NewManager creates a new Discovery manager
 func NewManager(disco *Discovery) *Manager {
 	return &Manager{disco: disco}
 }
@@ -35,6 +37,8 @@ func (m *Manager) unlock(write bool) {
 	m.mu.RUnlock()
 }
 
+// Discovery gets the cached discovery
+// `write` is true if discovery will be written to
 func (m *Manager) Discovery(write bool) (*Discovery, func()) {
 	if write {
 		m.wait.Wait()
@@ -45,6 +49,7 @@ func (m *Manager) Discovery(write bool) (*Discovery, func()) {
 	}
 }
 
+// Cancel aborts the running discovery startup process
 func (m *Manager) Cancel() {
 	if m.cancel != nil {
 		m.cancel()
@@ -52,6 +57,8 @@ func (m *Manager) Cancel() {
 	m.wait.Wait()
 }
 
+// Startup handles the discovery process in the background
+// It's called Startup because it's called when the lib is initialised
 func (m *Manager) Startup(ctx context.Context, cb func()) {
 	ctx, cancel := context.WithCancel(ctx)
 	m.cancel = cancel
@@ -60,7 +67,7 @@ func (m *Manager) Startup(ctx context.Context, cb func()) {
 		m.lock(false)
 		discoCopy, err := m.disco.Copy()
 		if err != nil {
-			log.Logger.Warningf("internal error, failed to clone discovery, %v", err)
+			slog.Warn("failed to clone discovery", "error", err)
 			return
 		}
 		m.unlock(false)

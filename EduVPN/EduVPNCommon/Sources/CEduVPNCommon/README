@@ -6,3 +6,5 @@ When libeduvpn_common is updated, the following should be done:
   - Update ./libeduvpn_common.h
   - Update ./exports.h
 
+Current version of eduvpn-common is:
+  3.0.0-733f189 (custom)

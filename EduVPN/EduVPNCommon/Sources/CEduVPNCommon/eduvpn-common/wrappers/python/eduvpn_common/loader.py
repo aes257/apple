@@ -6,7 +6,6 @@ from eduvpn_common.types import (
     BoolError,
     DataError,
     HandlerError,
-    ProxySetup,
     ReadRxBytes,
     RefreshList,
     TokenGetter,
@@ -133,34 +132,4 @@ def initialize_functions(lib: CDLL) -> None:
             ReadRxBytes,
         ],
         BoolError,
-    )
-    lib.NewProxyguard.argtypes, lib.NewProxyguard.restype = (
-        [
-            c_int,
-            c_int,
-            c_int,
-            c_char_p,
-            ProxySetup,
-        ],
-        HandlerError,
-    )
-    lib.ProxyguardRestart.argtypes, lib.ProxyguardRestart.restype = (
-        [
-            c_int,
-        ],
-        c_char_p,
-    )
-    lib.ProxyguardTunnel.argtypes, lib.ProxyguardTunnel.restype = (
-        [
-            c_int,
-            c_int,
-            c_int,
-        ],
-        c_char_p,
-    )
-    lib.ProxyguardPeerIPs.argtypes, lib.ProxyguardPeerIPs.restype = (
-        [
-            c_int,
-        ],
-        DataError,
     )

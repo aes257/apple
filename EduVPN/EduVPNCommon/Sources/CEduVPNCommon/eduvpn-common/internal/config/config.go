@@ -4,6 +4,7 @@ package config
 
 import (
 	"encoding/json"
+	"log/slog"
 	"os"
 	"path"
 
@@ -11,7 +12,6 @@ import (
 	"codeberg.org/eduVPN/eduvpn-common/internal/config/v1"
 	"codeberg.org/eduVPN/eduvpn-common/internal/config/v2"
 	"codeberg.org/eduVPN/eduvpn-common/internal/discovery"
-	"codeberg.org/eduVPN/eduvpn-common/internal/log"
 	"codeberg.org/eduVPN/eduvpn-common/internal/util"
 )
 
@@ -91,7 +91,7 @@ func NewFromDirectory(dir string) *Config {
 	}
 	err := cfg.Load()
 	if err != nil {
-		log.Logger.Debugf("failed to load configuration: %v", err)
+		slog.Debug("failed to load configuration", "error", err)
 	}
 	if cfg.V2 == nil {
 		cfg.V2 = &v2.V2{}

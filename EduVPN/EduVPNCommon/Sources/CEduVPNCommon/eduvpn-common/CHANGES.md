@@ -1,3 +1,17 @@
+# Unreleased
+* Upload Release script:
+  - Escape changelog newlines
+* Lint:
+  - lint use staticcheck instead of stylecheck with golangci-lint
+* ProxyGuard functionality removed, this is implemented inside of the eduVPN clients separately either using a wireguard fork or a daemon in case of linux
+  - Removed function: `NewProxyguard`, `ProxyguardTunnel`, `ProxyguardRestart`, `ProxyguardPeerIPs`
+  - The `Configuration` type no longer returns proxy information, in case of ProxyGuard the `ProxyEndpoint` in the INI config is filled in as returned by the eduVPN server
+
+# 3.0.0 (2025-03-21)
+* Dependencies: Update
+* CLI: Remove some logging and allow to set profile ID non-interactively (#83)
+* Makefile: Add an `update` target to update dependencies
+
 # 2.99.0 (2024-12-20)
 * Go version:
   - Require Go 1.22

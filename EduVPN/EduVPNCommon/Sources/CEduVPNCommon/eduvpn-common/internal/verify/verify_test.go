@@ -15,11 +15,12 @@ func Test_verifyWithKeys(t *testing.T) {
 		if err != nil {
 			panic(err)
 		}
-		defer file.Close()
+		// this is best effort
+		defer file.Close() //nolint:errcheck
 
 		// Get last line (key string) from file
 		scanner := bufio.NewScanner(file)
-		for i := 0; i < 2; i++ {
+		for range 2 {
 			if !scanner.Scan() {
 				panic(scanner.Err())
 			}

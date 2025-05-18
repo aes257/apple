@@ -1,4 +1,4 @@
-// package util defines public utility functions to be used by applications
+// Package util defines public utility functions to be used by applications
 // these are outside of the client package as they can be used even if a client hasn't been created yet
 package util
 

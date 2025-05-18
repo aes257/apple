@@ -1,5 +1,7 @@
 package client
 
+import "slices"
+
 // isAllowedClientID checks if the 'clientID' is in the list of allowed client IDs
 func isAllowedClientID(clientID string) bool {
 	allowList := []string{
@@ -22,12 +24,7 @@ func isAllowedClientID(clientID string) bool {
 		"org.govvpn.app.macos",
 		"org.govvpn.app.linux",
 	}
-	for _, x := range allowList {
-		if x == clientID {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(allowList, clientID)
 }
 
 func userAgentName(clientID string) string {

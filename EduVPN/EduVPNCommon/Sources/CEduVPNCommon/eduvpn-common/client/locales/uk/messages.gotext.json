@@ -4,7 +4,7 @@
         {
             "id": "Failed to add an institute access server with URL: '{Identifier}'",
             "message": "Failed to add an institute access server with URL: '{Identifier}'",
-            "translation": "",
+            "translation": "Не вдалося додати сервер доступу до інституту з URL-адресою: '{Identifier}'",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -19,7 +19,7 @@
         {
             "id": "Failed to add a secure internet server with organisation ID: '{Identifier}'",
             "message": "Failed to add a secure internet server with organisation ID: '{Identifier}'",
-            "translation": "",
+            "translation": "Не вдалося додати захищений Інтернет-сервер з ідентифікатором організації: '{Identifier}'",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -34,7 +34,7 @@
         {
             "id": "Failed to add a server with URL: '{Identifier}'",
             "message": "Failed to add a server with URL: '{Identifier}'",
-            "translation": "",
+            "translation": "Не вдалося додати сервер із URL-адресою: '{Identifier}'",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -49,7 +49,7 @@
         {
             "id": "The input: '{Identifier}' is not a valid URL",
             "message": "The input: '{Identifier}' is not a valid URL",
-            "translation": "",
+            "translation": "Введення: '{Identifier}' не є дійсною URL-адресою",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -64,7 +64,7 @@
         {
             "id": "The client tried to autoconnect to the VPN server: '{Identifier}', but you need to authorize again. Please manually connect again.",
             "message": "The client tried to autoconnect to the VPN server: '{Identifier}', but you need to authorize again. Please manually connect again.",
-            "translation": "",
+            "translation": "Клієнт спробував автоматично підключитися до сервера VPN: '{Identifier}', але вам потрібно авторизуватися повторно. Знову підключіться вручну.",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -79,7 +79,7 @@
         {
             "id": "The client tried to autoconnect to the VPN server: '{Identifier}', but the operation failed to complete",
             "message": "The client tried to autoconnect to the VPN server: '{Identifier}', but the operation failed to complete",
-            "translation": "",
+            "translation": "Клієнт намагався автоматично підключитися до сервера VPN: '{Identifier}', але операція не завершилася",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -94,7 +94,7 @@
         {
             "id": "Failed to connect to server: '{Identifier}'",
             "message": "Failed to connect to server: '{Identifier}'",
-            "translation": "",
+            "translation": "Не вдалося підключитися до сервера: '{Identifier}'",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -109,7 +109,7 @@
         {
             "id": "Failed to obtain a VPN configuration for server: '{Identifier}'",
             "message": "Failed to obtain a VPN configuration for server: '{Identifier}'",
-            "translation": "",
+            "translation": "Не вдалося отримати конфігурацію VPN для сервера: '{Identifier}'",
             "placeholders": [
                 {
                     "id": "Identifier",
@@ -124,17 +124,17 @@
         {
             "id": "Failed to obtain the list of organizations",
             "message": "Failed to obtain the list of organizations",
-            "translation": ""
+            "translation": "Не вдалося отримати список організацій"
         },
         {
             "id": "Failed to obtain the list of servers",
             "message": "Failed to obtain the list of servers",
-            "translation": ""
+            "translation": "Не вдалося отримати список серверів"
         },
         {
             "id": "Timeout reached contacting URL: '{URL}'",
             "message": "Timeout reached contacting URL: '{URL}'",
-            "translation": "",
+            "translation": "Час очікування досягнуто URL-адреси зв’язку: '{URL}'",
             "placeholders": [
                 {
                     "id": "URL",
@@ -149,7 +149,7 @@
         {
             "id": "{Msg}. The cause of the error is: {Error}.",
             "message": "{Msg}. The cause of the error is: {Error}.",
-            "translation": "",
+            "translation": "{Msg}. Причина помилки: {Error}.",
             "placeholders": [
                 {
                     "id": "Msg",
@@ -172,7 +172,7 @@
         {
             "id": "An internal error occurred",
             "message": "An internal error occurred",
-            "translation": ""
+            "translation": "Сталася внутрішня помилка"
         }
     ]
 }

@@ -24,7 +24,7 @@ func TestDoesNotOverwriteIrregularFiles(t *testing.T) {
 	// macOS private temp does not allow unix socket creation, but /tmp does.
 	if runtime.GOOS == "darwin" {
 		path = filepath.Join("/tmp", filename)
-		t.Cleanup(func() { os.Remove(path) })
+		t.Cleanup(func() { os.Remove(path) }) //nolint:errcheck
 	} else {
 		path = filepath.Join(t.TempDir(), filename)
 	}
@@ -35,7 +35,7 @@ func TestDoesNotOverwriteIrregularFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer l.Close()
+	defer l.Close() //nolint:errcheck
 
 	err = WriteFile(path, []byte("hello"), 0o644)
 	if err == nil {

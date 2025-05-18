@@ -64,11 +64,15 @@ type SecureInternetHome struct {
 	CurrentLocation string `json:"current_location"`
 }
 
+// Type is the type of server, a server from discovery or one entered manually by typing it in the client
 type Type int8
 
 const (
+	// CustomServerType is the type of server that is manually added by typing a URL
 	CustomServerType Type = iota
+	// InstituteAccessServerType is the type of server that is in the discovery server_list.json with type "institute_access"
 	InstituteAccessServerType
+	// SecureInternetServerType is the type of server that is in the discovery server_list.json with type "secure_internet"
 	SecureInternetServerType
 )
 

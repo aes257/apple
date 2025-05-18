@@ -29,8 +29,8 @@ func WriteFile(filename string, data []byte, perm os.FileMode) (err error) {
 	tmpName := f.Name()
 	defer func() {
 		if err != nil {
-			f.Close()
-			os.Remove(tmpName)
+			f.Close()          //nolint:errcheck
+			os.Remove(tmpName) //nolint:errcheck
 		}
 	}()
 	if _, err := f.Write(data); err != nil {
