@@ -52,13 +52,12 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         case StateAskProfile:
             if let contextString = contextString,
                let parsedData = parseJSON(contextString, as: EduVPNCommon.AskProfileData.self) {
-                if let serverDelegate = await eduVPNCommon.serverDelegate {
-                    let profiles = parsedData.data
-                    NSLog("stateCB: profiles = \(profiles)")
-                    let selected = await serverDelegate.askForProfileSelection(profiles: profiles)
-                    NSLog("stateCB: selected = \(selected)")
-                    await eduVPNCommon.cookieReply(cookie: parsedData.cookie, reply: selected)
+                guard let serverDelegate = await eduVPNCommon.serverDelegate else {
+                    fatalError("serverDelegate is not set")
                 }
+                let profiles = parsedData.data
+                let selected = await serverDelegate.askForProfileSelection(profiles: profiles)
+                await eduVPNCommon.cookieReply(cookie: parsedData.cookie, reply: selected)
             }
         default:
             break
