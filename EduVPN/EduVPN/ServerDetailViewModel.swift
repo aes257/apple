@@ -130,6 +130,7 @@ class ServerDetailViewModel: ObservableObject {
         self.notificationManager = notificationManager
         self.connectionInfoHelper = nil
 
+        eduVPNCommon.serverDelegate = self
         notificationManager.delegate = self
 
         self.connectionStatus = tunnelManager.connectionStatus
