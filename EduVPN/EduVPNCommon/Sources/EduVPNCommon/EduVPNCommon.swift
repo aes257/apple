@@ -553,9 +553,137 @@ public class EduVPNCommon {
 }
 
 extension EduVPNCommon {
+    public enum LanguageMappedString: Decodable, Sendable, Equatable {
+        case stringForAnyLanguage(String)
+        case stringByLanguageTag([String: String])
 
+        init(_ string: String) {
+            self = .stringForAnyLanguage(string)
+        }
+
+        init(_ map: [String: String]) {
+            self = .stringByLanguageTag(map)
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            if let dictionary = try? container.decode([String: String].self) {
+                self = .stringByLanguageTag(dictionary)
+            } else {
+                let string = try container.decode(String.self)
+                self = .stringForAnyLanguage(string)
+            }
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            switch self {
+                case .stringForAnyLanguage(let string):
+                    try container.encode(string)
+                case .stringByLanguageTag(let dictionary):
+                    try container.encode(dictionary)
+            }
+        }
+
+        public func stringForCurrentLanguage() -> String {
+            if let preferredLanguage = Locale.preferredLanguages.first {
+                return string(for: preferredLanguage)
+            }
+            let locale = Locale.current
+            var tag = locale.languageCode ?? "en"
+            if !tag.contains("-") {
+                // Append the region / script / variant designator, so
+                // "de" can become "de-DE", "zh" can become "zh-Hant", etc.
+                if let scriptCode = locale.scriptCode {
+                    tag.append("-\(scriptCode)")
+                }
+                if let regionCode = locale.regionCode {
+                    tag.append("-\(regionCode)")
+                }
+                if let variantCode = locale.variantCode {
+                    tag.append("-\(variantCode)")
+                }
+            }
+            return string(for: tag)
+        }
+
+        // Implements the language matching rules described at:
+        // https://codeberg.org/eduVPN/documentation/src/branch/v3/server-discovery.md#language-matching
+        // with once change: we also look for just the language code
+
+        public func string(for languageTag: String) -> String {
+            // languageTag should be a BCP47 tag
+            switch self {
+                case .stringForAnyLanguage(let string):
+                    return string
+                case .stringByLanguageTag(let map):
+                    // Let's say the locale's language code is "de-DE".
+                    // First, look for a key equal to "de-DE"
+                    if let value = map[languageTag] {
+                        return value
+                    }
+
+                    // Then, look for a key equal to "de"
+                    // (this is not in the rules in server-discovery.md, but
+                    // is used in eduvpn-common)
+                    let dashIndex = languageTag.firstIndex(of: "-") ?? languageTag.endIndex
+                    let languageCode = languageTag[languageTag.startIndex ..< dashIndex]
+                    if !languageCode.isEmpty {
+                        if let value = map[String(languageCode)] {
+                            return value
+                        }
+                    }
+
+                    // Then, look for a key that starts with "de-DE"
+                    if let prefixMatch = map.keys.first(where: { $0.hasPrefix(languageTag) }) {
+                        return map[prefixMatch]! // swiftlint:disable:this force_unwrapping
+                    }
+
+                    // Then, look for a key that starts with "de-"
+                    if !languageCode.isEmpty {
+                        if let prefixMatch = map.keys.first(where: { $0.hasPrefix("\(languageCode)-") }) {
+                            return map[prefixMatch]! // swiftlint:disable:this force_unwrapping
+                        } else if let languageCodeValue = map[String(languageCode)] {
+                            return languageCodeValue
+                        }
+                    }
+
+                    // Then, look for a key equal to "en-US"
+                    if let value = map["en-US"] {
+                        return value
+                    }
+
+                    // Then, look for a key that starts with "en"
+                    if let prefixMatch = map.keys.first(where: { $0.hasPrefix("en") }) {
+                        return map[prefixMatch]! // swiftlint:disable:this force_unwrapping
+                    }
+
+                    // If all that fails, return an arbitrary (but predictable) value from the map
+                    if let lexicallyFirstKey = map.keys.sorted().first {
+                        return map[lexicallyFirstKey]! // swiftlint:disable:this force_unwrapping
+                    }
+
+                    // If the map is empty, return a constant string
+                    return "Unknown"
+            }
+        }
+
+        public func matches(searchQuery: String) -> Bool {
+            switch self {
+                case .stringForAnyLanguage(let string):
+                    return string.localizedCaseInsensitiveContains(searchQuery)
+                case .stringByLanguageTag(let map):
+                    return map.values.contains(where: {
+                        $0.localizedCaseInsensitiveContains(searchQuery)
+                    })
+            }
+        }
+    }
+}
+
+extension EduVPNCommon {
     public struct Profile: Decodable, Sendable, Equatable {
-        public let displayName: [String:String]?
+        public let displayName: LanguageMappedString?
         public let isDefaultGateway: Bool
         public let priority: Int
 
@@ -563,12 +691,6 @@ extension EduVPNCommon {
             case displayName = "display_name"
             case isDefaultGateway = "default_gateway"
             case priority
-        }
-
-        public init(displayName: [String : String]?, isDefaultGateway: Bool, priority: Int) {
-            self.displayName = displayName
-            self.isDefaultGateway = isDefaultGateway
-            self.priority = priority
         }
     }
 
@@ -590,7 +712,7 @@ extension EduVPNCommon {
     }
 
     public struct SimpleServerData: Decodable, Sendable {
-        public let displayName: [String: String]?
+        public let displayName: LanguageMappedString?
         public let identifier: String
         public let profiles: Profiles
 
@@ -602,7 +724,7 @@ extension EduVPNCommon {
     }
 
     public struct InsituteAccessServerData: Decodable, Sendable {
-        public let displayName: [String: String]?
+        public let displayName: LanguageMappedString?
         public let identifier: String
         public let profiles: Profiles
         public let supportContacts: [String]?
@@ -618,7 +740,7 @@ extension EduVPNCommon {
     }
 
     public struct SecureInternetServerData: Decodable, Sendable {
-        public let displayName: [String: String]?
+        public let displayName: LanguageMappedString?
         public let identifier: String
         public let profiles: Profiles
         public let countryCode: String

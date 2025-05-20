@@ -231,10 +231,10 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func updateControlsWhenVPNTurnsOn() throws {
-        var currentProfileName = ""
+        var currentProfileName: EduVPNCommon.LanguageMappedString?
         if let currentServer = eduVPNCommon.getCurrentServer() {
             let currentProfileId = currentServer.profiles.current
-            currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName?["en"] ?? ""
+            currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName
             self.availableProfiles = currentServer.profiles.map?.map { ($0, $1) } ?? []
             self.selectedProfileId = currentProfileId
         }

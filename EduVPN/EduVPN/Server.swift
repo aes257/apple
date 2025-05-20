@@ -18,11 +18,11 @@ extension EduVPNCommon.Server {
     var displayName: String {
         switch self {
         case .instituteAccessServer(let serverData):
-            serverData.displayName?["en"] ?? "Unknown"
+                serverData.displayName?.stringForCurrentLanguage() ?? "Unknown"
         case .secureInternetServer(let serverData):
-            serverData.displayName?["en"] ?? "Unknown"
+                serverData.displayName?.stringForCurrentLanguage() ?? "Unknown"
         case .customServer(let serverData):
-            serverData.displayName?["en"] ?? "Unknown"
+                serverData.displayName?.stringForCurrentLanguage() ?? "Unknown"
         }
     }
 

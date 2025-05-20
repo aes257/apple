@@ -182,7 +182,7 @@ struct ServerDetailAdditionalControl: View {
                     if !viewModel.availableProfiles.isEmpty {
                         Picker("Profile: ", selection: $viewModel.selectedProfileId) {
                             ForEach(viewModel.availableProfiles, id: \.0) {
-                                Text($0.1.displayName?["en"] ?? "Unknown").tag($0.0)
+                                Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
                             }
                         }
                         .padding(.horizontal)
@@ -236,7 +236,7 @@ struct ConnectionInfoView : View {
             }
             VStack(alignment: .leading) {
                 Text("PROFILE")
-                Text(viewModel.connectionInfo?.profileName ?? "")
+                Text(viewModel.connectionInfo?.profileName?.stringForCurrentLanguage() ?? "")
                     .fontWeight(.light)
                     .textSelection(.enabled)
                 Text(viewModel.connectionInfo?.vpnProtocol == nil ? "" : "(\((viewModel.connectionInfo?.vpnProtocol)!))")

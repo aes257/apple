@@ -4,13 +4,14 @@
 //
 
 import Foundation
+import EduVPNCommon
 
 @MainActor
 class ConnectionInfoHelper: ObservableObject {
 
     struct ConnectionInfo {
         let duration: String
-        let profileName: String?
+        let profileName: EduVPNCommon.LanguageMappedString?
         let vpnProtocol: String?
         let dataTransferred: String
         let addresses: String
@@ -22,7 +23,7 @@ class ConnectionInfoHelper: ObservableObject {
 
     private let tunnelManager: TunnelManager
     private let handler: (ConnectionInfo) -> Void
-    private var profileName: String
+    private var profileName: EduVPNCommon.LanguageMappedString?
     private var vpnProtocol: String?
 
     private var timer: Timer? {
@@ -33,7 +34,7 @@ class ConnectionInfoHelper: ObservableObject {
     private var isUpdating = false
 
     init(tunnelManager: TunnelManager,
-         profileName: String,
+         profileName: EduVPNCommon.LanguageMappedString?,
          handler: @escaping (ConnectionInfo) -> Void) {
         self.tunnelManager = tunnelManager
         self.profileName = profileName
@@ -126,7 +127,7 @@ private extension ConnectionInfoHelper {
                                         dataTransferred: dataTransferredString,
                                         addresses: networkAddressString))
         } else {
-            self.handler(ConnectionInfo(duration: "", profileName: "", vpnProtocol: "", dataTransferred: "", addresses: ""))
+            self.handler(ConnectionInfo(duration: "", profileName: nil, vpnProtocol: "", dataTransferred: "", addresses: ""))
         }
         isUpdating = false
     }
