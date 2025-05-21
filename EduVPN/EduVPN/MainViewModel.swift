@@ -52,16 +52,19 @@ class MainViewModel: ObservableObject {
             self.tunnelManager = tunnelManager
             self.isTunnelManagerInitialized = true
             if tunnelManager.isVPNOn() {
-                if let currentServer = eduVPNCommon.getCurrentServer() {
+                var isCurrentServerValid: Bool = false
+                if let currentServer = try? eduVPNCommon.getCurrentServer() {
                     if let serverInfo = tunnelManager.currentServerInfo() {
                         if (serverInfo.serverType == currentServer.serverType),
                            (serverInfo.serverId == currentServer.serverId) {
+                            isCurrentServerValid = true
                             connectedOnInitServer = currentServer
-                        } else {
-                            try await tunnelManager.disableVPN()
-                            connectedOnInitServer = nil
                         }
                     }
+                }
+                if !isCurrentServerValid {
+                    try await tunnelManager.disableVPN()
+                    connectedOnInitServer = nil
                 }
             }
         } catch {

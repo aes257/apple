@@ -85,17 +85,25 @@ class ServerDetailViewModel: ObservableObject {
                 default:
                     isRenewButtonShown = false
             }
-            switch state {
-                case .connected:
-                    self.eduVPNCommon.setClientConnectionState(.connected)
-                case .connecting:
-                    self.eduVPNCommon.setClientConnectionState(.connecting)
-                case .disconnecting:
-                    self.eduVPNCommon.setClientConnectionState(.disconnecting)
-                case .notConnected, .notStarted:
-                    self.eduVPNCommon.setClientConnectionState(.disconnected)
-                default:
-                    break
+            do {
+                switch state {
+                    case .connected:
+                        try self.eduVPNCommon.setClientConnectionState(.connected)
+                    case .connecting:
+                        try self.eduVPNCommon.setClientConnectionState(.connecting)
+                    case .disconnecting:
+                        try self.eduVPNCommon.setClientConnectionState(.disconnecting)
+                    case .notConnected, .notStarted:
+                        try self.eduVPNCommon.setClientConnectionState(.disconnected)
+                    default:
+                        break
+                }
+            } catch {
+                if let error = error as? EduVPNCommonError {
+                    self.eduVPNCommonError = error
+                } else {
+                    NSLog("Unexpected error: \(error)")
+                }
             }
             switch state {
                 case .proceedingToConnect, .connecting, .connected, .disconnecting:
@@ -114,6 +122,7 @@ class ServerDetailViewModel: ObservableObject {
 
     @Published var isRenewButtonShown: Bool = false
     @Published var sessionValidityMessage: String = ""
+    @Published var eduVPNCommonError: EduVPNCommonError? = nil
 
     private var connectionToggleObserver: AnyCancellable?
     private var connectionStatusObserver: AnyCancellable?
@@ -139,16 +148,12 @@ class ServerDetailViewModel: ObservableObject {
             switch status {
                 case .connecting:
                     self.state = .connecting
-                    eduVPNCommon.setClientConnectionState(.connecting)
                 case .connected:
                     self.state = .connected
-                    eduVPNCommon.setClientConnectionState(.connected)
                 case .disconnecting:
                     self.state = .disconnecting
-                    eduVPNCommon.setClientConnectionState(.disconnecting)
                 case .disconnected:
                     self.state = .notConnected
-                    eduVPNCommon.setClientConnectionState(.disconnected)
                 default:
                     break
             }
@@ -232,7 +237,7 @@ class ServerDetailViewModel: ObservableObject {
 
     func updateControlsWhenVPNTurnsOn() throws {
         var currentProfileName: EduVPNCommon.LanguageMappedString?
-        if let currentServer = eduVPNCommon.getCurrentServer() {
+        if let currentServer = try? eduVPNCommon.getCurrentServer() {
             let currentProfileId = currentServer.profiles.current
             currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName
             self.availableProfiles = currentServer.profiles.map?.map { ($0, $1) } ?? []
@@ -345,12 +350,16 @@ class ServerDetailViewModel: ObservableObject {
         self.connectionInfoHelper?.stopUpdating()
     }
     
-    func commitSelectedProfileId() {
-        self.eduVPNCommon.setProfileId(self.selectedProfileId)
+    func commitSelectedProfileId() throws {
+        try self.eduVPNCommon.setProfileId(self.selectedProfileId)
     }
 }
 
 extension ServerDetailViewModel: EduVPNCommonServerDelegate {
+    func errorWhenHandlingStateTransition(error: EduVPNCommonError) async {
+        self.eduVPNCommonError = error
+    }
+
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String {
         let profilesMap = (profiles.map ?? [:])
         let availableProfiles = profilesMap

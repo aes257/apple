@@ -45,7 +45,11 @@ struct MainView: View {
                     .multilineTextAlignment(.center)
                     .padding(20)
                 Button("Cancel") {
-                    viewModel.eduVPNCommon.cancelAuthenticatingOperation()
+                    do {
+                        try viewModel.eduVPNCommon.cancelAuthenticatingOperation()
+                    } catch {
+                        #error("TODO")
+                    }
                 }
             }
             .opacity(viewModel.isAuthenticatingInmacOS ? 1 : 0)
@@ -98,7 +102,11 @@ struct MainView: View {
             .onChange(of: path) { value in
                 if value.count == 0 {
                     // It's a pop-to-root
-                    self.eduVPNCommon.setClientConnectionState(.main)
+                    do {
+                        try self.eduVPNCommon.setClientConnectionState(.main)
+                    } catch {
+                        #error("TODO")
+                    }
                 }
             }
             .onChange(of: viewModel.connectedOnInitServer) { value in

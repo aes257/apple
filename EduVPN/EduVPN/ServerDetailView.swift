@@ -188,7 +188,11 @@ struct ServerDetailAdditionalControl: View {
                         .padding(.horizontal)
                         .onChange(of: viewModel.selectedProfileId) { value in
                             if viewModel.state != .waitingForProfileSelection {
-                                viewModel.commitSelectedProfileId()
+                                do {
+                                    try viewModel.commitSelectedProfileId()
+                                } catch {
+                                    #error("TODO")
+                                }
                             }
                         }
                     }

@@ -5,27 +5,78 @@ import CEduVPNCommon
 import Foundation
 
 public enum EduVPNCommonError: Error {
-    case error(String)
-    case cannotParseVPNConfigJSON(String)
-    case cannotParseExpiryTimesJSON(String)
-    case nullVPNConfigJSON
+    case libeduvpncommonError(EduVPNCommon.LibEduVPNCommonError)
+    case JSONParseError(String, Error)
+    case unexpectedNullJSON
+    case stringIsNotUTF8Encoded(String)
     case unknownServerType(UInt32)
 }
 
-func parseJSON<T: Decodable>(_ string: String, as: T.Type) -> T? {
-    if let data = string.data(using: .utf8) {
-       return try? JSONDecoder().decode(T.self, from: data)
+private enum EduVPNCommonCallResult<T> {
+    case success(T)
+    case error(EduVPNCommonError)
+}
+
+private func parseJSON<T: Decodable>(_ jsonString: String?, as: T.Type) -> EduVPNCommonCallResult<T> {
+    guard let string = jsonString else {
+        return .error(EduVPNCommonError.unexpectedNullJSON)
     }
-    return nil
+    if let data = string.data(using: .utf8) {
+        do {
+            let parsedData = try JSONDecoder().decode(T.self, from: data)
+            return .success(parsedData)
+        } catch {
+            return .error(EduVPNCommonError.JSONParseError(string, error))
+        }
+    }
+    return .error(EduVPNCommonError.stringIsNotUTF8Encoded(string))
+}
+
+private func processCallResult(errorCStr: UnsafePointer<CChar>?) -> EduVPNCommonCallResult<Void> {
+    if let errorCStr = errorCStr {
+        let errorString = String(cString: errorCStr)
+        if !errorString.isEmpty {
+            let parseResult = parseJSON(errorString, as: EduVPNCommon.LibEduVPNCommonError.self)
+            switch parseResult {
+                case .success(let error):
+                    if error.isMiscellaneous {
+                        return .success(())
+                    }
+                    return .error(.libeduvpncommonError(error))
+                case .error(let error):
+                    return .error(error)
+            }
+        }
+    }
+    return .success(())
+}
+
+private func processCallResult<T: Decodable>(
+    dataCStr: UnsafeMutablePointer<CChar>, as: T.Type,
+    errorCStr: UnsafeMutablePointer<CChar>) -> EduVPNCommonCallResult<T> {
+        let jsonString = (dataCStr == nil) ? nil : String(cString: dataCStr)
+        let errorString = (errorCStr == nil) ? "" : String(cString: errorCStr)
+        if errorString.isEmpty {
+            return parseJSON(jsonString, as: T.self)
+        } else {
+            let parseResult = parseJSON(errorString, as: EduVPNCommon.LibEduVPNCommonError.self)
+            switch parseResult {
+                case .success(let error):
+                    if error.isMiscellaneous && jsonString != nil {
+                        return parseJSON(jsonString, as: T.self)
+                    }
+                    return .error(.libeduvpncommonError(error))
+                case .error(let error):
+                    return .error(error)
+            }
+        }
 }
 
 func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPointer?) -> Int32 {
-    NSLog("stateCB oldState \(oldState) newState \(newState)")
     var contextString: String? = nil
     if let ptr = context?.assumingMemoryBound(to: CChar.self) {
         contextString = String(cString: ptr)
     }
-    NSLog("        context: \(contextString)")
     Task {
         let eduVPNCommon = await EduVPNCommon.shared
         guard let delegate = await eduVPNCommon.delegate else {
@@ -51,13 +102,26 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
             #endif
         case StateAskProfile:
             if let contextString = contextString,
-               let parsedData = parseJSON(contextString, as: EduVPNCommon.AskProfileData.self) {
+               let result = try? parseJSON(contextString, as: EduVPNCommon.AskProfileData.self) {
                 guard let serverDelegate = await eduVPNCommon.serverDelegate else {
                     fatalError("serverDelegate is not set")
                 }
-                let profiles = parsedData.data
-                let selected = await serverDelegate.askForProfileSelection(profiles: profiles)
-                await eduVPNCommon.cookieReply(cookie: parsedData.cookie, reply: selected)
+                switch result {
+                    case .success(let askProfileData):
+                        let profiles = askProfileData.data
+                        let selected = await serverDelegate.askForProfileSelection(profiles: profiles)
+                        do {
+                            await try eduVPNCommon.cookieReply(cookie: askProfileData.cookie, reply: selected)
+                        } catch {
+                            if let error = error as? EduVPNCommonError {
+                                await serverDelegate.errorWhenHandlingStateTransition(error: error)
+                            } else {
+                                NSLog("Error replying to ask profile: \(error)")
+                            }
+                        }
+                    case .error(let error):
+                        await serverDelegate.errorWhenHandlingStateTransition(error: error)
+                }
             }
         default:
             break
@@ -86,6 +150,7 @@ public protocol EduVPNCommonOAuthDelegate: Sendable {
 
 public protocol EduVPNCommonServerDelegate: AnyObject, Sendable {
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String
+    func errorWhenHandlingStateTransition(error: EduVPNCommonError) async
 }
 
 func appStorageURL() -> URL? {
@@ -175,6 +240,15 @@ public class EduVPNCommon {
                 case .wireguard: return "wireguard"
                 case .wireguardProxy: return "wireguardProxy"
             }
+        }
+    }
+
+    public struct LibEduVPNCommonError: Decodable, Sendable {
+        public let message: LanguageMappedString
+        public let isMiscellaneous: Bool
+        enum CodingKeys: String, CodingKey {
+            case message
+            case isMiscellaneous = "misc"
         }
     }
 
@@ -328,30 +402,41 @@ public class EduVPNCommon {
 
         self.clientId = clientId
 
-        register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
-        setTokenHandlers()
+        do {
+            try register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
+        } catch {
+            fatalError("Error registering with libeduvpn-common: \(error)")
+        }
+
+        do {
+            try setTokenHandlers()
+        } catch {
+            fatalError("Error setting token handlers with libeduvpn-common: \(error)")
+        }
     }
 
-    private func register(name: String, version: String, configDirectory: String) {
-        name.withCString { nameCStr in
-            version.withCString { versionCStr in
-                configDirectory.withCString { configDirectoryCStr in
-                    if let retCStr = RegisterShim(nameCStr, versionCStr, configDirectoryCStr, stateCB, debug) {
-                        let retStr = String(cString: retCStr)
-                        NSLog("RegisterShim said: \(retStr)")
+    private func register(name: String, version: String, configDirectory: String) throws {
+        try name.withCString { nameCStr in
+            try version.withCString { versionCStr in
+                try configDirectory.withCString { configDirectoryCStr in
+                    let errorCStr = RegisterShim(nameCStr, versionCStr, configDirectoryCStr, stateCB, debug)
+                    let result = processCallResult(errorCStr: errorCStr)
+                    switch result {
+                        case .success(_): return
+                        case .error(let error): throw error
                     }
-                    NSLog("Register finished")
                 }
             }
         }
     }
 
-    private func setTokenHandlers() {
-        if let retCStr = SetTokenHandler(self.tokenGetter, self.tokenSetter) {
-            let retStr = String(cString: retCStr)
-            NSLog("SetTokenHandler said: \(retStr)")
+    private func setTokenHandlers() throws {
+        let errorCStr = SetTokenHandler(self.tokenGetter, self.tokenSetter)
+        let result = processCallResult(errorCStr: errorCStr)
+        switch result {
+            case .success(_): return
+            case .error(let error): throw error
         }
-        NSLog("SetTokenHandler finished")
     }
 
     public func addServer(serverType: ServerType, url: URL) async throws {
@@ -359,15 +444,15 @@ public class EduVPNCommon {
         self.currentOperationCookie = cookie
         let serverURLString = url.absoluteString
         let interfaceServerType = serverType.interfaceServerType
-        return await withCheckedContinuation { continuation in
+        return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 serverURLString.withCString { serverURLCStr in
-                    if let retCStr = AddServerShim(cookie, Int32(interfaceServerType.rawValue), serverURLCStr) {
-                        let retStr = String(cString: retCStr)
-                        NSLog("AddServerShim said: \(retStr)")
+                    let errorCStr = AddServerShim(cookie, Int32(interfaceServerType.rawValue), serverURLCStr)
+                    let result = processCallResult(errorCStr: errorCStr)
+                    switch result {
+                        case .success(_): continuation.resume(returning: ())
+                        case .error(let error): continuation.resume(throwing: error)
                     }
-                    NSLog("AddServer finished")
-                    continuation.resume()
                 }
             }
         }
@@ -377,23 +462,10 @@ public class EduVPNCommon {
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 let ret = ServerList()
-                let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
-                let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
-                NSLog("json string = \(jsonString)")
-                NSLog("error string = \(errorString)")
-                if errorString.isEmpty {
-                    if let jsonData = jsonString?.data(using: .utf8) {
-                        do {
-                            let servers = try JSONDecoder().decode(Servers.self, from: jsonData)
-                            continuation.resume(returning: servers)
-                        } catch {
-                            continuation.resume(throwing: error)
-                        }
-                    } else {
-                        NSLog("No json data received")
-                    }
-                } else {
-                    continuation.resume(throwing: EduVPNCommonError.error(errorString))
+                let result = processCallResult(dataCStr: ret.r0, as: Servers.self, errorCStr: ret.r1)
+                switch result {
+                    case .success(let servers): continuation.resume(returning: servers)
+                    case .error(let error): continuation.resume(throwing: error)
                 }
             }
         }
@@ -407,20 +479,10 @@ public class EduVPNCommon {
             backgroundQueue.async {
                 serverId.withCString { serverIdCStr in
                     let ret = GetConfigShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr, 0, 0)
-                    let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
-                    let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
-                    guard errorString.isEmpty else {
-                        continuation.resume(throwing: EduVPNCommonError.error(errorString))
-                        return
-                    }
-                    if let jsonString = jsonString {
-                        if let vpnConfigInfo = parseJSON(jsonString, as: VPNConfigInfo.self) {
-                            continuation.resume(returning: vpnConfigInfo)
-                        } else {
-                            continuation.resume(throwing: EduVPNCommonError.cannotParseVPNConfigJSON(jsonString))
-                        }
-                    } else {
-                        continuation.resume(throwing: EduVPNCommonError.nullVPNConfigJSON)
+                    let result = processCallResult(dataCStr: ret.r0, as: VPNConfigInfo.self, errorCStr: ret.r1)
+                    switch result {
+                        case .success(let vpnConfigInfo): continuation.resume(returning: vpnConfigInfo)
+                        case .error(let error): continuation.resume(throwing: error)
                     }
                 }
             }
@@ -429,19 +491,10 @@ public class EduVPNCommon {
 
     public func getExpiryTimes() throws -> ExpiryTimesInfo {
         let ret = ExpiryTimes()
-        let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
-        let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
-        guard errorString.isEmpty else {
-            throw EduVPNCommonError.error(errorString)
-        }
-        if let jsonString = jsonString {
-            if let expiryTimesInfo = parseJSON(jsonString, as: ExpiryTimesInfo.self) {
-                return expiryTimesInfo
-            } else {
-                throw EduVPNCommonError.cannotParseExpiryTimesJSON(jsonString)
-            }
-        } else {
-            throw EduVPNCommonError.nullVPNConfigJSON
+        let result = processCallResult(dataCStr: ret.r0, as: ExpiryTimesInfo.self, errorCStr: ret.r1)
+        switch result {
+            case .success(let expiryTimesInfo): return expiryTimesInfo
+            case .error(let error): throw error
         }
     }
 
@@ -450,14 +503,11 @@ public class EduVPNCommon {
         self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
-                let ret = RenewSession(cookie)
-                let errorString = (ret == nil) ? "" : String(cString: ret!)
-                if errorString.isEmpty {
-                    continuation.resume(returning: ())
-                } else {
-                    continuation
-                        .resume(throwing: EduVPNCommonError.error(errorString))
-                    return
+                let errorCStr = RenewSession(cookie)
+                let result = processCallResult(errorCStr: errorCStr)
+                switch result {
+                    case .success(_): continuation.resume(returning: ())
+                    case .error(let error): continuation.resume(throwing: error)
                 }
             }
         }
@@ -468,87 +518,98 @@ public class EduVPNCommon {
         self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
-                let ret = Cleanup(cookie)
-                let errorString = (ret == nil) ? "" : String(cString: ret!)
-                if errorString.isEmpty {
-                    continuation.resume(returning: ())
-                } else {
-                    continuation
-                        .resume(throwing: EduVPNCommonError.error(errorString))
-                    return
+                let errorCStr = Cleanup(cookie)
+                let result = processCallResult(errorCStr: errorCStr)
+                switch result {
+                    case .success(_): continuation.resume(returning: ())
+                    case .error(let error): continuation.resume(throwing: error)
                 }
             }
         }
     }
 
-    public func setClientConnectionState(_ clientConnectionState: ClientConnectionState) {
+    public func setClientConnectionState(_ clientConnectionState: ClientConnectionState) throws {
         switch clientConnectionState {
             case .main:
-                SetState(Int32(StateMain.rawValue))
+                try setState(Int32(StateMain.rawValue))
             case .connecting:
-                SetState(Int32(StateConnecting.rawValue))
+                try setState(Int32(StateConnecting.rawValue))
             case .connected:
-                SetState(Int32(StateConnected.rawValue))
+                try setState(Int32(StateConnected.rawValue))
             case .disconnecting:
-                SetState(Int32(StateDisconnecting.rawValue))
+                try setState(Int32(StateDisconnecting.rawValue))
             case .disconnected:
-                SetState(Int32(StateDisconnected.rawValue))
+                try setState(Int32(StateDisconnected.rawValue))
         }
     }
 
-    public func getCurrentServer() -> Server? {
+    private func setState(_ state: Int32) throws {
+        let errorCStr = SetState(state)
+        let result = processCallResult(errorCStr: errorCStr)
+        switch result {
+            case .success(let expiryTimesInfo): return expiryTimesInfo
+            case .error(let error): throw error
+        }
+    }
+
+    public func getCurrentServer() throws -> Server {
         let ret = CurrentServer()
-        let jsonString = (ret.r0 == nil) ? nil : String(cString: ret.r0)
-        let errorString = (ret.r1 == nil) ? "" : String(cString: ret.r1)
-        if let jsonString = jsonString {
-            if let server = parseJSON(jsonString, as: Server.self) {
-                return server
-            } else {
-                return nil
+        let result = processCallResult(dataCStr: ret.r0, as: Server.self, errorCStr: ret.r1)
+        switch result {
+            case .success(let server): return server
+            case .error(let error): throw error
+        }
+    }
+
+    public func setProfileId(_ profileId: String) throws {
+        try profileId.withCString { profileIdCStr in
+            let errorCStr = SetProfileIDShim(profileIdCStr)
+            let result = processCallResult(errorCStr: errorCStr)
+            switch result {
+                case .success(_): return
+                case .error(let error): throw error
             }
-        } else {
-            return nil
         }
     }
 
-    public func setProfileId(_ profileId: String) {
-        profileId.withCString { profileIdCStr in
-            let retStr = SetProfileIDShim(profileIdCStr)
-            NSLog("SetProfileID said: \(retStr)")
+    fileprivate func cookieReply(cookie: UInt, reply: String) throws {
+        let errorCStr = CookieReplyShim(cookie, reply)
+        let result = processCallResult(errorCStr: errorCStr)
+        switch result {
+            case .success(_): return
+            case .error(let error): throw error
         }
     }
 
-    fileprivate func cookieReply(cookie: UInt, reply: String) {
-        if let retCStr = CookieReplyShim(cookie, reply) {
-            let retStr = String(cString: retCStr)
-            NSLog("CookieReply said: \(retStr)")
+    fileprivate func cookieCancel(cookie: UInt) throws {
+        let errorCStr = CookieCancel(cookie)
+        let result = processCallResult(errorCStr: errorCStr)
+        switch result {
+            case .success(_): return
+            case .error(let error): throw error
         }
-        NSLog("CookieReply finished")
-    }
-
-    fileprivate func cookieCancel(cookie: UInt) {
-        if let retCStr = CookieCancel(cookie) {
-            let retStr = String(cString: retCStr)
-            NSLog("CookieCancel said: \(retStr)")
-        }
-        NSLog("CookieCancel finished")
     }
 
     fileprivate func saveCurrentAuthenticatingCookie() {
         self.currentAuthenticatingOperationCookie = self.currentOperationCookie
     }
 
-    public func cancelAuthenticatingOperation() {
+    public func cancelAuthenticatingOperation() throws {
         if let cookie = self.currentAuthenticatingOperationCookie {
             NSLog("Cancelling cookie \(cookie)")
-            self.cookieCancel(cookie: cookie)
+            try self.cookieCancel(cookie: cookie)
         } else {
             NSLog("No cookie found to cancel")
         }
     }
 
-    public func deregister() {
-        Deregister()
+    public func deregister() throws {
+        let errorCStr = Deregister()
+        let result = processCallResult(errorCStr: errorCStr)
+        switch result {
+            case .success(_): return
+            case .error(let error): throw error
+        }
     }
 }
 
