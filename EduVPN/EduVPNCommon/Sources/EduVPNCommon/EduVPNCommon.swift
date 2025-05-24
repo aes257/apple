@@ -10,6 +10,21 @@ public enum EduVPNCommonError: Error {
     case unexpectedNullJSON
     case stringIsNotUTF8Encoded(String)
     case unknownServerType(UInt32)
+
+    var localizedDescription: String {
+        switch self {
+            case .libeduvpncommonError(let error):
+                return error.message.stringForCurrentLanguage()
+            case .JSONParseError(let string, let error):
+                return "Failed to parse JSON string '\(string)': \(error)"
+            case .unexpectedNullJSON:
+                return "Unexpected null JSON string"
+            case .stringIsNotUTF8Encoded(let string):
+                return "String '\(string)' is not UTF-8 encoded"
+            case .unknownServerType(let type):
+                return "Unknown server type '\(type)'"
+        }
+    }
 }
 
 private enum EduVPNCommonCallResult<T> {
