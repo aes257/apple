@@ -64,6 +64,15 @@ struct MainView: View {
                                     .padding(.vertical, 5)
                             }
                         }
+                        .onDelete { indexSet in
+                            indexSet.reversed().forEach {
+                                let server = section.servers[$0]
+                                viewModel.removeServer(server: server)
+                                Task {
+                                    await viewModel.update()
+                                }
+                            }
+                        }
                     } header: {
                         if viewModel.sections.count > 1 {
                             HStack(spacing: 0) {

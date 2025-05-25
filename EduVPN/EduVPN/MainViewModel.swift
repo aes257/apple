@@ -116,6 +116,14 @@ class MainViewModel: ObservableObject {
             self.alertError = AlertError(error)
         }
     }
+
+    func removeServer(server: EduVPNCommon.Server) {
+        do {
+            try eduVPNCommon.removeServer(server: server)
+        } catch {
+            self.alertError = AlertError(error)
+        }
+    }
 }
 
 extension MainViewModel: EduVPNCommonOAuthDelegate {
