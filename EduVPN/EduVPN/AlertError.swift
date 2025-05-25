@@ -6,7 +6,7 @@
 import EduVPNCommon
 import SwiftUI
 
-enum AlertError: LocalizedError {
+enum AlertError: LocalizedError, Equatable {
     case appError(String)
     case eduVPNCommonError(EduVPNCommonError)
 
@@ -29,6 +29,14 @@ enum AlertError: LocalizedError {
                 return reason
             case .eduVPNCommonError(let error):
                 return error.localizedDescription
+        }
+    }
+
+    init (_ error: Error) {
+        if let eduVPNCommonError = error as? EduVPNCommonError {
+            self = .eduVPNCommonError(eduVPNCommonError)
+        } else {
+            self = .appError(String(describing: error))
         }
     }
 }

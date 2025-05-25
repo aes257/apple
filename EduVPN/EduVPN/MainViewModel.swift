@@ -33,6 +33,8 @@ class MainViewModel: ObservableObject {
     @Published var urlToOpen: URL? = nil
     @Published var isAuthenticatingInmacOS: Bool = false
 
+    @Published var alertError: AlertError? = nil
+
     let eduVPNCommon: EduVPNCommon
     var tunnelManager: TunnelManager? = nil
     var notificationManager = NotificationManager()
@@ -43,7 +45,9 @@ class MainViewModel: ObservableObject {
 
     init(eduVPNCommon: EduVPNCommon) {
         self.eduVPNCommon = eduVPNCommon
-        self.update()
+        Task {
+            await self.update()
+        }
     }
 
     func initializeTunnelManager() async {
@@ -68,49 +72,48 @@ class MainViewModel: ObservableObject {
                 }
             }
         } catch {
-            NSLog("Error: \(error)")
+            self.alertError = AlertError(error)
         }
     }
 
-    func update() {
-        Task {
-            do {
-                let servers = try await eduVPNCommon.listServers()
-                let instituteAccessServers = servers.instituteAccessServers ?? []
-                let secureInternetServer = servers.secureInternetServer
-                let customServers = servers.customServers ?? []
+    func update() async {
+        do {
+            let servers = try await eduVPNCommon.listServers()
+            let instituteAccessServers = servers.instituteAccessServers ?? []
+            let secureInternetServer = servers.secureInternetServer
+            let customServers = servers.customServers ?? []
 
-                var sections: [Section] = []
-                if !instituteAccessServers.isEmpty {
-                    sections.append(
-                        Section(
-                            serverType: .instituteAccess,
-                            servers: instituteAccessServers
-                                .map { .instituteAccessServer($0) }
-                        )
+            var sections: [Section] = []
+            if !instituteAccessServers.isEmpty {
+                sections.append(
+                    Section(
+                        serverType: .instituteAccess,
+                        servers: instituteAccessServers
+                            .map { .instituteAccessServer($0) }
                     )
-                }
-                if let secureInternetServer = secureInternetServer {
-                    sections.append(
-                        Section(
-                            serverType: .secureInternet,
-                            servers: [.secureInternetServer(secureInternetServer)]
-                        )
-                    )
-                }
-                if !customServers.isEmpty {
-                    sections.append(
-                        Section(
-                            serverType: .custom,
-                            servers: customServers
-                                .map { .customServer($0) }
-                        )
-                    )
-                }
-
-                NSLog("sections = \(sections)")
-                self.sections = sections
+                )
             }
+            if let secureInternetServer = secureInternetServer {
+                sections.append(
+                    Section(
+                        serverType: .secureInternet,
+                        servers: [.secureInternetServer(secureInternetServer)]
+                    )
+                )
+            }
+            if !customServers.isEmpty {
+                sections.append(
+                    Section(
+                        serverType: .custom,
+                        servers: customServers
+                            .map { .customServer($0) }
+                    )
+                )
+            }
+
+            self.sections = sections
+        } catch {
+            self.alertError = AlertError(error)
         }
     }
 }

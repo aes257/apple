@@ -4,19 +4,19 @@
 import CEduVPNCommon
 import Foundation
 
-public enum EduVPNCommonError: Error {
+public enum EduVPNCommonError: Error, Equatable {
     case libeduvpncommonError(EduVPNCommon.LibEduVPNCommonError)
-    case JSONParseError(String, Error)
+    case JSONParseError(String, String)
     case unexpectedNullJSON
     case stringIsNotUTF8Encoded(String)
     case unknownServerType(UInt32)
 
-    var localizedDescription: String {
+    public var localizedDescription: String {
         switch self {
             case .libeduvpncommonError(let error):
                 return error.message.stringForCurrentLanguage()
-            case .JSONParseError(let string, let error):
-                return "Failed to parse JSON string '\(string)': \(error)"
+            case .JSONParseError(let string, let errorString):
+                return "Failed to parse JSON string '\(string)': \(errorString)"
             case .unexpectedNullJSON:
                 return "Unexpected null JSON string"
             case .stringIsNotUTF8Encoded(let string):
@@ -41,7 +41,7 @@ private func parseJSON<T: Decodable>(_ jsonString: String?, as: T.Type) -> EduVP
             let parsedData = try JSONDecoder().decode(T.self, from: data)
             return .success(parsedData)
         } catch {
-            return .error(EduVPNCommonError.JSONParseError(string, error))
+            return .error(EduVPNCommonError.JSONParseError(string, error.localizedDescription))
         }
     }
     return .error(EduVPNCommonError.stringIsNotUTF8Encoded(string))
@@ -258,7 +258,7 @@ public class EduVPNCommon {
         }
     }
 
-    public struct LibEduVPNCommonError: Decodable, Sendable {
+    public struct LibEduVPNCommonError: Decodable, Sendable, Equatable {
         public let message: LanguageMappedString
         public let isMiscellaneous: Bool
         enum CodingKeys: String, CodingKey {

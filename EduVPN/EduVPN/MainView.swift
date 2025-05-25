@@ -28,6 +28,9 @@ struct MainView: View {
     @State private var isSettingsShown = false
     @State private var isResetConfirmationAlertShown = false
 
+    @State private var isAlertPresented: Bool = false
+    @State private var alertError: AlertError? = nil
+
     init(eduVPNCommon: EduVPNCommon) {
         let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = viewModel
@@ -45,11 +48,7 @@ struct MainView: View {
                     .multilineTextAlignment(.center)
                     .padding(20)
                 Button("Cancel") {
-                    do {
-                        try viewModel.eduVPNCommon.cancelAuthenticatingOperation()
-                    } catch {
-                        NSLog("TODO")
-                    }
+                    viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                 }
             }
             .opacity(viewModel.isAuthenticatingInmacOS ? 1 : 0)
@@ -93,7 +92,9 @@ struct MainView: View {
                             eduVPNCommon: self.eduVPNCommon,
                             dismissWith: {
                                 path.removeLast()
-                                self.viewModel.update()
+                                Task {
+                                    await self.viewModel.update()
+                                }
                             }
                         )
                     }
@@ -102,11 +103,7 @@ struct MainView: View {
             .onChange(of: path) { value in
                 if value.count == 0 {
                     // It's a pop-to-root
-                    do {
-                        try self.eduVPNCommon.setClientConnectionState(.main)
-                    } catch {
-                        NSLog("TODO")
-                    }
+                    self.eduVPNCommon.setClientConnectionState(.main)
                 }
             }
             .onChange(of: viewModel.connectedOnInitServer) { value in
@@ -183,6 +180,11 @@ struct MainView: View {
                 openURL(url)
                 #endif
             }
+        }
+        .alert(isPresented: $isAlertPresented, error: alertError)
+        .onChange(of: viewModel.alertError) { alertError in
+            self.alertError = alertError
+            self.isAlertPresented = (alertError != nil)
         }
     }
 }
