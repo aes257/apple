@@ -67,10 +67,10 @@ private func processCallResult(errorCStr: UnsafePointer<CChar>?) -> EduVPNCommon
 }
 
 private func processCallResult<T: Decodable>(
-    dataCStr: UnsafeMutablePointer<CChar>, as: T.Type,
-    errorCStr: UnsafeMutablePointer<CChar>) -> EduVPNCommonCallResult<T> {
-        let jsonString = (dataCStr == nil) ? nil : String(cString: dataCStr)
-        let errorString = (errorCStr == nil) ? "" : String(cString: errorCStr)
+    dataCStr: UnsafeMutablePointer<CChar>?, as: T.Type,
+    errorCStr: UnsafeMutablePointer<CChar>?) -> EduVPNCommonCallResult<T> {
+        let jsonString = (dataCStr == nil) ? nil : String(cString: dataCStr!)
+        let errorString = (errorCStr == nil) ? "" : String(cString: errorCStr!)
         if errorString.isEmpty {
             return parseJSON(jsonString, as: T.self)
         } else {

@@ -32,3 +32,13 @@ enum AlertError: LocalizedError {
         }
     }
 }
+
+extension View {
+    nonisolated public func alert<E>(isPresented: Binding<Bool>, error: E?) -> some View where E : LocalizedError {
+        return alert(
+            isPresented: isPresented,
+            error: error,
+            actions: { _ in },
+            message: { error in Text(error.failureReason ?? "Unknown error") })
+    }
+}

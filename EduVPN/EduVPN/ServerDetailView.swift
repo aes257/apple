@@ -191,7 +191,7 @@ struct ServerDetailAdditionalControl: View {
                                 do {
                                     try viewModel.commitSelectedProfileId()
                                 } catch {
-                                    #error("TODO")
+                                    NSLog("TODO")
                                 }
                             }
                         }

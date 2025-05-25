@@ -12,6 +12,9 @@ struct AddServerView: View {
     let eduVPNCommon: EduVPNCommon
     let dismissWith: () -> ()
 
+    @State private var isAlertPresented: Bool = false
+    @State private var alertError: AlertError? = nil
+
     init(eduVPNCommon: EduVPNCommon, dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
         self.dismissWith = dismissWith
@@ -29,6 +32,7 @@ struct AddServerView: View {
                 addServer()
             }
         }
+        .alert(isPresented: $isAlertPresented, error: alertError)
     }
 
     func addServer() {
@@ -38,10 +42,18 @@ struct AddServerView: View {
                     try await eduVPNCommon.addServer(serverType: .custom, url: url)
                     dismissWith()
                 } else {
-                    NSLog("Not a valid URL: \(serverURL)")
+                    NSLog("Error: Not a valid url: \(serverURL)")
+                    alertError = .appError("Not a valid URL: \(serverURL)")
+                    isAlertPresented = true
                 }
             } catch {
-                NSLog("add server failed: \(error)")
+                if let error = error as? EduVPNCommonError {
+                    NSLog("Error: EduVPNCommonError: \(error.localizedDescription)")
+                    alertError = .eduVPNCommonError(error)
+                    isAlertPresented = true
+                } else {
+                    NSLog("Error: Unexpected error: \(error)")
+                }
             }
         }
     }

@@ -48,7 +48,7 @@ struct MainView: View {
                     do {
                         try viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                     } catch {
-                        #error("TODO")
+                        NSLog("TODO")
                     }
                 }
             }
@@ -105,7 +105,7 @@ struct MainView: View {
                     do {
                         try self.eduVPNCommon.setClientConnectionState(.main)
                     } catch {
-                        #error("TODO")
+                        NSLog("TODO")
                     }
                 }
             }
