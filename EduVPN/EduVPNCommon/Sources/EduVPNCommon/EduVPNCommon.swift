@@ -473,6 +473,17 @@ public class EduVPNCommon {
         }
     }
 
+    public func removeServer(server: Server) throws {
+        try server.serverId.withCString { serverIdCStr in
+            let errorCStr = RemoveServerShim(Int32(server.serverType.rawValue ?? ServerTypeUnknown.rawValue), serverIdCStr)
+            let result = processCallResult(errorCStr: errorCStr)
+            switch result {
+                case .success(_): return
+                case .error(let error): throw error
+            }
+        }
+    }
+
     public func listServers() async throws -> Servers {
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
@@ -925,6 +936,17 @@ extension EduVPNCommon {
                 serverData.identifier
             case .customServer(let serverData):
                 serverData.identifier
+            }
+        }
+
+        public var serverType: CEduVPNCommon.ServerType {
+            switch self {
+                case .instituteAccessServer:
+                    return ServerTypeInstituteAccess
+                case .secureInternetServer:
+                    return ServerTypeSecureInternet
+                case .customServer:
+                    return ServerTypeCustom
             }
         }
 

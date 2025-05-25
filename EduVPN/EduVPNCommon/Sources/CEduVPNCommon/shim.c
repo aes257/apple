@@ -9,6 +9,10 @@ extern const char* AddServerShim(uintptr_t c, int _type, const char* id) {
 	return AddServer(c, _type, (char *) id, 0);
 }
 
+extern const char* RemoveServerShim(int _type, const char* id) {
+	return RemoveServer(_type, (char *) id);
+}
+
 extern const char* AddServerNonInteractiveShim(uintptr_t c, int _type, const char* id) {
 	long long currentTime = time(NULL);
 	return AddServer(c, _type, (char *) id, &currentTime);
