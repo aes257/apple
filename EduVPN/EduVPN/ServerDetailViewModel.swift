@@ -74,7 +74,7 @@ class ServerDetailViewModel: ObservableObject {
             }
             self.isChangingVPNToggleInCode = false
             switch state {
-                case .proceedingToConnect, .connecting, .disconnecting:
+                case .connecting, .disconnecting:
                     self.isConnectionToggleEnabled = false
                 default:
                     self.isConnectionToggleEnabled = true
@@ -264,20 +264,24 @@ class ServerDetailViewModel: ObservableObject {
 
     func cancelConnection() async {
         do {
-            guard case .connected = state else {
-                return
-            }
-            try await tunnelManager.disableVPN()
-            if tunnelManager.isVPNOn() == false {
-                self.sessionValidityMessageHelper = nil
-                self.sessionValidityMessage = ""
-                self.connectionInfoHelper = nil
-                self.sessionAuthenticatedAt = nil
-                self.sessionExpiresAt = nil
-                self.notificationManager.descheduleSessionExpiryNotifications()
-            }
-            Task.detached {
-                try await self.eduVPNCommon.cleanup()
+            switch state {
+                case .proceedingToConnect:
+                    eduVPNCommon.cancelCurrentOperation()
+                case .connected:
+                    try await tunnelManager.disableVPN()
+                    if tunnelManager.isVPNOn() == false {
+                        self.sessionValidityMessageHelper = nil
+                        self.sessionValidityMessage = ""
+                        self.connectionInfoHelper = nil
+                        self.sessionAuthenticatedAt = nil
+                        self.sessionExpiresAt = nil
+                        self.notificationManager.descheduleSessionExpiryNotifications()
+                    }
+                    Task.detached {
+                        try await self.eduVPNCommon.cleanup()
+                    }
+                default:
+                    break
             }
         } catch {
             self.alertError = AlertError(error)
