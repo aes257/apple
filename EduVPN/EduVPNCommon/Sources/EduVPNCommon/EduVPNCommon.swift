@@ -543,18 +543,28 @@ public class EduVPNCommon {
         }
     }
 
-    public func setClientConnectionState(_ clientConnectionState: ClientConnectionState) throws {
-        switch clientConnectionState {
-            case .main:
-                try setState(Int32(StateMain.rawValue))
-            case .connecting:
-                try setState(Int32(StateConnecting.rawValue))
-            case .connected:
-                try setState(Int32(StateConnected.rawValue))
-            case .disconnecting:
-                try setState(Int32(StateDisconnecting.rawValue))
-            case .disconnected:
-                try setState(Int32(StateDisconnected.rawValue))
+    public func setClientConnectionState(_ clientConnectionState: ClientConnectionState) {
+        do {
+            switch clientConnectionState {
+                case .main:
+                    try setState(Int32(StateMain.rawValue))
+                case .connecting:
+                    try setState(Int32(StateConnecting.rawValue))
+                case .connected:
+                    try setState(Int32(StateConnected.rawValue))
+                case .disconnecting:
+                    try setState(Int32(StateDisconnecting.rawValue))
+                case .disconnected:
+                    try setState(Int32(StateDisconnected.rawValue))
+            }
+        } catch {
+            if let error = error as? EduVPNCommonError {
+                Task {
+                    await serverDelegate?.errorWhenHandlingStateTransition(error: error)
+                }
+            } else {
+                NSLog("Unexpected error: \(error)")
+            }
         }
     }
 
@@ -609,12 +619,41 @@ public class EduVPNCommon {
         self.currentAuthenticatingOperationCookie = self.currentOperationCookie
     }
 
-    public func cancelAuthenticatingOperation() throws {
+    public func cancelAuthenticatingOperation() {
         if let cookie = self.currentAuthenticatingOperationCookie {
-            NSLog("Cancelling cookie \(cookie)")
-            try self.cookieCancel(cookie: cookie)
+            NSLog("cancelAuthenticatingOperation: Cancelling cookie \(cookie)")
+            do {
+                try self.cookieCancel(cookie: cookie)
+            } catch {
+                if let error = error as? EduVPNCommonError {
+                    Task {
+                        await serverDelegate?.errorWhenHandlingStateTransition(error: error)
+                    }
+                } else {
+                    NSLog("Unexpected error: \(error)")
+                }
+            }
         } else {
-            NSLog("No cookie found to cancel")
+            NSLog("cancelAuthenticatingOperation: No cookie found to cancel")
+        }
+    }
+
+    public func cancelCurrentOperation() {
+        if let cookie = self.currentOperationCookie {
+            NSLog("cancelCurrentOperation: Cancelling cookie \(cookie)")
+            do {
+                try self.cookieCancel(cookie: cookie)
+            } catch {
+                if let error = error as? EduVPNCommonError {
+                    Task {
+                        await serverDelegate?.errorWhenHandlingStateTransition(error: error)
+                    }
+                } else {
+                    NSLog("Unexpected error: \(error)")
+                }
+            }
+        } else {
+            NSLog("cancelCurrentOperation: No cookie found to cancel")
         }
     }
 

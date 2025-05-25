@@ -12,6 +12,9 @@ struct ServerDetailView: View {
 
     @State private var isConnectionInfoShown: Bool = false
 
+    @State private var isAlertPresented: Bool = false
+    @State private var alertError: AlertError? = nil
+
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
 
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager, notificationManager: NotificationManager) {
@@ -98,6 +101,11 @@ struct ServerDetailView: View {
                 beginConnectionFlow()
             }
         }
+        .alert(isPresented: $isAlertPresented, error: alertError)
+        .onChange(of: viewModel.alertError) { alertError in
+            self.alertError = alertError
+            self.isAlertPresented = (alertError != nil)
+        }
         .alert(isPresented: viewModel.notificationManager.$shouldShowNotificationPrePromptAlert) {
             Alert(
                 title: Text("Would you like to be notified when the current session is about to expire?"),
@@ -154,11 +162,7 @@ struct ServerDetailView: View {
 
     func beginConnectionFlow() {
         Task {
-            do {
-                try await self.viewModel.proceedToConnect()
-            } catch {
-                NSLog("Error: \(error)")
-            }
+            await self.viewModel.proceedToConnect()
         }
     }
 }
@@ -188,11 +192,7 @@ struct ServerDetailAdditionalControl: View {
                         .padding(.horizontal)
                         .onChange(of: viewModel.selectedProfileId) { value in
                             if viewModel.state != .waitingForProfileSelection {
-                                do {
-                                    try viewModel.commitSelectedProfileId()
-                                } catch {
-                                    NSLog("TODO")
-                                }
+                                viewModel.commitSelectedProfileId()
                             }
                         }
                     }
@@ -200,11 +200,7 @@ struct ServerDetailAdditionalControl: View {
                     if viewModel.isRenewButtonShown {
                         Button("Renew Session") {
                             Task {
-                                do {
-                                    try await viewModel.renewSession()
-                                } catch {
-                                    NSLog("Error: \(error)")
-                                }
+                                await viewModel.renewSession()
                             }
                         }
                     }

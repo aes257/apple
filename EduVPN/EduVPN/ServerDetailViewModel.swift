@@ -85,25 +85,17 @@ class ServerDetailViewModel: ObservableObject {
                 default:
                     isRenewButtonShown = false
             }
-            do {
-                switch state {
-                    case .connected:
-                        try self.eduVPNCommon.setClientConnectionState(.connected)
-                    case .connecting:
-                        try self.eduVPNCommon.setClientConnectionState(.connecting)
-                    case .disconnecting:
-                        try self.eduVPNCommon.setClientConnectionState(.disconnecting)
-                    case .notConnected, .notStarted:
-                        try self.eduVPNCommon.setClientConnectionState(.disconnected)
-                    default:
-                        break
-                }
-            } catch {
-                if let error = error as? EduVPNCommonError {
-                    self.eduVPNCommonError = error
-                } else {
-                    NSLog("Unexpected error: \(error)")
-                }
+            switch state {
+                case .connected:
+                    self.eduVPNCommon.setClientConnectionState(.connected)
+                case .connecting:
+                    self.eduVPNCommon.setClientConnectionState(.connecting)
+                case .disconnecting:
+                    self.eduVPNCommon.setClientConnectionState(.disconnecting)
+                case .notConnected, .notStarted:
+                    self.eduVPNCommon.setClientConnectionState(.disconnected)
+                default:
+                    break
             }
             switch state {
                 case .proceedingToConnect, .connecting, .connected, .disconnecting:
@@ -122,7 +114,8 @@ class ServerDetailViewModel: ObservableObject {
 
     @Published var isRenewButtonShown: Bool = false
     @Published var sessionValidityMessage: String = ""
-    @Published var eduVPNCommonError: EduVPNCommonError? = nil
+
+    @Published var alertError: AlertError? = nil
 
     private var connectionToggleObserver: AnyCancellable?
     private var connectionStatusObserver: AnyCancellable?
@@ -163,7 +156,7 @@ class ServerDetailViewModel: ObservableObject {
             do {
                 try updateControlsWhenVPNTurnsOn()
             } catch {
-                NSLog("Error: \(error)")
+                self.alertError = AlertError(error)
             }
         }
 
@@ -173,19 +166,11 @@ class ServerDetailViewModel: ObservableObject {
             }
             if newValue {
                 Task {
-                    do {
-                        try await self.proceedToConnect()
-                    } catch {
-                        NSLog("Error: \(error)")
-                    }
+                    await self.proceedToConnect()
                 }
             } else {
                 Task {
-                    do {
-                        try await self.cancelConnection()
-                    } catch {
-                        NSLog("Error: \(error)")
-                    }
+                    await self.cancelConnection()
                 }
             }
         }
@@ -195,7 +180,7 @@ class ServerDetailViewModel: ObservableObject {
         tunnelManager.isVPNOn()
     }
 
-    func proceedToConnect() async throws {
+    func proceedToConnect() async {
         do {
             switch state {
                 case .notStarted, .notConnected:
@@ -204,17 +189,13 @@ class ServerDetailViewModel: ObservableObject {
                     }
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
                     self.state = .configuring
-                    do {
-                        try await tunnelManager.enableVPN(
-                            vpnConfigInfo: vpnConfigInfo,
-                            serverType: server.serverType,
-                            serverId: server.serverId,
-                            profileId: selectedProfileId
-                        )
-                        try updateControlsWhenVPNTurnsOn()
-                    } catch {
-                        throw error
-                    }
+                    try await tunnelManager.enableVPN(
+                        vpnConfigInfo: vpnConfigInfo,
+                        serverType: server.serverType,
+                        serverId: server.serverId,
+                        profileId: selectedProfileId
+                    )
+                    try updateControlsWhenVPNTurnsOn()
                 case .waitingForProfileSelection:
                     if let continuation = self.profileSelectionContinuation {
                         if !self.selectedProfileId.isEmpty {
@@ -231,11 +212,11 @@ class ServerDetailViewModel: ObservableObject {
             } else {
                 self.state = .notConnected
             }
-            throw error
+            self.alertError = AlertError(error)
         }
     }
 
-    func updateControlsWhenVPNTurnsOn() throws {
+    private func updateControlsWhenVPNTurnsOn() throws {
         var currentProfileName: EduVPNCommon.LanguageMappedString?
         if let currentServer = try? eduVPNCommon.getCurrentServer() {
             let currentProfileId = currentServer.profiles.current
@@ -281,29 +262,29 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    func cancelConnection() async throws {
-        guard case .connected = state else {
-            return
-        }
-        try await tunnelManager.disableVPN()
-        if tunnelManager.isVPNOn() == false {
-            self.sessionValidityMessageHelper = nil
-            self.sessionValidityMessage = ""
-            self.connectionInfoHelper = nil
-            self.sessionAuthenticatedAt = nil
-            self.sessionExpiresAt = nil
-            self.notificationManager.descheduleSessionExpiryNotifications()
-        }
-        Task.detached {
-            do {
-                try await self.eduVPNCommon.cleanup()
-            } catch {
-                NSLog("Error while cleaning up server: \(error)")
+    func cancelConnection() async {
+        do {
+            guard case .connected = state else {
+                return
             }
+            try await tunnelManager.disableVPN()
+            if tunnelManager.isVPNOn() == false {
+                self.sessionValidityMessageHelper = nil
+                self.sessionValidityMessage = ""
+                self.connectionInfoHelper = nil
+                self.sessionAuthenticatedAt = nil
+                self.sessionExpiresAt = nil
+                self.notificationManager.descheduleSessionExpiryNotifications()
+            }
+            Task.detached {
+                try await self.eduVPNCommon.cleanup()
+            }
+        } catch {
+            self.alertError = AlertError(error)
         }
     }
 
-    func resumeConnection() async throws {
+    private func resumeConnection() async throws {
         guard case .connected = state else {
             return
         }
@@ -316,7 +297,7 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    func scheduleShowRenewSessionButton(at showTime: Date) {
+    private func scheduleShowRenewSessionButton(at showTime: Date) {
         let now = Date().timeIntervalSince1970
         let showAt = showTime.timeIntervalSince1970
         if now < showAt {
@@ -336,10 +317,14 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    func renewSession() async throws {
-        try await self.cancelConnection()
-        try await self.eduVPNCommon.renewSession()
-        try await self.proceedToConnect()
+    func renewSession() async {
+        do {
+            await self.cancelConnection()
+            try await self.eduVPNCommon.renewSession()
+            await self.proceedToConnect()
+        } catch {
+            self.alertError = AlertError(error)
+        }
     }
 
     func startUpdatingConnectionInfo() {
@@ -350,14 +335,18 @@ class ServerDetailViewModel: ObservableObject {
         self.connectionInfoHelper?.stopUpdating()
     }
     
-    func commitSelectedProfileId() throws {
-        try self.eduVPNCommon.setProfileId(self.selectedProfileId)
+    func commitSelectedProfileId() {
+        do {
+            try self.eduVPNCommon.setProfileId(self.selectedProfileId)
+        } catch {
+            self.alertError = AlertError(error)
+        }
     }
 }
 
 extension ServerDetailViewModel: EduVPNCommonServerDelegate {
     func errorWhenHandlingStateTransition(error: EduVPNCommonError) async {
-        self.eduVPNCommonError = error
+        self.alertError = .eduVPNCommonError(error)
     }
 
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String {
@@ -391,11 +380,7 @@ extension ServerDetailViewModel: NotificationManagerDelegate {
         _ notificationManager: NotificationManager
     ) {
         Task {
-            do {
-                try await self.renewSession()
-            } catch {
-                NSLog("Error: \(error)")
-            }
+            await self.renewSession()
         }
     }
 }
