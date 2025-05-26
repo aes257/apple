@@ -88,7 +88,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
         let adapterInterface: TunnelAdapterInterface
         switch protocolConfiguration.vpnProtocol {
-        case .wireGuard:
+            case .wireGuard, .wireGuardProxy:
             guard let wgQuickConfig = providerConfiguration[ProviderConfigurationKeys.wireGuardConfig.rawValue] as? String else {
                 logger.log("WireGuard config not available")
                 completionHandler(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)

@@ -504,7 +504,7 @@ public class EduVPNCommon {
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 serverId.withCString { serverIdCStr in
-                    let ret = GetConfigShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr, 0, 0)
+                    let ret = GetConfigShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr, 1, 0)
                     let result = processCallResult(dataCStr: ret.r0, as: VPNConfigInfo.self, errorCStr: ret.r1)
                     switch result {
                         case .success(let vpnConfigInfo): continuation.resume(returning: vpnConfigInfo)

@@ -2,8 +2,9 @@
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
 import Foundation
+import WireGuardKit
 
-extension TunnelConfiguration {
+public extension TunnelConfiguration {
 
     enum ParserState {
         case inInterfaceSection
@@ -248,7 +249,7 @@ extension TunnelConfiguration {
             guard let proxyEndpoint = URL(string: proxyEndpointString) else {
                 throw ParseError.peerHasInvalidProxyEndpoint(proxyEndpointString)
             }
-            peer.proxyEndpoint = URL(string: proxyEndpointString)
+            peer.proxyEndpoint = proxyEndpoint
         }
         if let persistentKeepAliveString = attributes["persistentkeepalive"] {
             guard let persistentKeepAlive = UInt16(persistentKeepAliveString) else {

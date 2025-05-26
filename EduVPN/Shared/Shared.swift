@@ -11,6 +11,7 @@ import NetworkExtension
 enum VPNProtocol: String {
     case openVPN = "OpenVPN"
     case wireGuard = "WireGuard"
+    case wireGuardProxy = "WireGuard (ProxyGuard)"
 }
 
 enum TunnelMessageCode: UInt8 {

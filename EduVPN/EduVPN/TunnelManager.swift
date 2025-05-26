@@ -121,6 +121,7 @@ extension TunnelManager {
         switch vpnConfigInfo.vpnProtocol {
             case .openVPN: vpnProtocol = VPNProtocol.openVPN
             case .wireguard: vpnProtocol = VPNProtocol.wireGuard
+            case .wireguardProxy: vpnProtocol = VPNProtocol.wireGuardProxy
             default:
                 throw TunnelManagerError
                     .unsupportedVPNProtocol(
@@ -139,7 +140,7 @@ extension TunnelManager {
             case .openVPN:
                 let parsedConfigJSONData = try parseOpenVPNConfig(vpnConfigInfo.config)
                 providerConfiguration[ProviderConfigurationKeys.tunnelKitOpenVPNProviderConfig.rawValue] = parsedConfigJSONData
-            case .wireGuard:
+            case .wireGuard, .wireGuardProxy:
                 providerConfiguration[ProviderConfigurationKeys.wireGuardConfig.rawValue] = vpnConfigInfo.config
         }
 

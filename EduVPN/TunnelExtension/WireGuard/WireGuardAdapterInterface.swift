@@ -15,7 +15,13 @@ class WireGuardAdapterInterface: TunnelAdapterInterface {
     private var adapter: WireGuardAdapter?
 
     convenience init?(wgQuickConfig: String, logger: Logger) {
-        guard let tunnelConfiguration = try? TunnelConfiguration(fromWgQuickConfig: wgQuickConfig) else {
+        var parsedWgQuickConfig: TunnelConfiguration? = nil
+        do {
+            parsedWgQuickConfig = try TunnelConfiguration(fromWgQuickConfig: wgQuickConfig)
+        } catch {
+            logger.log("Error parsing wg-quick config: \(error)")
+        }
+        guard let tunnelConfiguration = parsedWgQuickConfig else {
             logger.log("Unable to parse wg-quick config")
             return nil
         }
