@@ -1,30 +1,9 @@
 // SPDX-License-Identifier: MIT
-// Copyright © 2018-2020 WireGuard LLC. All Rights Reserved.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a copy of
-// this software and associated documentation files (the "Software"), to deal in
-// the Software without restriction, including without limitation the rights to
-// use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-// of the Software, and to permit persons to whom the Software is furnished to do
-// so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in all
-// copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
+// Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
 import Foundation
-import WireGuardKit
 
-// swiftlint:disable cyclomatic_complexity function_body_length
-
-public extension TunnelConfiguration {
+extension TunnelConfiguration {
 
     enum ParserState {
         case inInterfaceSection
@@ -48,6 +27,7 @@ public extension TunnelConfiguration {
         case peerHasInvalidPreSharedKey(String)
         case peerHasInvalidAllowedIP(String)
         case peerHasInvalidEndpoint(String)
+        case peerHasInvalidProxyEndpoint(String)
         case peerHasInvalidPersistentKeepAlive(String)
         case peerHasInvalidTransferBytes(String)
         case peerHasInvalidLastHandshakeTime(String)
@@ -93,7 +73,7 @@ public extension TunnelConfiguration {
                         attributes[key] = value
                     }
                     let interfaceSectionKeys: Set<String> = ["privatekey", "listenport", "address", "dns", "mtu"]
-                    let peerSectionKeys: Set<String> = ["publickey", "presharedkey", "allowedips", "endpoint", "persistentkeepalive"]
+                    let peerSectionKeys: Set<String> = ["publickey", "presharedkey", "allowedips", "endpoint", "proxyendpoint", "persistentkeepalive"]
                     if parserState == .inInterfaceSection {
                         guard interfaceSectionKeys.contains(key) else {
                             throw ParseError.interfaceHasUnrecognizedKey(keyWithCase)
@@ -176,6 +156,9 @@ public extension TunnelConfiguration {
             }
             if let endpoint = peer.endpoint {
                 output.append("Endpoint = \(endpoint.stringRepresentation)\n")
+            }
+            if let proxyEndpoint = peer.proxyEndpoint {
+                output.append("ProxyEndpoint = \(proxyEndpoint.absoluteString)\n")
             }
             if let persistentKeepAlive = peer.persistentKeepAlive {
                 output.append("PersistentKeepalive = \(persistentKeepAlive)\n")
@@ -260,6 +243,12 @@ public extension TunnelConfiguration {
                 throw ParseError.peerHasInvalidEndpoint(endpointString)
             }
             peer.endpoint = endpoint
+        }
+        if let proxyEndpointString = attributes["proxyendpoint"] {
+            guard let proxyEndpoint = URL(string: proxyEndpointString) else {
+                throw ParseError.peerHasInvalidProxyEndpoint(proxyEndpointString)
+            }
+            peer.proxyEndpoint = URL(string: proxyEndpointString)
         }
         if let persistentKeepAliveString = attributes["persistentkeepalive"] {
             guard let persistentKeepAlive = UInt16(persistentKeepAliveString) else {
