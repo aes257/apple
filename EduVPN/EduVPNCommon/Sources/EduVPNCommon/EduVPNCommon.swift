@@ -559,14 +559,8 @@ public class EduVPNCommon {
             switch clientConnectionState {
                 case .main:
                     try setState(Int32(StateMain.rawValue))
-                case .connecting:
-                    try setState(Int32(StateConnecting.rawValue))
-                case .connected:
-                    try setState(Int32(StateConnected.rawValue))
-                case .disconnecting:
-                    try setState(Int32(StateDisconnecting.rawValue))
-                case .disconnected:
-                    try setState(Int32(StateDisconnected.rawValue))
+                default:
+                    break
             }
         } catch {
             if let error = error as? EduVPNCommonError {
