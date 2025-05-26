@@ -10,10 +10,11 @@ import SwiftUI
 @main
 struct EduVPNApp: App {
     var body: some Scene {
-        WindowGroup {
+        Window(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN", id: "mainWindow") {
             MainView(eduVPNCommon: EduVPNCommon.shared)
         }
         #if os(macOS)
+        .defaultSize(width: 360, height: 480)
         .windowToolbarStyle(.unified(showsTitle: false))
         #endif
     }
