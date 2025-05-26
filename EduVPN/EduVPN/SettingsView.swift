@@ -39,7 +39,7 @@ struct SettingsView: View {
                 .padding(.bottom, 5)
             VStack(alignment: .leading) {
                 HStack {
-                    Toggle("Connect using TCP only", isOn: $forceTCP)
+                    Toggle("Prefer using TCP", isOn: $forceTCP)
                     Button {
                         isForceTCPPopoverShown.toggle()
                     } label: {
@@ -47,7 +47,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.borderless)
                     .popover(isPresented: $isForceTCPPopoverShown) {
-                        Text("Changes to this option will take effect from the next connection onwards.")
+                        Text("If enabled, uses TCP packet tunnels whenever it's supported by the server. Changes to this option will take effect from the next connection onwards.")
                             .frame(width: 480)
                             .padding()
                     }

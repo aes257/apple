@@ -10,6 +10,7 @@ import SwiftUI
 
 @MainActor
 class ServerDetailViewModel: ObservableObject {
+    @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey.rawValue) private var forceTCP = false
 
     enum State: Equatable {
         case notStarted
@@ -187,7 +188,7 @@ class ServerDetailViewModel: ObservableObject {
                     await MainActor.run {
                         self.state = .proceedingToConnect
                     }
-                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId)
+                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: forceTCP)
                     self.state = .configuring
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
