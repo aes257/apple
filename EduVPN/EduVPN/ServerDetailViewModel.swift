@@ -105,6 +105,11 @@ class ServerDetailViewModel: ObservableObject {
                 default:
                     self.canGoBack = true
             }
+            #if os(macOS)
+            if MenuBridge.shared.activeServerId == self.server.serverId {
+                MenuBridge.shared.activeServerState = self.state
+            }
+            #endif
         }
     }
 
@@ -136,6 +141,10 @@ class ServerDetailViewModel: ObservableObject {
 
         eduVPNCommon.serverDelegate = self
         notificationManager.delegate = self
+
+        #if os(macOS)
+        MenuBridge.shared.activeServerId = server.serverId
+        #endif
 
         self.connectionStatus = tunnelManager.connectionStatus
         self.connectionStatusObserver = tunnelManager.$connectionStatus.sink { status in

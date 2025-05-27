@@ -111,6 +111,12 @@ class MainViewModel: ObservableObject {
                 )
             }
 
+            #if os(macOS)
+            MenuBridge.shared.servers = sections
+                .map { $0.servers }
+                .flatMap { $0 }
+            #endif
+
             self.sections = sections
         } catch {
             self.alertError = AlertError(error)

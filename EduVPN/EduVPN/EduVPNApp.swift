@@ -34,3 +34,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 #endif
+
+#if os(macOS)
+class MenuBridge: ObservableObject {
+    @Published var servers: [EduVPNCommon.Server] = []
+    @Published var activeServerId: String?
+    @Published var activeServerState: ServerDetailViewModel.State = .notStarted
+
+    @Published var menuSelectedServerId: String?
+
+    static var shared = MenuBridge()
+}
+#endif
