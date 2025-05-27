@@ -142,10 +142,6 @@ class ServerDetailViewModel: ObservableObject {
         eduVPNCommon.serverDelegate = self
         notificationManager.delegate = self
 
-        #if os(macOS)
-        MenuBridge.shared.activeServerId = server.serverId
-        #endif
-
         self.connectionStatus = tunnelManager.connectionStatus
         self.connectionStatusObserver = tunnelManager.$connectionStatus.sink { status in
             self.connectionStatus = status
@@ -194,6 +190,11 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func proceedToConnect() async {
+
+       #if os(macOS)
+       MenuBridge.shared.activeServerId = server.serverId
+       #endif
+
         do {
             switch state {
                 case .notStarted, .notConnected:

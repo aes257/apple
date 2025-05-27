@@ -11,6 +11,9 @@ import SwiftUI
 struct EduVPNApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
+    @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
+    @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
+
     var body: some Scene {
         Window(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN", id: "mainWindow") {
             MainView(eduVPNCommon: EduVPNCommon.shared)
@@ -18,6 +21,14 @@ struct EduVPNApp: App {
         #if os(macOS)
         .defaultSize(width: 360, height: 480)
         .windowToolbarStyle(.unified(showsTitle: false))
+        #endif
+        #if os(macOS)
+        MenuBarExtra(
+            "Status Menu",
+            image: "StatusItem\(isStatusItemInColor ? "Color" : "Grayscale")NotConnected",
+            isInserted: $showInStatusBar) {
+                StatusMenu()
+        }
         #endif
     }
 }
@@ -32,17 +43,5 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         return .terminateNow
     }
-}
-#endif
-
-#if os(macOS)
-class MenuBridge: ObservableObject {
-    @Published var servers: [EduVPNCommon.Server] = []
-    @Published var activeServerId: String?
-    @Published var activeServerState: ServerDetailViewModel.State = .notStarted
-
-    @Published var menuSelectedServerId: String?
-
-    static var shared = MenuBridge()
 }
 #endif
