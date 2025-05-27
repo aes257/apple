@@ -62,11 +62,12 @@ class ServerDetailViewModel: ObservableObject {
     @Published var connectionInfo: ConnectionInfoHelper.ConnectionInfo?
 
     @Published var state: State = .notStarted {
-        didSet {
+        didSet(oldValue) {
             NSLog("State changed to \(state.description)")
+            guard state != oldValue else { return }
             self.isChangingVPNToggleInCode = true
             switch state {
-                case .proceedingToConnect:
+                case .proceedingToConnect, .configuring:
                     self.isConnectionToggleOn = true
                 case .waitingForProfileSelection, .notStarted:
                     self.isConnectionToggleOn = false
@@ -147,7 +148,9 @@ class ServerDetailViewModel: ObservableObject {
                 case .disconnecting:
                     self.state = .disconnecting
                 case .disconnected:
-                    self.state = .notConnected
+                    if self.state != .notStarted {
+                        self.state = .notConnected
+                    }
                 default:
                     break
             }
