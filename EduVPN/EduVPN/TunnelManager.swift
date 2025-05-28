@@ -34,6 +34,7 @@ class TunnelManager: ObservableObject {
     private var statusObservationToken: AnyObject?
     private var startTunnelContinuation: CheckedContinuation<Void, Error>?
     private var stopTunnelContinuation: CheckedContinuation<Void, Error>?
+    private var viewLogContinuation: CheckedContinuation<Void, Never>?
 
     static func create() async throws -> TunnelManager {
         let tpManagers = try await NETunnelProviderManager.loadAllFromPreferences()
@@ -91,11 +92,15 @@ class TunnelManager: ObservableObject {
                             .resume(returning: ())
                         self.stopTunnelContinuation?
                             .resume(throwing: TunnelManagerError.cannotStopTunnel)
+                        self.viewLogContinuation?
+                            .resume(returning: ())
                     }
                     if status == .disconnected {
                         self.startTunnelContinuation?
                             .resume(throwing: TunnelManagerError.cannotStartTunnel)
                         self.stopTunnelContinuation?
+                            .resume(returning: ())
+                        self.viewLogContinuation?
                             .resume(returning: ())
                     }
                     if status == .connected || status == .disconnected {
@@ -308,6 +313,39 @@ extension TunnelManager {
             return Date(fromData: responseData)
         }
         return nil
+    }
+}
+
+extension TunnelManager {
+    func getConnectionLog() async -> String? {
+        guard let tunnelProviderManager = tunnelProviderManager else {
+            return nil
+        }
+        if tunnelProviderManager.connection.status == .disconnecting {
+            // If the tunnel is disconnecting, it might be writing to the log
+            // file. So let's wait for it to disconnect, and then read the file.
+            await withCheckedContinuation { continuation in
+                self.viewLogContinuation = continuation
+            }
+        }
+
+        switch tunnelProviderManager.connection.status {
+            case .connected, .reasserting:
+            // Ask the tunnel process for the log
+                _ = await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.flushLog.data)
+                return readLogFromDisk()
+            default:
+                return readLogFromDisk()
+        }
+    }
+
+    func readLogFromDisk() -> String {
+        guard let appGroupURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: Self.appGroup) else {
+                return ""
+        }
+        let debugLogURL = appGroupURL.appendingPathComponent("debug.log")
+        return (try? String(contentsOf: debugLogURL)) ?? ""
     }
 }
 
