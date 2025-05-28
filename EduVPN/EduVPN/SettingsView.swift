@@ -103,7 +103,13 @@ struct SettingsView: View {
                 }
                 Divider()
                     .padding(.vertical, 5)
-                Toggle("Show in status bar", isOn: $showInStatusBar)
+                HStack {
+                    Toggle("Show in status bar", isOn: $showInStatusBar)
+                    Picker("", selection: $isStatusItemInColor) {
+                        Text("in grayscale").tag(false)
+                        Text("in color").tag(true)
+                    }
+                }
                 Toggle("Show in dock", isOn: $showInDock)
                 Toggle("Launch at login", isOn: $launchAtLogin)
                 Divider()
