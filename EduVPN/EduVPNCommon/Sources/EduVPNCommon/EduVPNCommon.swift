@@ -198,6 +198,7 @@ public class EduVPNCommon {
     private let backgroundQueue = DispatchQueue(label: "EduVPNCommonBackgroundQueue", qos: .background)
 
     public let clientId: String
+    public let eduVPNCommonConfigStoragePath: String
 
     public enum ServerType: String, Sendable {
         case instituteAccess
@@ -416,6 +417,7 @@ public class EduVPNCommon {
         }
 
         self.clientId = clientId
+        self.eduVPNCommonConfigStoragePath = eduVPNCommonConfigStoragePath
 
         do {
             try register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
@@ -428,6 +430,11 @@ public class EduVPNCommon {
         } catch {
             fatalError("Error setting token handlers with libeduvpn-common: \(error)")
         }
+    }
+
+    func getLog() -> String? {
+        let logURL = URL(fileURLWithPath: eduVPNCommonConfigStoragePath).appendingPathComponent("log")
+        return try? String(contentsOf: logURL)
     }
 
     private func register(name: String, version: String, configDirectory: String) throws {
