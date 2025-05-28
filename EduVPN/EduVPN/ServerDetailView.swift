@@ -10,10 +10,16 @@ import SwiftUI
 struct ServerDetailView: View {
     @StateObject private var viewModel: ServerDetailViewModel
 
+    #if os(macOS)
+    @ObservedObject var menuBridge = MenuBridge.shared
+    #endif
+
     @State private var isConnectionInfoShown: Bool = false
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
+
+    @Environment(\.dismiss) private var dismiss
 
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
 
@@ -100,7 +106,24 @@ struct ServerDetailView: View {
             if !viewModel.isVPNOn() {
                 beginConnectionFlow()
             }
+            #if os(macOS)
+            menuBridge.activeServerDetailViewModel = viewModel
+            menuBridge.activeServerId = viewModel.server.id
+            #endif
         }
+        .onDisappear {
+            #if os(macOS)
+            menuBridge.activeServerDetailViewModel = nil
+            menuBridge.activeServerId = nil
+            #endif
+        }
+        #if os(macOS)
+        .onChange(of: menuBridge.activeServerId) { activeServerId in
+            if activeServerId == nil {
+                dismiss()
+            }
+        }
+        #endif
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
             self.alertError = alertError

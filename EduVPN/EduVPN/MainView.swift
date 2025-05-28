@@ -14,6 +14,7 @@ struct MainView: View {
 
     #if os(macOS)
     @Environment(\.openURL) private var openURL
+    @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
     #if os(iOS)
@@ -106,6 +107,18 @@ struct MainView: View {
                                 }
                             }
                         )
+                    } else if linkName.hasPrefix("server:") {
+                        let servers: [EduVPNCommon.Server] = viewModel.sections
+                            .map { $0.servers }
+                            .flatMap { $0 }
+                        if let server = servers.first(where: { linkName == "server:\($0.serverId)" }) {
+                            ServerDetailView(
+                                server: server,
+                                eduVPNCommon: self.eduVPNCommon,
+                                tunnelManager: self.viewModel.tunnelManager!,
+                                notificationManager: self.viewModel.notificationManager
+                            )
+                        }
                     }
                 }
             }
@@ -113,6 +126,13 @@ struct MainView: View {
                 if value.count == 0 {
                     // It's a pop-to-root
                     self.eduVPNCommon.setClientConnectionState(.main)
+                    #if os(macOS)
+                    if menuBridge.activeServerId == nil {
+                        if let menuSelectedServerId = menuBridge.menuSelectedServerId {
+                            path.append("server:\(menuSelectedServerId)")
+                        }
+                    }
+                    #endif
                 }
             }
             .onChange(of: viewModel.connectedOnInitServer) { value in
@@ -121,6 +141,16 @@ struct MainView: View {
                     path.append(value)
                 }
             }
+            #if os(macOS)
+            .onChange(of: menuBridge.menuSelectedServerId) { menuSelectedServerId in
+                MainActor.assertIsolated("onChange menuSelectedServerId")
+                if menuBridge.activeServerId == nil {
+                    if let menuSelectedServerId = menuSelectedServerId {
+                        path.append("server:\(menuSelectedServerId)")
+                    }
+                }
+            }
+            #endif
             .toolbar {
                 ToolbarItemGroup(placement: .principal) {
                     Image(decorative: "TopBarLogo_\(viewModel.clientId)")

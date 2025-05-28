@@ -106,8 +106,10 @@ class ServerDetailViewModel: ObservableObject {
                     self.canGoBack = true
             }
             #if os(macOS)
-            if MenuBridge.shared.activeServerId == self.server.serverId {
-                MenuBridge.shared.activeServerState = self.state
+            Task {
+                await MainActor.run {
+                    MenuBridge.shared.activeServerState = self.state
+                }
             }
             #endif
         }
