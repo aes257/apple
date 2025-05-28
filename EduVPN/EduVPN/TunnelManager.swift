@@ -280,15 +280,11 @@ extension TunnelManager {
         guard let tunnelProviderManager = tunnelProviderManager else {
             fatalError("TunnelManager not initialized yet")
         }
-        do {
-            if let reponseData = try await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getNetworkAddresses.data) {
-                guard let addresses = try? JSONDecoder().decode([String].self, from: reponseData) else {
-                    return []
-                }
-                return addresses
+        if let reponseData = await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getNetworkAddresses.data) {
+            guard let addresses = try? JSONDecoder().decode([String].self, from: reponseData) else {
+                return []
             }
-        } catch {
-            NSLog("Error getting network addresses from tunnel: \(error)")
+            return addresses
         }
         return []
     }
@@ -297,13 +293,9 @@ extension TunnelManager {
         guard let tunnelProviderManager = tunnelProviderManager else {
             fatalError("TunnelManager not initialized yet")
         }
-        do {
-            if let responseData = try await tunnelProviderManager.sendProviderMessage(
-                TunnelMessageCode.getTransferredByteCount.data) {
-                return TransferredByteCount(from: responseData)
-            }
-        } catch {
-            NSLog("Error getting transferred bytes from tunnel: \(error)")
+        if let responseData = await tunnelProviderManager.sendProviderMessage(
+            TunnelMessageCode.getTransferredByteCount.data) {
+            return TransferredByteCount(from: responseData)
         }
         return nil
     }
@@ -312,21 +304,15 @@ extension TunnelManager {
         guard let tunnelProviderManager = tunnelProviderManager else {
             fatalError("TunnelManager not initialized yet")
         }
-        do {
-            if let responseData = try await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getConnectedDate.data) {
-                return Date(fromData: responseData)
-            } else {
-                return nil
-            }
-        } catch {
-            NSLog("Error getting connected date from tunnel: \(error)")
+        if let responseData = await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getConnectedDate.data) {
+            return Date(fromData: responseData)
         }
         return nil
     }
 }
 
 private extension NETunnelProviderManager {
-    func sendProviderMessage(_ messageData: Data) async throws -> Data? {
+    func sendProviderMessage(_ messageData: Data) async -> Data? {
         guard connection.status == .connected else {
             return nil
         }
