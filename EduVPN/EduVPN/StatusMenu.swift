@@ -9,12 +9,16 @@ import SwiftUI
 #if os(macOS)
 struct StatusMenu: View {
     @ObservedObject var menuBridge = MenuBridge.shared
+    @Environment(\.openWindow) private var openWindow
+
+    let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "app"
 
     var body: some View {
         Text(menuBridge.activeServerState.description)
         if let displayName = menuBridge.activeServerDetailViewModel?.server.displayName {
+            Divider()
             Button(displayName) {
-                print("TODO Show Window")
+                self.showWindow()
             }
         }
         Divider()
@@ -24,6 +28,15 @@ struct StatusMenu: View {
                           && menuBridge.activeServerState != .notConnected
                           && menuBridge.activeServerState != .connected)
         }
+        Divider()
+        Button("Show \(appName) window") {
+            self.showWindow()
+        }
+    }
+
+    func showWindow() {
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.keyWindow?.makeKeyAndOrderFront(nil)
     }
 }
 
