@@ -195,6 +195,7 @@
 				AddServerView.swift,
 				AlertError.swift,
 				AppDataRemover.swift,
+				AppDelegate.swift,
 				Assets.xcassets,
 				ConnectionInfoHelper.swift,
 				EduVPNApp.swift,
