@@ -135,7 +135,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Divider()
+                /*Divider()
                     .padding(.vertical, 5)
                 HStack {
                     Text("Privacy Statement")
@@ -143,7 +143,7 @@ struct SettingsView: View {
                     Button("View") {
                         print("view privacy statement clicked")
                     }
-                }
+                }*/
             }
             Divider()
                 .padding(.top, 5)
