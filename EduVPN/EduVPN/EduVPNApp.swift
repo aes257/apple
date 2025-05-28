@@ -13,10 +13,14 @@ struct EduVPNApp: App {
 
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
     @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
+    @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
 
     var body: some Scene {
         Window(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN", id: "mainWindow") {
             MainView(eduVPNCommon: EduVPNCommon.shared)
+                .onChange(of: showInDock) { showInDock in
+                    appDelegate.setShowInDock(enabled: showInDock)
+                }
         }
         #if os(macOS)
         .defaultSize(width: 360, height: 480)

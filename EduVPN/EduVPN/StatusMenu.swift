@@ -35,8 +35,11 @@ struct StatusMenu: View {
     }
 
     func showWindow() {
+        if NSApp.mainWindow == nil {
+            openWindow(id: "mainWindow")
+        }
+        NSApp.mainWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.keyWindow?.makeKeyAndOrderFront(nil)
     }
 }
 
