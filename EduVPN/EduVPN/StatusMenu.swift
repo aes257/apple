@@ -32,6 +32,10 @@ struct StatusMenu: View {
         Button("Show \(appName) window") {
             self.showWindow()
         }
+        Divider()
+        Button("Quit \(appName)") {
+            NSApp.terminate(nil)
+        }
     }
 
     func showWindow() {
