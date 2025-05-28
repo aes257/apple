@@ -432,7 +432,7 @@ public class EduVPNCommon {
         }
     }
 
-    func getLog() -> String? {
+    public func getLog() -> String? {
         let logURL = URL(fileURLWithPath: eduVPNCommonConfigStoragePath).appendingPathComponent("log")
         return try? String(contentsOf: logURL)
     }

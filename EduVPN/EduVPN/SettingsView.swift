@@ -3,6 +3,7 @@
 //  EduVPN
 //
 
+import EduVPNCommon
 import SwiftUI
 
 struct SettingsView: View {
@@ -105,6 +106,13 @@ struct SettingsView: View {
                         showTunnelLog()
                     }
                 }
+                HStack {
+                    Text("Common Library Log")
+                    Spacer()
+                    Button("View Log") {
+                        showEduVPNCommonLog()
+                    }
+                }
                 Divider()
                     .padding(.vertical, 5)
                 HStack {
@@ -160,6 +168,11 @@ struct SettingsView: View {
             }
         }
         .alert("Log is unavailable", isPresented: $isLogUnavailableAlertShown, actions: { })
+    }
+
+    func showEduVPNCommonLog() {
+        let log = EduVPNCommon.shared.getLog()
+        showLog(log, tempFileName: "common.log")
     }
 
     func showTunnelLog() {
