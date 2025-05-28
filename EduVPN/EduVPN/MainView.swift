@@ -188,6 +188,7 @@ struct MainView: View {
             .sheet(isPresented: $isSettingsShown) {
                 SettingsView(
                     isSettingsShown: $isSettingsShown,
+                    tunnelManager: viewModel.tunnelManager,
                     notificationManager: viewModel.notificationManager,
                     onResetClicked: {
                         isResetConfirmationAlertShown = true

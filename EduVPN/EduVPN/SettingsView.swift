@@ -7,6 +7,7 @@ import SwiftUI
 
 struct SettingsView: View {
     private let isSettingsShown: Binding<Bool>
+    private let tunnelManager: TunnelManager?
     @ObservedObject var notificationManager: NotificationManager
     private let onResetClicked: () -> Void
 
@@ -21,11 +22,14 @@ struct SettingsView: View {
     @State private var isForceTCPPopoverShown: Bool = false
     @State private var isShouldNotifyPopoverShown: Bool = false
     @State private var isResetAppPopoverShown: Bool = false
+    @State private var isLogUnavailableAlertShown: Bool = false
 
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
 
-    init(isSettingsShown: Binding<Bool>, notificationManager: NotificationManager, onResetClicked: @escaping () -> Void) {
+    init(isSettingsShown: Binding<Bool>, tunnelManager: TunnelManager?,
+         notificationManager: NotificationManager, onResetClicked: @escaping () -> Void) {
         self.isSettingsShown = isSettingsShown
+        self.tunnelManager = tunnelManager
         self.notificationManager = notificationManager
         self.onResetClicked = onResetClicked
     }
@@ -98,7 +102,7 @@ struct SettingsView: View {
                     Text("Connection Log")
                     Spacer()
                     Button("View Log") {
-                        print("view log clicked")
+                        showTunnelLog()
                     }
                 }
                 Divider()
@@ -155,5 +159,34 @@ struct SettingsView: View {
                 }
             }
         }
+        .alert("Log is unavailable", isPresented: $isLogUnavailableAlertShown, actions: { })
+    }
+
+    func showTunnelLog() {
+        Task {
+            let log = await tunnelManager?.getConnectionLog()
+            showLog(log, tempFileName: "connection.log")
+        }
+    }
+
+    private func showLog(_ log: String?, tempFileName: String) {
+        let fileManager = FileManager.default
+        guard let documentDir = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            isLogUnavailableAlertShown = true
+            return
+        }
+        guard let data = log?.data(using: .utf8) else {
+            isLogUnavailableAlertShown = true
+            return
+        }
+        let tmpDir = documentDir.appendingPathComponent("tmp")
+        let logPath = tmpDir.appendingPathComponent(tempFileName)
+        do {
+            try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+            try data.write(to: logPath, options: [.atomic])
+        } catch {
+            NSLog("Error: \(error)")
+        }
+        NSWorkspace.shared.open(logPath)
     }
 }
