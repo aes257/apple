@@ -47,6 +47,17 @@ class ServerDetailViewModel: ObservableObject {
                     return ImageResource(name: "StatusConnected", bundle: .main)
             }
         }
+
+        var statusImageResourceSuffix: String {
+            switch self {
+                case .notStarted, .notConnected, .proceedingToConnect, .waitingForProfileSelection, .configuring:
+                    return "NotConnected"
+                case .connecting, .reconnecting, .disconnecting:
+                    return "Connecting"
+                case .connected:
+                    return "Connected"
+            }
+        }
     }
 
     let server: EduVPNCommon.Server

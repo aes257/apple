@@ -12,7 +12,6 @@ struct EduVPNApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
-    @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
 
     var body: some Scene {
@@ -28,11 +27,23 @@ struct EduVPNApp: App {
         #endif
         #if os(macOS)
         MenuBarExtra(
-            "Status Menu",
-            image: "StatusItem\(isStatusItemInColor ? "Color" : "Grayscale")NotConnected",
-            isInserted: $showInStatusBar) {
+            isInserted: $showInStatusBar,
+            content: {
                 StatusMenu()
-        }
+            },
+            label: {
+                StatusMenuImage()
+            }
+        )
         #endif
+    }
+}
+
+struct StatusMenuImage: View {
+    @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
+    @ObservedObject var menuBridge = MenuBridge.shared
+
+    var body: some View {
+        Image("StatusItem\(isStatusItemInColor ? "Color" : "Grayscale")\(menuBridge.activeServerState.statusImageResourceSuffix)")
     }
 }
