@@ -111,7 +111,7 @@ struct SettingsView: View {
                     }
                 }
                 Toggle("Show in dock", isOn: $showInDock)
-                Toggle("Launch at login", isOn: $launchAtLogin)
+                // Toggle("Launch at login", isOn: $launchAtLogin)
                 Divider()
                     .padding(.vertical, 5)
                 VStack(alignment: .leading) {
