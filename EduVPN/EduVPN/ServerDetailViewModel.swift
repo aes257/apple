@@ -88,7 +88,11 @@ class ServerDetailViewModel: ObservableObject {
             self.isChangingVPNToggleInCode = false
             switch state {
                 case .connecting, .disconnecting:
-                    self.isConnectionToggleEnabled = false
+                    if self.isSessionExpired {
+                        self.isConnectionToggleEnabled = true
+                    } else {
+                        self.isConnectionToggleEnabled = false
+                    }
                 default:
                     self.isConnectionToggleEnabled = true
             }
@@ -134,6 +138,7 @@ class ServerDetailViewModel: ObservableObject {
 
     @Published var isRenewButtonShown: Bool = false
     @Published var sessionValidityMessage: String = ""
+    @Published var isSessionExpired: Bool = false
 
     @Published var alertError: AlertError? = nil
 
@@ -252,6 +257,7 @@ class ServerDetailViewModel: ObservableObject {
             self.selectedProfileId = currentProfileId
         }
 
+        self.isSessionExpired = false
         let expiryTimes = try eduVPNCommon.getExpiryTimes()
         let authenticatedAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime))
         let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime))
@@ -262,6 +268,9 @@ class ServerDetailViewModel: ObservableObject {
             authenticatedAt: authenticatedAt,
             handler: { status in
                 self.sessionValidityMessage = status.localizedText
+                if case .expired = status {
+                    self.isSessionExpired = true
+                }
             }
             )
 
@@ -306,6 +315,21 @@ class ServerDetailViewModel: ObservableObject {
                     }
                     Task.detached {
                         try await self.eduVPNCommon.cleanup()
+                    }
+                case .connecting, .disconnecting:
+                    if self.isSessionExpired {
+                        try await tunnelManager.disableVPN()
+                        if tunnelManager.isVPNOn() == false {
+                            self.sessionValidityMessageHelper = nil
+                            self.sessionValidityMessage = ""
+                            self.connectionInfoHelper = nil
+                            self.sessionAuthenticatedAt = nil
+                            self.sessionExpiresAt = nil
+                            self.notificationManager.descheduleSessionExpiryNotifications()
+                        }
+                        Task.detached {
+                            try await self.eduVPNCommon.cleanup()
+                        }
                     }
                 default:
                     break
