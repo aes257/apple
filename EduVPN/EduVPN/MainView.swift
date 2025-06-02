@@ -172,7 +172,7 @@ struct MainView: View {
                         Image(systemName: "gearshape")
                     }
                     Button {
-                        if let urlString = ClientConfiguration.supprtURLString[viewModel.clientId],
+                        if let urlString = ClientConfiguration.supportURLString[viewModel.clientId],
                            let url = URL(string: urlString) {
                             NSLog("Opening app support URL: \(url.absoluteString)")
                             openURL(url)

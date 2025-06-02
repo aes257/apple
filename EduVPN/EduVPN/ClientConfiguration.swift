@@ -4,7 +4,7 @@
 //
 
 class ClientConfiguration {
-    public static let supprtURLString = [
+    public static let supportURLString = [
         "org.eduvpn.app.macos": "https://www.eduvpn.org/",
         "org.eduvpn.app.ios": "https://www.eduvpn.org/",
         "org.letsconnect-vpn.app.macos": "https://letsconnect-vpn.org",
