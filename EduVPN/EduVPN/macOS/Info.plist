@@ -10,5 +10,7 @@
 	<string>$(KEY_GROUP_ID_MACOS)</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(APP_DISPLAY_NAME)</string>
+	<key>LSUIElement</key>
+	<true/>
 </dict>
 </plist>
