@@ -185,6 +185,7 @@ struct MainView: View {
                 }
             }
             .opacity(eduVPNCommon.isAuthInProgress ? 0 : 1)
+            .disabled(eduVPNCommon.isAuthInProgress)
             .sheet(isPresented: $isSettingsShown) {
                 SettingsView(
                     isSettingsShown: $isSettingsShown,
