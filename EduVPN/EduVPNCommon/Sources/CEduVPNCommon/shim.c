@@ -29,3 +29,7 @@ extern struct GetConfig_return GetConfigShim(uintptr_t c, int _type, const char*
 extern const char* SetProfileIDShim(const char* data) {
     return SetProfileID(data);
 }
+
+extern void FreeStringShim(const char* addr) {
+	return FreeString((char *) addr);
+}
