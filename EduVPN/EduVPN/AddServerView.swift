@@ -7,10 +7,16 @@ import EduVPNCommon
 import SwiftUI
 
 struct AddServerView: View {
+    enum FocusableField {
+        case serverURLString
+    }
+
     @State private var serverURL = ""
 
     let eduVPNCommon: EduVPNCommon
     let dismissWith: () -> ()
+
+    @FocusState private var focusableField: FocusableField?
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
@@ -24,6 +30,7 @@ struct AddServerView: View {
         VStack {
             Image("AddServerTopImage")
             TextField("Server URL", text: $serverURL)
+                .focused($focusableField, equals: .serverURLString)
                 .onSubmit {
                     addServer()
                 }
@@ -31,6 +38,9 @@ struct AddServerView: View {
             Button("Add Server") {
                 addServer()
             }
+        }
+        .onAppear {
+            focusableField = .serverURLString
         }
         .alert(isPresented: $isAlertPresented, error: alertError)
     }
