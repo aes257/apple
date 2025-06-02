@@ -52,7 +52,7 @@ struct MainView: View {
                     viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                 }
             }
-            .opacity(viewModel.isAuthenticatingInmacOS ? 1 : 0)
+            .opacity(eduVPNCommon.isAuthInProgress ? 1 : 0)
             NavigationStack(path: $path) {
                 List(viewModel.sections) { section in
                     Section {
@@ -184,7 +184,7 @@ struct MainView: View {
                     }
                 }
             }
-            .opacity(viewModel.isAuthenticatingInmacOS ? 0 : 1)
+            .opacity(eduVPNCommon.isAuthInProgress ? 0 : 1)
             .sheet(isPresented: $isSettingsShown) {
                 SettingsView(
                     isSettingsShown: $isSettingsShown,

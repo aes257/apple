@@ -143,10 +143,11 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         }
 
         if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
+            await eduVPNCommon.setIsAuthInProgress(true)
             delegate.startedAuthenticating()
-            await eduVPNCommon.saveCurrentAuthenticatingCookie()
         }
         if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
+            await eduVPNCommon.setIsAuthInProgress(false)
             delegate.doneAuthenticating()
         }
     }
@@ -199,6 +200,7 @@ public class EduVPNCommon {
 
     public let clientId: String
     public let eduVPNCommonConfigStoragePath: String
+    public private(set) var isAuthInProgress: Bool = false
 
     public enum ServerType: String, Sendable {
         case instituteAccess
@@ -418,6 +420,7 @@ public class EduVPNCommon {
 
         self.clientId = clientId
         self.eduVPNCommonConfigStoragePath = eduVPNCommonConfigStoragePath
+        self.isAuthInProgress = false
 
         do {
             try register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
@@ -628,10 +631,6 @@ public class EduVPNCommon {
         }
     }
 
-    fileprivate func saveCurrentAuthenticatingCookie() {
-        self.currentAuthenticatingOperationCookie = self.currentOperationCookie
-    }
-
     public func cancelAuthenticatingOperation() {
         if let cookie = self.currentAuthenticatingOperationCookie {
             NSLog("cancelAuthenticatingOperation: Cancelling cookie \(cookie)")
@@ -676,6 +675,15 @@ public class EduVPNCommon {
         switch result {
             case .success(_): return
             case .error(let error): throw error
+        }
+    }
+
+    fileprivate func setIsAuthInProgress(_ isAuthInProgress: Bool) {
+        self.isAuthInProgress = isAuthInProgress
+        if isAuthInProgress {
+            self.currentAuthenticatingOperationCookie = self.currentOperationCookie
+        } else {
+            self.currentAuthenticatingOperationCookie = nil
         }
     }
 }

@@ -31,7 +31,6 @@ class MainViewModel: ObservableObject {
     @Published var isTunnelManagerInitialized: Bool = false
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
-    @Published var isAuthenticatingInmacOS: Bool = false
 
     @Published var alertError: AlertError? = nil
 
@@ -167,13 +166,7 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
     #endif
 
     nonisolated func startedAuthenticating() {
-        Task {
-            await MainActor.run {
-                #if os(macOS)
-                isAuthenticatingInmacOS = true
-                #endif
-            }
-        }
+        // Nothing to do
     }
 
     nonisolated func doneAuthenticating() {
@@ -181,7 +174,6 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
             await MainActor.run {
                 urlToOpen = nil
                 #if os(macOS)
-                isAuthenticatingInmacOS = false
                 NSApp.activate(ignoringOtherApps: true)
                 #endif
             }
