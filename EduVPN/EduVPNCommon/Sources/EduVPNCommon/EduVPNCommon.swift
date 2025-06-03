@@ -386,6 +386,7 @@ public class EduVPNCommon {
     nonisolated(unsafe) let tokenGetter: @convention(c) (UnsafePointer<CChar>?, Int32, UnsafeMutablePointer<CChar>?, Int) -> () = {
         serverIdCStr, serverTypeRawValue, out, len in
         var serverId: String? = nil
+        var isDecryptedSuccessfully: Bool = false
         if let serverIdCStr = serverIdCStr {
             serverId = String(cString: serverIdCStr)
         }
@@ -396,18 +397,28 @@ public class EduVPNCommon {
                 .appendingPathComponent(serverType.rawValue)
                 .appendingPathComponent("\(percentEncodedId).bin")
             if let tokenStorageFileURL = tokenStorageFileURL {
-                do {
-                    let encryptedData = try Data(contentsOf: tokenStorageFileURL)
-                    let decryptedData = try Crypto.shared.decrypt(data: encryptedData)
-                    if let decryptedData = decryptedData, len >= decryptedData.count {
-                        decryptedData.copyBytes(to: UnsafeMutableRawBufferPointer(start: out, count: Int(len)))
+                if FileManager.default.fileExists(atPath: tokenStorageFileURL.path) {
+                    do {
+                        let encryptedData = try Data(contentsOf: tokenStorageFileURL)
+                        let decryptedData = try Crypto.shared.decrypt(data: encryptedData)
+                        if let decryptedData = decryptedData, len >= decryptedData.count {
+                            decryptedData.copyBytes(to: UnsafeMutableRawBufferPointer(start: out, count: Int(len)))
+                            isDecryptedSuccessfully = true
+                        }
+                    } catch {
+                        NSLog("Error: \(error)")
                     }
-                } catch {
-                    NSLog("Error reading and decrypting tokens from file \(tokenStorageFileURL): \(error)")
                 }
             }
         }
 
+        if !isDecryptedSuccessfully {
+            let emptyString = ""
+            let data = emptyString.data(using: .utf8)
+            if let data = data, len >= data.count {
+                data.copyBytes(to: UnsafeMutableRawBufferPointer(start: out, count: Int(len)))
+            }
+        }
     }
 
     #if DEBUG
@@ -488,6 +499,20 @@ public class EduVPNCommon {
                         case .error(let error): continuation.resume(throwing: error)
                     }
                 }
+            }
+        }
+    }
+
+    public func addServerNonInteractively(serverType: ServerType, url: URL) throws {
+        let cookie = CookieNew()
+        let serverURLString = url.absoluteString
+        let interfaceServerType = serverType.interfaceServerType
+        try serverURLString.withCString { serverURLCStr in
+            let errorCStr = AddServerNonInteractiveShim(cookie, Int32(interfaceServerType.rawValue), serverURLCStr)
+            let result = processCallResult(errorCStr: errorCStr)
+            switch result {
+                case .success(_): return
+                case .error(let error): throw error
             }
         }
     }
@@ -913,6 +938,12 @@ extension EduVPNCommon {
             case instituteAccessServers = "institute_access_servers"
             case secureInternetServer = "secure_internet_server"
             case customServers = "custom_servers"
+        }
+
+        public var isEmpty: Bool {
+            (instituteAccessServers ?? []).isEmpty &&
+            secureInternetServer == nil &&
+            (customServers ?? []).isEmpty
         }
     }
 

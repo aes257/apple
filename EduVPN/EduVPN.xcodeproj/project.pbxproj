@@ -198,6 +198,7 @@
 				AppDelegate.swift,
 				Assets.xcassets,
 				ConnectionInfoHelper.swift,
+				DataMigration.swift,
 				EduVPNApp.swift,
 				macOS/Info.plist,
 				MainView.swift,

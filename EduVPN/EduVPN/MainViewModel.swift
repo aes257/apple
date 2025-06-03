@@ -45,6 +45,10 @@ class MainViewModel: ObservableObject {
     init(eduVPNCommon: EduVPNCommon) {
         self.eduVPNCommon = eduVPNCommon
         Task {
+            let servers = try await eduVPNCommon.listServers()
+            if servers.isEmpty {
+                try await DataMigration.migrate()
+            }
             await self.update()
         }
     }
