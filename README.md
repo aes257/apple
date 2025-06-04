@@ -57,5 +57,16 @@ Only Let's Connect macOS app is implemented at present.
 
 ### Building the Let’s Connect! macOS app
 
-To build the app, open 'EduVPN/EduVPN.xcodeproj/' in Xcode and build the 'Let's Connect!-macOS' scheme.
+To build the app:
+
+ - Open 'EduVPN/EduVPN.xcodeproj/' in Xcode and build the 'Let's Connect!-macOS' scheme.
+
+In case you see errors about "duplicate symbols", they are because Go's C
+runtime is included in both libeduvpn-common and wireguard-go. But we don't
+need wg-go in the app, but Xcode adds it unwantedly. To remove it:
+
+ 1. Select the EduVPN-macOS target
+ 2. Go to the Build Phases tab
+ 3. Under Link Binary With Libraries, click on WireGuardKit and click on '-'
+ 4. Build
 
