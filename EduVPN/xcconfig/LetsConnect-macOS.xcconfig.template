@@ -1,0 +1,15 @@
+//
+//  Copy this to LetsConnect-macOS.xcconfig and edit as required
+//
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = LetsConnect
+APP_DISPLAY_NAME = "Let’s Connect!"
+
+EDUVPN_CLIENT_ID = org.letsconnect-vpn.app.macos
+
+DEVELOPMENT_TEAM = <team_id>
+
+APP_ID = <app_id>
+GROUP_ID = <group_id>

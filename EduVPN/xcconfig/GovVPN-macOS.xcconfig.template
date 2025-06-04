@@ -1,0 +1,15 @@
+//
+//  Copy this to GovVPN-macOS.xcconfig and edit as required
+//
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = govVPN
+APP_DISPLAY_NAME = govVPN
+
+EDUVPN_CLIENT_ID = org.govvpn.app.macos
+
+DEVELOPMENT_TEAM = <team_id>
+
+APP_ID = <app_id>
+GROUP_ID = <group_id>

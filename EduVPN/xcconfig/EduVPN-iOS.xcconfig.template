@@ -1,0 +1,14 @@
+//
+// Copy this to EduVPN-iOS.xcconfig and edit as required
+//
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = eduVPN
+APP_DISPLAY_NAME = eduVPN
+
+EDUVPN_CLIENT_ID = org.eduvpn.app.ios
+
+DEVELOPMENT_TEAM = <team_id>
+
+APP_ID = <app_id>

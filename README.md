@@ -52,8 +52,8 @@ Only Let's Connect macOS app is implemented at present.
      3. Create an _App ID_ with an _Explicit_ _Bundle ID_, with the following _Capabilities_:
           - App Groups
           - Network Extensions
-     4. Specify the _Bundle ID_ in the appropriate `<app>.xcconfig` file under 'EduVPN/xcconfig/'.
-        See the <app>.xcconfig.template file for help.
+     4. Specify the _Bundle ID_ in the appropriate `<app>-<os>.xcconfig` file under 'EduVPN/xcconfig/'.
+        See the <app>-<os>.xcconfig.template file for help.
 
 ### Building the Let’s Connect! macOS app
 

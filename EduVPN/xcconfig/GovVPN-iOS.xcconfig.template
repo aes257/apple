@@ -1,0 +1,14 @@
+//
+// Copy this to GovVPN-iOS.xcconfig and edit as required
+//
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = govVPN
+APP_DISPLAY_NAME = govVPN
+
+EDUVPN_CLIENT_ID = org.govvpn.app.ios
+
+DEVELOPMENT_TEAM = <team_id>
+
+APP_ID = <app_id>

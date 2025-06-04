@@ -1,0 +1,15 @@
+//
+//  Copy this to EduVPN-macOS.xcconfig and edit as required
+//
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = eduVPN
+APP_DISPLAY_NAME = eduVPN
+
+EDUVPN_CLIENT_ID = org.eduvpn.app.macos
+
+DEVELOPMENT_TEAM = <team_id>
+
+APP_ID = <app_id>
+GROUP_ID = <group_id>

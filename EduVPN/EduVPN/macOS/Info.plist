@@ -3,14 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>EDUVPN_CLIENT_ID</key>
-	<string>$(EDUVPN_CLIENT_ID_MACOS)</string>
-	<key>APP_GROUP_ID</key>
-	<string>$(APP_GROUP_ID_MACOS)</string>
-	<key>KEY_GROUP_ID</key>
-	<string>$(KEY_GROUP_ID_MACOS)</string>
-	<key>CFBundleDisplayName</key>
-	<string>$(APP_DISPLAY_NAME)</string>
-	<key>LSUIElement</key>
-	<true/>
+	<string>$(EDUVPN_CLIENT_ID)</string>
+	<key>GROUP_ID</key>
+	<string>$(GROUP_ID)</string>
+	<key>TeamIdentifierPrefix</key>
+	<string>$(TeamIdentifierPrefix)</string>
 </dict>
 </plist>

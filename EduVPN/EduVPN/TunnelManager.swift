@@ -272,11 +272,18 @@ private extension TunnelManager {
     }
 
     static var appGroup: String {
-        guard let appGroup = Bundle.main.infoDictionary?["APP_GROUP_ID"] as? String else {
-            fatalError("APP_GROUP_ID is missing in Info.plist file")
+        // The group specified in com.apple.security.application-groups in our entitlements
+        #if os(macOS)
+        guard let teamIdentifierPrefix = Bundle.main.infoDictionary?["TeamIdentifierPrefix"] as? String else {
+            fatalError("TeamIdentifierPrefix is missing in Info.plist file")
         }
-        NSLog("appGroup is \(appGroup)")
-        return appGroup
+        guard let groupId = Bundle.main.infoDictionary?["GROUP_ID"] as? String else {
+            fatalError("GROUP_ID is missing in Info.plist file")
+        }
+        return "\(teamIdentifierPrefix)\(groupId)"
+        #elseif os(iOS)
+        return "group.\(appBundleId)"
+        #endif
     }
 }
 

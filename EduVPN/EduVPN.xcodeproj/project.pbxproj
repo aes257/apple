@@ -154,9 +154,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = xcconfig/EduVPN.xcconfig; sourceTree = "<group>"; };
-		6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = xcconfig/LetsConnect.xcconfig; sourceTree = "<group>"; };
-		6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = xcconfig/GovVPN.xcconfig; sourceTree = "<group>"; };
+		6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "EduVPN-iOS.xcconfig"; path = "xcconfig/EduVPN-iOS.xcconfig"; sourceTree = "<group>"; };
+		6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "EduVPN-macOS.xcconfig"; path = "xcconfig/EduVPN-macOS.xcconfig"; sourceTree = "<group>"; };
+		6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "GovVPN-iOS.xcconfig"; path = "xcconfig/GovVPN-iOS.xcconfig"; sourceTree = "<group>"; };
+		6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "GovVPN-macOS.xcconfig"; path = "xcconfig/GovVPN-macOS.xcconfig"; sourceTree = "<group>"; };
+		6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-iOS.xcconfig"; path = "xcconfig/LetsConnect-iOS.xcconfig"; sourceTree = "<group>"; };
+		6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-macOS.xcconfig"; path = "xcconfig/LetsConnect-macOS.xcconfig"; sourceTree = "<group>"; };
 		6FBA09E32D96750D00A46C53 /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FBA09E52D96750D00A46C53 /* EduVPN copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "EduVPN copy-Info.plist"; path = "/Users/roop/Projects/eduVPN/eduVPN-common-apple/EduVPN/EduVPN copy-Info.plist"; sourceTree = "<absolute>"; };
 		6FC1A4FD2D421C59005DF64E /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -287,9 +290,12 @@
 		6FC1A4F42D421C59005DF64E = {
 			isa = PBXGroup;
 			children = (
-				6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */,
-				6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */,
-				6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */,
+				6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */,
+				6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */,
+				6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */,
+				6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */,
+				6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */,
+				6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */,
 				6FC1A4FF2D421C59005DF64E /* EduVPN */,
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
@@ -838,11 +844,12 @@
 		};
 		6F2828832D759CEB00BA384F /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -858,7 +865,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -886,7 +893,7 @@
 		};
 		6F2828852D759CEB00BA384F /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -904,7 +911,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -947,7 +954,7 @@
 		};
 		6F2828882D759CEB00BA384F /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -964,7 +971,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1045,11 +1052,12 @@
 		};
 		6F28288B2D759D3700BA384F /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1065,7 +1073,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -1090,7 +1098,7 @@
 		};
 		6F28288D2D759D3700BA384F /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1108,7 +1116,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1145,7 +1153,7 @@
 		};
 		6F2828902D759D3700BA384F /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1162,7 +1170,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1249,11 +1257,12 @@
 		};
 		6F2828932D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1269,7 +1278,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -1297,7 +1306,7 @@
 		};
 		6F2828952D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1315,7 +1324,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1358,7 +1367,7 @@
 		};
 		6F2828982D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1375,7 +1384,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1456,11 +1465,12 @@
 		};
 		6F28289B2D759D6400BA384F /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -1476,7 +1486,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -1501,7 +1511,7 @@
 		};
 		6F28289D2D759D6400BA384F /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1519,7 +1529,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -1556,7 +1566,7 @@
 		};
 		6F2828A02D759D6400BA384F /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1573,7 +1583,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1628,7 +1638,7 @@
 		};
 		6FBA09DD2D96750D00A46C53 /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1658,7 +1668,7 @@
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1674,7 +1684,7 @@
 		};
 		6FBA09DE2D96750D00A46C53 /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1704,7 +1714,7 @@
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1720,7 +1730,7 @@
 		};
 		6FBA09DF2D96750D00A46C53 /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1750,7 +1760,7 @@
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1766,7 +1776,7 @@
 		};
 		6FBA09E02D96750D00A46C53 /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1797,7 +1807,7 @@
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1813,7 +1823,7 @@
 		};
 		6FBA09E12D96750D00A46C53 /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828492D75976A00BA384F /* xcconfig/GovVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1844,7 +1854,7 @@
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1860,7 +1870,7 @@
 		};
 		6FBA09E22D96750D00A46C53 /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F2828302D75957100BA384F /* xcconfig/LetsConnect.xcconfig */;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1891,7 +1901,7 @@
 					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -2021,11 +2031,12 @@
 		};
 		6FC1A50D2D421C5A005DF64E /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -2041,7 +2052,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -2053,11 +2064,12 @@
 		};
 		6FC1A50E2D421C5A005DF64E /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
@@ -2073,7 +2085,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID)";
 				PRODUCT_NAME = "$(APP_NAME)";
 				SDKROOT = macosx;
 				SUPPORTS_MACCATALYST = NO;
@@ -2085,7 +2097,7 @@
 		};
 		6FC8D1BB2D48CF8E006107CF /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -2103,7 +2115,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -2114,7 +2126,7 @@
 		};
 		6FC8D1BC2D48CF8E006107CF /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -2132,7 +2144,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_MACOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -2143,7 +2155,7 @@
 		};
 		6FC8D1FC2D48D2B5006107CF /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -2160,7 +2172,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -2172,7 +2184,7 @@
 		};
 		6FC8D1FD2D48D2B5006107CF /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6F28282C2D75955E00BA384F /* xcconfig/EduVPN.xcconfig */;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -2189,7 +2201,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
-				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_IOS).TunnelExtension";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID).TunnelExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
