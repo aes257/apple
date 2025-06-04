@@ -703,6 +703,40 @@ public class EduVPNCommon {
         }
     }
 
+    public func getDiscoveryOrganizations(searchQuery: String) async throws -> [DiscoveryOrganization] {
+        let cookie = CookieNew()
+        self.currentOperationCookie = cookie
+        return try await withCheckedThrowingContinuation { continuation in
+            backgroundQueue.async {
+                searchQuery.withCString { searchQueryCStr in
+                    let ret = DiscoOrganizationsShim(cookie, searchQueryCStr)
+                    let result = processCallResult(dataCStr: ret.r0, as: DiscoveryOrganizations.self, errorCStr: ret.r1)
+                    switch result {
+                        case .success(let organizations): continuation.resume(returning: organizations.organizationList ?? [])
+                        case .error(let error): continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+
+    public func getDiscoveryServers(searchQuery: String) async throws -> [DiscoveryServer] {
+        let cookie = CookieNew()
+        self.currentOperationCookie = cookie
+        return try await withCheckedThrowingContinuation { continuation in
+            backgroundQueue.async {
+                searchQuery.withCString { searchQueryCStr in
+                    let ret = DiscoServersShim(cookie, searchQueryCStr)
+                    let result = processCallResult(dataCStr: ret.r0, as: DiscoveryServers.self, errorCStr: ret.r1)
+                    switch result {
+                        case .success(let servers): continuation.resume(returning: servers.serverList ?? [])
+                        case .error(let error): continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+
     public func deregister() throws {
         let errorCStr = Deregister()
         let result = processCallResult(errorCStr: errorCStr)
@@ -1016,5 +1050,54 @@ extension EduVPNCommon {
                 return false
             }
         }
+    }
+
+    public struct DiscoveryOrganizations: Decodable, Equatable {
+        public let organizationList: [DiscoveryOrganization]?
+
+        enum CodingKeys: String, CodingKey {
+            case organizationList = "organization_list"
+        }
+    }
+
+    public struct DiscoveryOrganization: Decodable, Identifiable, Equatable, Sendable {
+        public let displayName: LanguageMappedString?
+        public let orgId: String
+
+        enum CodingKeys: String, CodingKey {
+            case displayName = "display_name"
+            case orgId = "org_id"
+        }
+
+        public var id: String { "disco-org-\(orgId)" }
+    }
+
+    public struct DiscoveryServers: Decodable, Equatable {
+        public let serverList: [DiscoveryServer]?
+
+        enum CodingKeys: String, CodingKey {
+            case serverList = "server_list"
+        }
+    }
+
+    public enum DiscoveryServerType: String, Decodable, Sendable {
+        case instituteAccess = "institute_access"
+        case secureInternet = "secure_internet"
+    }
+
+    public struct DiscoveryServer: Decodable, Identifiable, Equatable, Sendable {
+        public let baseURL: String
+        public let displayName: LanguageMappedString?
+        public let serverType: DiscoveryServerType
+        public let countryCode: String?
+
+        enum CodingKeys: String, CodingKey {
+            case baseURL = "base_url"
+            case displayName = "display_name"
+            case serverType = "server_type"
+            case countryCode = "country_code"
+        }
+
+        public var id: String { "disco-server-\(baseURL)" }
     }
 }

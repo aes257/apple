@@ -33,3 +33,11 @@ extern const char* SetProfileIDShim(const char* data) {
 extern void FreeStringShim(const char* addr) {
 	return FreeString((char *) addr);
 }
+
+extern struct DiscoServers_return DiscoServersShim(uintptr_t c, const char* search) {
+	return DiscoServers(c, (char *) search);
+}
+
+extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, const char* search) {
+	return DiscoOrganizations(c, (char *) search);
+}

@@ -34,4 +34,5 @@ extern const char* CookieReplyShim(uintptr_t c, const char* data);
 extern struct GetConfig_return GetConfigShim(uintptr_t c, int _type, const char* id, int pTCP, int startup);
 extern const char* SetProfileIDShim(const char* data);
 extern void FreeStringShim(const char* addr);
-
+extern struct DiscoServers_return DiscoServersShim(uintptr_t c, const char* search);
+extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, const char* search);
