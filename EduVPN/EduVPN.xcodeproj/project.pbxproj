@@ -211,6 +211,7 @@
 				"Resources/macOS/Assets-Common.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",
 				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
+				SearchServerView.swift,
 				Server.swift,
 				ServerDetailView.swift,
 				ServerDetailViewModel.swift,

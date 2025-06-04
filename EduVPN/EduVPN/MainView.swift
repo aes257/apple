@@ -98,15 +98,27 @@ struct MainView: View {
                 }
                 .navigationDestination(for: String.self) { linkName in
                     if linkName == "add" {
-                        AddServerView(
-                            eduVPNCommon: self.eduVPNCommon,
-                            dismissWith: {
-                                path.removeLast()
-                                Task {
-                                    await self.viewModel.update()
+                        if ClientConfiguration.isDiscoveryEnabled() {
+                            SearchServerView(
+                                eduVPNCommon: self.eduVPNCommon,
+                                dismissWith: {
+                                    path.removeLast()
+                                    Task {
+                                        await self.viewModel.update()
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        } else {
+                            AddServerView(
+                                eduVPNCommon: self.eduVPNCommon,
+                                dismissWith: {
+                                    path.removeLast()
+                                    Task {
+                                        await self.viewModel.update()
+                                    }
+                                }
+                            )
+                        }
                     } else if linkName.hasPrefix("server:") {
                         let servers: [EduVPNCommon.Server] = viewModel.sections
                             .map { $0.servers }

@@ -3,6 +3,8 @@
 //  EduVPN
 //
 
+import Foundation
+
 class ClientConfiguration {
     public static let supportURLString = [
         "org.eduvpn.app.macos": "https://www.eduvpn.org/",
@@ -16,4 +18,11 @@ class ClientConfiguration {
         "org.eduvpn.app.ios",
         "org.eduvpn.app.macos"
     ]
+
+    static func isDiscoveryEnabled() -> Bool {
+        guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
+            fatalError("EDUVPN_CLIENT_ID is not configured in xcconfig or Info.plist")
+        }
+        return discoveryEnabledClientIds.contains(clientId)
+    }
 }
