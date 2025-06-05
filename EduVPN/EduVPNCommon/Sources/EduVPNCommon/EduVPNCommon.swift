@@ -703,6 +703,12 @@ public class EduVPNCommon {
         }
     }
 
+    public func getDiscoveryServersAndOrganizations(searchQuery: String) async throws -> DiscoveryServersAndOrganizations {
+        let servers = try await getDiscoveryServers(searchQuery: searchQuery)
+        let organizations = try await getDiscoveryOrganizations(searchQuery: searchQuery)
+        return DiscoveryServersAndOrganizations(servers: servers, organizations: organizations)
+    }
+
     public func getDiscoveryOrganizations(searchQuery: String) async throws -> [DiscoveryOrganization] {
         let cookie = CookieNew()
         self.currentOperationCookie = cookie
@@ -1050,6 +1056,11 @@ extension EduVPNCommon {
                 return false
             }
         }
+    }
+
+    public struct DiscoveryServersAndOrganizations {
+        public let servers: [DiscoveryServer]
+        public let organizations: [DiscoveryOrganization]
     }
 
     public struct DiscoveryOrganizations: Decodable, Equatable {
