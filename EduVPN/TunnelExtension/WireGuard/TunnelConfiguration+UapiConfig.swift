@@ -1,28 +1,7 @@
 // SPDX-License-Identifier: MIT
-// Copyright © 2018-2021 WireGuard LLC. All Rights Reserved.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a copy of
-// this software and associated documentation files (the "Software"), to deal in
-// the Software without restriction, including without limitation the rights to
-// use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-// of the Software, and to permit persons to whom the Software is furnished to do
-// so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in all
-// copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
+// Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
 import Foundation
-import WireGuardKit
-
-// swiftlint:disable cyclomatic_complexity function_body_length todo
 
 extension TunnelConfiguration {
     convenience init(fromUapiConfig uapiConfig: String, basedOn base: TunnelConfiguration? = nil) throws {
@@ -160,6 +139,12 @@ extension TunnelConfiguration {
                 throw ParseError.peerHasInvalidEndpoint(endpointString)
             }
             peer.endpoint = endpoint
+        }
+        if let proxyEndpointString = attributes["proxy_endpoint"] {
+            guard let proxyEndpoint = URL(string: proxyEndpointString) else {
+                throw ParseError.peerHasInvalidProxyEndpoint(proxyEndpointString)
+            }
+            peer.proxyEndpoint = proxyEndpoint
         }
         if let persistentKeepAliveString = attributes["persistent_keepalive_interval"] {
             guard let persistentKeepAlive = UInt16(persistentKeepAliveString) else {
