@@ -11,13 +11,21 @@ struct SearchServerView: View {
         case searchField
     }
 
-    @State private var searchQuery = ""
+    enum SearchStatus {
+        case searchNotStarted
+        case searchInProgress(query: String)
+        case searchFinished(query: String)
+    }
 
     let eduVPNCommon: EduVPNCommon
     let dismissWith: () -> ()
 
+    @State private var searchQuery = ""
+    @State private var searchStatus: SearchStatus = .searchNotStarted
+    @State private var instituteAccessServers: [EduVPNCommon.DiscoveryServer] = []
+    @State private var organizations: [EduVPNCommon.DiscoveryOrganization] = []
+
     @FocusState private var focusableField: FocusableField?
-    @State private var isEditing = false
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
@@ -43,12 +51,92 @@ struct SearchServerView: View {
                     .buttonStyle(.borderless)
                     .opacity(self.searchQuery.isEmpty ? 0 : 1)
                 }
+            if case .searchInProgress = self.searchStatus {
+                ProgressView()
+                    .progressViewStyle(.circular)
+            }
             List {
+                if !instituteAccessServers.isEmpty {
+                    Section("Institute Access") {
+                        ForEach(instituteAccessServers) { server in
+                            Button(action: {
+                                print(server.baseURL)
+                            }, label: {
+                                HStack {
+                                    Text(server.displayName?.stringForCurrentLanguage() ?? "Unknown")
+                                    Spacer()
+                                }
+                                .contentShape(Rectangle())
+                            })
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                if !organizations.isEmpty {
+                    Section("Secure Internet") {
+                        ForEach(organizations) { row in
+                            Button(action: {
+                                print(row.orgId)
+                            }, label: {
+                                Text(row.displayName?.stringForCurrentLanguage() ?? "Unknown")
+                            })
+                            .buttonStyle(.plain)
+
+                        }
+                    }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color.appBackgroundColor)
             .onChange(of: searchQuery) { value in
+                Task {
+                    do {
+                        try await self.update()
+                    } catch {
+                        self.alertError = AlertError(error)
+                        self.isAlertPresented = true
+                    }
+                }
             }
         }
+        .alert(isPresented: $isAlertPresented, error: alertError)
+        .onChange(of: self.alertError) { alertError in
+            self.alertError = alertError
+            self.isAlertPresented = (alertError != nil)
+        }
+        .onAppear {
+            Task {
+                do {
+                    try await self.update()
+                } catch {
+                    self.alertError = AlertError(error)
+                    self.isAlertPresented = true
+                }
+            }
+        }
+    }
+
+    private func update() async throws {
+        let searchQuery = self.searchQuery
+        switch self.searchStatus {
+            case .searchFinished(let finishedQuery):
+                if finishedQuery == searchQuery {
+                    return
+                }
+            case .searchInProgress(let inProgressQuery):
+                if inProgressQuery != searchQuery {
+                    try await Task.sleep(for: .milliseconds(400))
+                    try await self.update()
+                }
+                return
+            case .searchNotStarted:
+                break
+        }
+
+        self.searchStatus = .searchInProgress(query: searchQuery)
+        let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(searchQuery: searchQuery)
+        self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
+        self.organizations = discoveryInfo.organizations
+        self.searchStatus = .searchFinished(query: searchQuery)
     }
 }
