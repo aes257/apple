@@ -48,14 +48,8 @@ struct AddServerView: View {
     func addServer() {
         Task {
             do {
-                if let url = URL(string: serverURL) {
-                    try await eduVPNCommon.addServer(serverType: .custom, url: url)
-                    dismissWith()
-                } else {
-                    NSLog("Error: Not a valid url: \(serverURL)")
-                    alertError = .appError("Not a valid URL: \(serverURL)")
-                    isAlertPresented = true
-                }
+                try await eduVPNCommon.addServer(serverType: .custom, serverId: serverURL)
+                dismissWith()
             } catch {
                 if let error = error as? EduVPNCommonError {
                     NSLog("Error: EduVPNCommonError: \(error.localizedDescription)")

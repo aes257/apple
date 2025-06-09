@@ -93,12 +93,11 @@ class DataMigration {
         let eduVPNCommon = await EduVPNCommon.shared
 
         for simpleServer in oldAppData.simpleServers {
-            if let url = URL(string: simpleServer.baseURLString) {
-                do {
-                    try await eduVPNCommon.addServerNonInteractively(serverType: .custom, url: url)
-                } catch {
-                    NSLog("Error while migrating \(url.absoluteString): \(error)")
-                }
+            let serverURLString = simpleServer.baseURLString
+            do {
+                try await eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
+            } catch {
+                NSLog("Error while migrating \(serverURLString): \(error)")
             }
         }
         deleteOldAppData()

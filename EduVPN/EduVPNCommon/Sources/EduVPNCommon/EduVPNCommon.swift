@@ -484,15 +484,13 @@ public class EduVPNCommon {
         }
     }
 
-    public func addServer(serverType: ServerType, url: URL) async throws {
+    public func addServer(serverType: ServerType, serverId: String) async throws {
         let cookie = CookieNew()
-        self.currentOperationCookie = cookie
-        let serverURLString = url.absoluteString
         let interfaceServerType = serverType.interfaceServerType
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
-                serverURLString.withCString { serverURLCStr in
-                    let errorCStr = AddServerShim(cookie, Int32(interfaceServerType.rawValue), serverURLCStr)
+                serverId.withCString { serverIdCStr in
+                    let errorCStr = AddServerShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr)
                     let result = processCallResult(errorCStr: errorCStr)
                     switch result {
                         case .success(_): continuation.resume(returning: ())
@@ -503,12 +501,11 @@ public class EduVPNCommon {
         }
     }
 
-    public func addServerNonInteractively(serverType: ServerType, url: URL) throws {
+    public func addServerNonInteractively(serverType: ServerType, serverId: String) throws {
         let cookie = CookieNew()
-        let serverURLString = url.absoluteString
         let interfaceServerType = serverType.interfaceServerType
-        try serverURLString.withCString { serverURLCStr in
-            let errorCStr = AddServerNonInteractiveShim(cookie, Int32(interfaceServerType.rawValue), serverURLCStr)
+        try serverId.withCString { serverIdCStr in
+            let errorCStr = AddServerNonInteractiveShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr)
             let result = processCallResult(errorCStr: errorCStr)
             switch result {
                 case .success(_): return
