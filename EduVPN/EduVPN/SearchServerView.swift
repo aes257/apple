@@ -60,7 +60,18 @@ struct SearchServerView: View {
                     Section("Institute Access") {
                         ForEach(instituteAccessServers) { server in
                             Button(action: {
-                                print(server.baseURL)
+                                Task {
+                                    do {
+                                        try await eduVPNCommon.addServer(
+                                            serverType: .instituteAccess,
+                                            serverId: server.baseURL
+                                        )
+                                        dismissWith()
+                                    } catch {
+                                        self.alertError = AlertError(error)
+                                        self.isAlertPresented = true
+                                    }
+                                }
                             }, label: {
                                 HStack {
                                     Text(server.displayName?.stringForCurrentLanguage() ?? "Unknown")
@@ -76,12 +87,22 @@ struct SearchServerView: View {
                     Section("Secure Internet") {
                         ForEach(organizations) { row in
                             Button(action: {
-                                print(row.orgId)
+                                Task {
+                                    do {
+                                        try await eduVPNCommon.addServer(
+                                            serverType: .secureInternet,
+                                            serverId: row.orgId
+                                        )
+                                        dismissWith()
+                                    } catch {
+                                        self.alertError = AlertError(error)
+                                        self.isAlertPresented = true
+                                    }
+                                }
                             }, label: {
                                 Text(row.displayName?.stringForCurrentLanguage() ?? "Unknown")
                             })
                             .buttonStyle(.plain)
-
                         }
                     }
                 }

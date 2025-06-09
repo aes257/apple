@@ -138,7 +138,6 @@ class MainViewModel: ObservableObject {
 extension MainViewModel: EduVPNCommonOAuthDelegate {
     #if os(macOS)
     nonisolated func openOAuthURL(_ url: URL) {
-        NSLog("Trying to open url \(url)")
         Task {
             await MainActor.run {
                 self.urlToOpen = url
