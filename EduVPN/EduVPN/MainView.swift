@@ -77,7 +77,7 @@ struct MainView: View {
                     } header: {
                         if viewModel.sections.count > 1 {
                             HStack(alignment: .center, spacing: 20) {
-                                Image(decorative: section.sectionHeaderImageResourceName)
+                                Image(decorative: section.serverType.sectionHeaderImageResourceName)
                                 Text(section.title)
                                     .font(.headline)
                                     .fontWeight(.medium)

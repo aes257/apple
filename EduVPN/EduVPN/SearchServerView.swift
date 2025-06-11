@@ -57,7 +57,7 @@ struct SearchServerView: View {
             }
             List {
                 if !instituteAccessServers.isEmpty {
-                    Section("Institute Access") {
+                    Section {
                         ForEach(instituteAccessServers) { server in
                             Button(action: {
                                 Task {
@@ -81,10 +81,19 @@ struct SearchServerView: View {
                             })
                             .buttonStyle(.plain)
                         }
+                    } header: {
+                        HStack(alignment: .center, spacing: 20) {
+                            Image(decorative: EduVPNCommon.ServerType.instituteAccess.sectionHeaderImageResourceName)
+                            Text(EduVPNCommon.ServerType.instituteAccess.description)
+                                .font(.headline)
+                                .fontWeight(.medium)
+                            Spacer()
+                        }
+                        .padding(.vertical, 5)
                     }
                 }
                 if !organizations.isEmpty {
-                    Section("Secure Internet") {
+                    Section {
                         ForEach(organizations) { row in
                             Button(action: {
                                 Task {
@@ -104,6 +113,15 @@ struct SearchServerView: View {
                             })
                             .buttonStyle(.plain)
                         }
+                    } header: {
+                        HStack(alignment: .center, spacing: 20) {
+                            Image(decorative: EduVPNCommon.ServerType.secureInternet.sectionHeaderImageResourceName)
+                            Text(EduVPNCommon.ServerType.secureInternet.description)
+                                .font(.headline)
+                                .fontWeight(.medium)
+                            Spacer()
+                        }
+                        .padding(.vertical, 5)
                     }
                 }
             }
@@ -159,5 +177,18 @@ struct SearchServerView: View {
         self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
         self.organizations = discoveryInfo.organizations
         self.searchStatus = .searchFinished(query: searchQuery)
+    }
+}
+
+extension EduVPNCommon.ServerType {
+    var sectionHeaderImageResourceName: String {
+        switch self {
+            case .instituteAccess:
+                return "SectionHeaderSecureInternet"
+            case .secureInternet:
+                return "SectionHeaderSecureInternet"
+            case .custom:
+                return "SectionHeaderCustomServer"
+        }
     }
 }
