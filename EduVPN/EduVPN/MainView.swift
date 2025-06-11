@@ -76,18 +76,20 @@ struct MainView: View {
                         }
                     } header: {
                         if viewModel.sections.count > 1 {
-                            HStack(spacing: 0) {
+                            HStack(alignment: .center, spacing: 20) {
                                 Image(decorative: section.sectionHeaderImageResourceName)
                                 Text(section.title)
                                     .font(.headline)
                                     .fontWeight(.medium)
                                 Spacer()
                             }
+                            .padding(.vertical, 5)
                         }
                     }
                 }
                 .scrollContentBackground(.hidden)
                 .background(Color.appBackgroundColor)
+                .listStyle(.plain)
                 .navigationDestination(for: EduVPNCommon.Server.self) { server in
                     ServerDetailView(
                         server: server,
