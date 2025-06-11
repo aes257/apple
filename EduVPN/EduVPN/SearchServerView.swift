@@ -38,7 +38,7 @@ struct SearchServerView: View {
     var body: some View {
         VStack {
             TextField(text: $searchQuery, prompt: Text("Search for your institute..."), label: {})
-                .padding()
+                .padding([.top, .leading, .trailing])
                 .focused($focusedField, equals: .searchField)
                 .textFieldStyle(.roundedBorder)
                 .overlay(alignment: .trailing) {
@@ -48,13 +48,18 @@ struct SearchServerView: View {
                         Image(systemName: "multiply.circle.fill")
                             .padding(.trailing, 20)
                     }
+                    .padding(.top)
                     .buttonStyle(.borderless)
                     .opacity(self.searchQuery.isEmpty ? 0 : 1)
                 }
-            if case .searchInProgress = self.searchStatus {
-                ProgressView()
-                    .progressViewStyle(.circular)
+            VStack(spacing: 0) {
+                if case .searchInProgress = self.searchStatus {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .controlSize(.small)
+                }
             }
+            .frame(height: 15)
             List {
                 if !instituteAccessServers.isEmpty {
                     Section {
@@ -166,7 +171,7 @@ struct SearchServerView: View {
                 }
             case .searchInProgress(let inProgressQuery):
                 if inProgressQuery != searchQuery {
-                    try await Task.sleep(for: .milliseconds(400))
+                    try await Task.sleep(for: .milliseconds(200))
                     try await self.update()
                 }
                 return
