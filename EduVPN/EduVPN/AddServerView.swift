@@ -16,7 +16,7 @@ struct AddServerView: View {
     let eduVPNCommon: EduVPNCommon
     let dismissWith: () -> ()
 
-    @FocusState private var focusableField: FocusableField?
+    @FocusState private var focusedField: FocusableField?
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
@@ -30,7 +30,7 @@ struct AddServerView: View {
         VStack {
             Image("AddServerTopImage")
             TextField("Server URL", text: $serverURL)
-                .focused($focusableField, equals: .serverURLString)
+                .focused($focusedField, equals: .serverURLString)
                 .onSubmit {
                     addServer()
                 }
@@ -40,7 +40,7 @@ struct AddServerView: View {
             }
         }
         .onAppear {
-            focusableField = .serverURLString
+            focusedField = .serverURLString
         }
         .alert(isPresented: $isAlertPresented, error: alertError)
     }
