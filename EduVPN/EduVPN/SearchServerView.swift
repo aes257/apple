@@ -25,7 +25,7 @@ struct SearchServerView: View {
     @State private var instituteAccessServers: [EduVPNCommon.DiscoveryServer] = []
     @State private var organizations: [EduVPNCommon.DiscoveryOrganization] = []
 
-    @FocusState private var focusableField: FocusableField?
+    @FocusState private var focusedField: FocusableField?
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
@@ -39,7 +39,7 @@ struct SearchServerView: View {
         VStack {
             TextField(text: $searchQuery, prompt: Text("Search for your institute..."), label: {})
                 .padding()
-                .focused($focusableField, equals: .searchField)
+                .focused($focusedField, equals: .searchField)
                 .textFieldStyle(.roundedBorder)
                 .overlay(alignment: .trailing) {
                     Button {
@@ -127,16 +127,6 @@ struct SearchServerView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.appBackgroundColor)
-            .onChange(of: searchQuery) { value in
-                Task {
-                    do {
-                        try await self.update()
-                    } catch {
-                        self.alertError = AlertError(error)
-                        self.isAlertPresented = true
-                    }
-                }
-            }
         }
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: self.alertError) { alertError in
@@ -144,6 +134,18 @@ struct SearchServerView: View {
             self.isAlertPresented = (alertError != nil)
         }
         .onAppear {
+            Task {
+                try await Task.sleep(for: .milliseconds(200))
+                focusedField = .searchField
+                do {
+                    try await self.update()
+                } catch {
+                    self.alertError = AlertError(error)
+                    self.isAlertPresented = true
+                }
+            }
+        }
+        .onChange(of: searchQuery) { value in
             Task {
                 do {
                     try await self.update()
