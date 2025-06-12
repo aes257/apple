@@ -21,6 +21,7 @@ struct SearchServerView: View {
     @State private var searchStatus: SearchStatus = .searchNotStarted
     @State private var instituteAccessServers: [EduVPNCommon.DiscoveryServer] = []
     @State private var organizations: [EduVPNCommon.DiscoveryOrganization] = []
+    @State private var customServer: String?
 
     @FocusState private var isSearchFieldFocused: Bool
     @State private var isWaitingForUserToTapOnSearchField: Bool
@@ -155,6 +156,36 @@ struct SearchServerView: View {
                         .padding(.vertical, 5)
                     }
                 }
+                if let customServer = self.customServer {
+                    Section {
+                        Button(action: {
+                            Task {
+                                do {
+                                    try await eduVPNCommon.addServer(
+                                        serverType: .custom,
+                                        serverId: customServer
+                                    )
+                                    dismissWith()
+                                } catch {
+                                    self.alertError = AlertError(error)
+                                    self.isAlertPresented = true
+                                }
+                            }
+                        }, label: {
+                            Text(customServer)
+                        })
+                        .buttonStyle(.plain)
+                    } header: {
+                        HStack(alignment: .center, spacing: 20) {
+                            Image(decorative: EduVPNCommon.ServerType.custom.sectionHeaderImageResourceName)
+                            Text(EduVPNCommon.ServerType.custom.description)
+                                .font(.headline)
+                                .fontWeight(.medium)
+                            Spacer()
+                        }
+                        .padding(.vertical, 5)
+                    }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color.appBackgroundColor)
@@ -205,6 +236,9 @@ struct SearchServerView: View {
             )
             self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
             self.organizations = discoveryInfo.organizations
+            if searchQuery.count(where: { $0 == "."}) >= 2 {
+                self.customServer = searchQuery
+            }
             self.searchStatus = .searchFinished(query: searchQuery)
         } catch {
             self.searchStatus = .searchErrored
