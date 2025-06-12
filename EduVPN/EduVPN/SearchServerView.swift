@@ -7,14 +7,11 @@ import EduVPNCommon
 import SwiftUI
 
 struct SearchServerView: View {
-    private enum FocusableField {
-        case searchField
-    }
-
     private enum SearchStatus {
         case searchNotStarted
         case searchInProgress(query: String)
         case searchFinished(query: String)
+        case searchErrored
     }
 
     let eduVPNCommon: EduVPNCommon
@@ -25,13 +22,14 @@ struct SearchServerView: View {
     @State private var instituteAccessServers: [EduVPNCommon.DiscoveryServer] = []
     @State private var organizations: [EduVPNCommon.DiscoveryOrganization] = []
 
-    @FocusState private var focusedField: FocusableField?
+    @FocusState private var isSearchFieldFocused: Bool
+    @State private var isWaitingForUserToTapOnSearchField: Bool
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
-    private var isAnyServerAdded: Bool
-    private var isSecureInternetServerAdded: Bool
+    private let isAnyServerAdded: Bool
+    private let isSecureInternetServerAdded: Bool
 
     init(eduVPNCommon: EduVPNCommon,
          isAnyServerAdded: Bool,
@@ -41,13 +39,24 @@ struct SearchServerView: View {
         self.dismissWith = dismissWith
         self.isAnyServerAdded = isAnyServerAdded
         self.isSecureInternetServerAdded = isSecureInternetServerAdded
+        self.isWaitingForUserToTapOnSearchField = !isAnyServerAdded
     }
 
     var body: some View {
         VStack {
+            VStack {
+                Spacer()
+                Image(decorative: "SearchScreenTopImage")
+                Text("Find your institute")
+                    .font(.headline)
+                    .fontWeight(.bold)
+                Spacer()
+            }
+            .frame(height: isWaitingForUserToTapOnSearchField ? 200 : 0)
+            .opacity(isWaitingForUserToTapOnSearchField ? 1 : 0)
             TextField(text: $searchQuery, prompt: Text("Search for your institute..."), label: {})
                 .padding([.top, .leading, .trailing])
-                .focused($focusedField, equals: .searchField)
+                .focused($isSearchFieldFocused)
                 .textFieldStyle(.roundedBorder)
                 .overlay(alignment: .trailing) {
                     Button {
@@ -59,6 +68,15 @@ struct SearchServerView: View {
                     .padding(.top)
                     .buttonStyle(.borderless)
                     .opacity(self.searchQuery.isEmpty ? 0 : 1)
+                }
+                .onChange(of: isSearchFieldFocused) { isSearchFieldFocused in
+                    if isSearchFieldFocused && isWaitingForUserToTapOnSearchField {
+                        Task {
+                            try await Task.sleep(for: .milliseconds(200))
+                            isWaitingForUserToTapOnSearchField = false
+                            await self.update()
+                        }
+                    }
                 }
             VStack(spacing: 0) {
                 if case .searchInProgress = self.searchStatus {
@@ -147,30 +165,22 @@ struct SearchServerView: View {
             self.isAlertPresented = (alertError != nil)
         }
         .onAppear {
-            Task {
-                try await Task.sleep(for: .milliseconds(200))
-                focusedField = .searchField
-                do {
-                    try await self.update()
-                } catch {
-                    self.alertError = AlertError(error)
-                    self.isAlertPresented = true
+            if !isWaitingForUserToTapOnSearchField {
+                Task {
+                    try await Task.sleep(for: .milliseconds(200))
+                    isSearchFieldFocused = true
+                    await self.update()
                 }
             }
         }
         .onChange(of: searchQuery) { value in
             Task {
-                do {
-                    try await self.update()
-                } catch {
-                    self.alertError = AlertError(error)
-                    self.isAlertPresented = true
-                }
+                await self.update()
             }
         }
     }
 
-    private func update() async throws {
+    private func update() async {
         let searchQuery = self.searchQuery
         switch self.searchStatus {
             case .searchFinished(let finishedQuery):
@@ -179,22 +189,28 @@ struct SearchServerView: View {
                 }
             case .searchInProgress(let inProgressQuery):
                 if inProgressQuery != searchQuery {
-                    try await Task.sleep(for: .milliseconds(200))
-                    try await self.update()
+                    try? await Task.sleep(for: .milliseconds(200))
+                    await self.update()
                 }
                 return
-            case .searchNotStarted:
+            case .searchNotStarted, .searchErrored:
                 break
         }
 
         self.searchStatus = .searchInProgress(query: searchQuery)
-        let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
-            searchQuery: searchQuery,
-            isSecureInternetServerAdded: self.isSecureInternetServerAdded
-        )
-        self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
-        self.organizations = discoveryInfo.organizations
-        self.searchStatus = .searchFinished(query: searchQuery)
+        do {
+            let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
+                searchQuery: searchQuery,
+                isSecureInternetServerAdded: self.isSecureInternetServerAdded
+            )
+            self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
+            self.organizations = discoveryInfo.organizations
+            self.searchStatus = .searchFinished(query: searchQuery)
+        } catch {
+            self.searchStatus = .searchErrored
+            self.alertError = AlertError(error)
+            self.isAlertPresented = true
+        }
     }
 }
 
