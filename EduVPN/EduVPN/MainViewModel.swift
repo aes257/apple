@@ -17,6 +17,8 @@ class MainViewModel: ObservableObject {
     }
 
     @Published var sections: [Section] = []
+    @Published var hasServers: Bool = false
+    @Published var hasSecureInternetServer: Bool = false
     @Published var isTunnelManagerInitialized: Bool = false
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
@@ -110,6 +112,8 @@ class MainViewModel: ObservableObject {
             #endif
 
             self.sections = sections
+            self.hasServers = !sections.isEmpty
+            self.hasSecureInternetServer = (secureInternetServer != nil)
         } catch {
             self.alertError = AlertError(error)
         }

@@ -103,6 +103,8 @@ struct MainView: View {
                         if ClientConfiguration.isDiscoveryEnabled() {
                             SearchServerView(
                                 eduVPNCommon: self.eduVPNCommon,
+                                isAnyServerAdded: self.viewModel.hasServers,
+                                isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
                                 dismissWith: {
                                     path.removeLast()
                                     Task {

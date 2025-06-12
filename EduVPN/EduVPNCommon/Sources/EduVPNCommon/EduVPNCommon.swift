@@ -700,9 +700,12 @@ public class EduVPNCommon {
         }
     }
 
-    public func getDiscoveryServersAndOrganizations(searchQuery: String) async throws -> DiscoveryServersAndOrganizations {
+    public func getDiscoveryServersAndOrganizations(searchQuery: String, isSecureInternetServerAdded: Bool) async throws -> DiscoveryServersAndOrganizations {
         let servers = try await getDiscoveryServers(searchQuery: searchQuery)
-        let organizations = try await getDiscoveryOrganizations(searchQuery: searchQuery)
+        var organizations: [DiscoveryOrganization] = []
+        if !isSecureInternetServerAdded {
+            organizations = try await getDiscoveryOrganizations(searchQuery: searchQuery)
+        }
         return DiscoveryServersAndOrganizations(servers: servers, organizations: organizations)
     }
 

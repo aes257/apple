@@ -7,11 +7,11 @@ import EduVPNCommon
 import SwiftUI
 
 struct SearchServerView: View {
-    enum FocusableField {
+    private enum FocusableField {
         case searchField
     }
 
-    enum SearchStatus {
+    private enum SearchStatus {
         case searchNotStarted
         case searchInProgress(query: String)
         case searchFinished(query: String)
@@ -30,9 +30,17 @@ struct SearchServerView: View {
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
-    init(eduVPNCommon: EduVPNCommon, dismissWith: @escaping () -> ()) {
+    private var isAnyServerAdded: Bool
+    private var isSecureInternetServerAdded: Bool
+
+    init(eduVPNCommon: EduVPNCommon,
+         isAnyServerAdded: Bool,
+         isSecureInternetServerAdded: Bool,
+         dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
         self.dismissWith = dismissWith
+        self.isAnyServerAdded = isAnyServerAdded
+        self.isSecureInternetServerAdded = isSecureInternetServerAdded
     }
 
     var body: some View {
@@ -180,7 +188,10 @@ struct SearchServerView: View {
         }
 
         self.searchStatus = .searchInProgress(query: searchQuery)
-        let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(searchQuery: searchQuery)
+        let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
+            searchQuery: searchQuery,
+            isSecureInternetServerAdded: self.isSecureInternetServerAdded
+        )
         self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
         self.organizations = discoveryInfo.organizations
         self.searchStatus = .searchFinished(query: searchQuery)
