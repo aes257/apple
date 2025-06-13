@@ -25,6 +25,7 @@ struct SearchServerView: View {
 
     @FocusState private var isSearchFieldFocused: Bool
     @State private var isWaitingForUserToTapOnSearchField: Bool
+    @State private var isAddingServer: Bool = false
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
@@ -92,16 +93,18 @@ struct SearchServerView: View {
                     Section {
                         ForEach(instituteAccessServers) { server in
                             Button(action: {
-                                Task {
-                                    do {
-                                        try await eduVPNCommon.addServer(
-                                            serverType: .instituteAccess,
-                                            serverId: server.baseURL
-                                        )
-                                        dismissWith()
-                                    } catch {
-                                        self.alertError = AlertError(error)
-                                        self.isAlertPresented = true
+                                if !isAddingServer {
+                                    Task {
+                                        do {
+                                            try await eduVPNCommon.addServer(
+                                                serverType: .instituteAccess,
+                                                serverId: server.baseURL
+                                            )
+                                            dismissWith()
+                                        } catch {
+                                            self.alertError = AlertError(error)
+                                            self.isAlertPresented = true
+                                        }
                                     }
                                 }
                             }, label: {
@@ -128,16 +131,18 @@ struct SearchServerView: View {
                     Section {
                         ForEach(organizations) { row in
                             Button(action: {
-                                Task {
-                                    do {
-                                        try await eduVPNCommon.addServer(
-                                            serverType: .secureInternet,
-                                            serverId: row.orgId
-                                        )
-                                        dismissWith()
-                                    } catch {
-                                        self.alertError = AlertError(error)
-                                        self.isAlertPresented = true
+                                if !isAddingServer {
+                                    Task {
+                                        do {
+                                            try await eduVPNCommon.addServer(
+                                                serverType: .secureInternet,
+                                                serverId: row.orgId
+                                            )
+                                            dismissWith()
+                                        } catch {
+                                            self.alertError = AlertError(error)
+                                            self.isAlertPresented = true
+                                        }
                                     }
                                 }
                             }, label: {
@@ -159,16 +164,18 @@ struct SearchServerView: View {
                 if let customServer = self.customServer {
                     Section {
                         Button(action: {
-                            Task {
-                                do {
-                                    try await eduVPNCommon.addServer(
-                                        serverType: .custom,
-                                        serverId: customServer
-                                    )
-                                    dismissWith()
-                                } catch {
-                                    self.alertError = AlertError(error)
-                                    self.isAlertPresented = true
+                            if !isAddingServer {
+                                Task {
+                                    do {
+                                        try await eduVPNCommon.addServer(
+                                            serverType: .custom,
+                                            serverId: customServer
+                                        )
+                                        dismissWith()
+                                    } catch {
+                                        self.alertError = AlertError(error)
+                                        self.isAlertPresented = true
+                                    }
                                 }
                             }
                         }, label: {

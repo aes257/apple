@@ -20,6 +20,7 @@ struct AddServerView: View {
     @FocusState private var focusedField: FocusableField?
 
     @State private var isServerURLValid: Bool = false
+    @State private var isAddingServer: Bool = false
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
@@ -38,17 +39,17 @@ struct AddServerView: View {
             TextField("Server URL", text: $serverURL)
                 .focused($focusedField, equals: .serverURLString)
                 .onSubmit {
-                    if isServerURLValid {
+                    if isServerURLValid && !isAddingServer {
                         addServer()
                     }
                 }
                 .padding()
             Button("Add Server") {
-                if isServerURLValid {
+                if isServerURLValid && !isAddingServer {
                     addServer()
                 }
             }
-            .disabled(!isServerURLValid)
+            .disabled(!isServerURLValid || isAddingServer)
         }
         .navigationBarBackButtonHidden(!isAnyServerAdded)
         .onAppear {
@@ -61,11 +62,14 @@ struct AddServerView: View {
     }
 
     func addServer() {
+        self.isAddingServer = true
         Task {
             do {
                 try await eduVPNCommon.addServer(serverType: .custom, serverId: serverURL)
                 dismissWith()
+                self.isAddingServer = false
             } catch {
+                self.isAddingServer = false
                 if let error = error as? EduVPNCommonError {
                     NSLog("Error: EduVPNCommonError: \(error.localizedDescription)")
                     alertError = .eduVPNCommonError(error)
