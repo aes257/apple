@@ -147,6 +147,8 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                         await serverDelegate.errorWhenHandlingStateTransition(error: error)
                 }
             }
+        case StateAskLocation:
+            fatalError("StateAskLocation is not handled")
         default:
             break
         }
