@@ -678,6 +678,7 @@ public class EduVPNCommon {
             }
         } else {
             NSLog("cancelAuthenticatingOperation: No cookie found to cancel")
+            self.setIsAuthInProgress(false)
         }
     }
 
