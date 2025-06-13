@@ -23,6 +23,15 @@ enum AlertError: LocalizedError, Equatable {
         }
     }
 
+    var shouldShowToUser: Bool {
+        switch self {
+            case .eduVPNCommonError(let error):
+                return !error.isIgnorable
+            default:
+                return true
+        }
+    }
+
     var failureReason: String? {
         switch self {
             case .appError(let reason):

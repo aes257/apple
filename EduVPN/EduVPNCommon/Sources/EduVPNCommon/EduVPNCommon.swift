@@ -25,6 +25,15 @@ public enum EduVPNCommonError: Error, Equatable {
                 return "Unknown server type '\(type)'"
         }
     }
+
+    public var isIgnorable: Bool {
+        switch self {
+            case .libeduvpncommonError(let error):
+                return error.isMiscellaneous
+            default:
+                return false
+        }
+    }
 }
 
 private enum EduVPNCommonCallResult<T> {

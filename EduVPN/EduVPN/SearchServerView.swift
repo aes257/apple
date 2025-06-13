@@ -103,7 +103,7 @@ struct SearchServerView: View {
                                             dismissWith()
                                         } catch {
                                             self.alertError = AlertError(error)
-                                            self.isAlertPresented = true
+                                            self.isAlertPresented = alertError?.shouldShowToUser ?? false
                                         }
                                     }
                                 }
@@ -141,7 +141,7 @@ struct SearchServerView: View {
                                             dismissWith()
                                         } catch {
                                             self.alertError = AlertError(error)
-                                            self.isAlertPresented = true
+                                            self.isAlertPresented = alertError?.shouldShowToUser ?? false
                                         }
                                     }
                                 }
@@ -174,7 +174,7 @@ struct SearchServerView: View {
                                         dismissWith()
                                     } catch {
                                         self.alertError = AlertError(error)
-                                        self.isAlertPresented = true
+                                        self.isAlertPresented = alertError?.shouldShowToUser ?? false
                                     }
                                 }
                             }
@@ -251,7 +251,7 @@ struct SearchServerView: View {
         } catch {
             self.searchStatus = .searchErrored
             self.alertError = AlertError(error)
-            self.isAlertPresented = true
+            self.isAlertPresented = alertError?.shouldShowToUser ?? false
         }
     }
 }

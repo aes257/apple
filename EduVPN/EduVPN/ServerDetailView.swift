@@ -127,7 +127,7 @@ struct ServerDetailView: View {
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
             self.alertError = alertError
-            self.isAlertPresented = (alertError != nil)
+            self.isAlertPresented = alertError?.shouldShowToUser ?? false
         }
         .alert(isPresented: viewModel.notificationManager.$shouldShowNotificationPrePromptAlert) {
             Alert(

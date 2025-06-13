@@ -73,7 +73,7 @@ struct AddServerView: View {
                 if let error = error as? EduVPNCommonError {
                     NSLog("Error: EduVPNCommonError: \(error.localizedDescription)")
                     alertError = .eduVPNCommonError(error)
-                    isAlertPresented = true
+                    isAlertPresented = alertError?.shouldShowToUser ?? false
                 } else {
                     NSLog("Error: Unexpected error: \(error)")
                 }
