@@ -92,6 +92,16 @@ class DataMigration {
         guard let oldAppData = readOldAppData() else { return }
         let eduVPNCommon = await EduVPNCommon.shared
 
+        if ClientConfiguration.isDiscoveryEnabled() {
+            if let oldSecureInternetServer = oldAppData.secureInternetServer {
+                do {
+                    try await eduVPNCommon.addServerNonInteractively(serverType: .secureInternet, serverId: oldSecureInternetServer.orgId)
+                } catch {
+                    NSLog("Error while migrating \(oldSecureInternetServer.apiBaseURLString) with orgId \(oldSecureInternetServer.orgId): \(error)")
+                }
+            }
+        }
+
         for simpleServer in oldAppData.simpleServers {
             let serverURLString = simpleServer.baseURLString
             do {
