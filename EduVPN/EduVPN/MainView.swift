@@ -115,6 +115,7 @@ struct MainView: View {
                         } else {
                             AddServerView(
                                 eduVPNCommon: self.eduVPNCommon,
+                                isAnyServerAdded: viewModel.hasServers,
                                 dismissWith: {
                                     path.removeLast()
                                     Task {
@@ -155,6 +156,12 @@ struct MainView: View {
                 if let value = value {
                     // VPN is on at app launch -- push the server detail view
                     path.append(value)
+                }
+            }
+            .onChange(of: viewModel.shouldAutoPushAddServer) { value in
+                if value {
+                    path.append("add")
+                    viewModel.shouldAutoPushAddServer = false
                 }
             }
             #if os(macOS)

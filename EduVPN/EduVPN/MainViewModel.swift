@@ -18,6 +18,7 @@ class MainViewModel: ObservableObject {
 
     @Published var sections: [Section] = []
     @Published var hasServers: Bool = false
+    @Published var shouldAutoPushAddServer: Bool = false
     @Published var hasSecureInternetServer: Bool = false
     @Published var isTunnelManagerInitialized: Bool = false
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
@@ -41,6 +42,9 @@ class MainViewModel: ObservableObject {
                 try await DataMigration.migrate()
             }
             await self.update()
+            if !self.hasServers {
+                self.shouldAutoPushAddServer = true
+            }
         }
     }
 
@@ -122,6 +126,12 @@ class MainViewModel: ObservableObject {
     func removeServer(server: EduVPNCommon.Server) {
         do {
             try eduVPNCommon.removeServer(server: server)
+            Task {
+                await update()
+                if !self.hasServers {
+                    self.shouldAutoPushAddServer = true
+                }
+            }
         } catch {
             self.alertError = AlertError(error)
         }

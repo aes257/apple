@@ -14,6 +14,7 @@ struct AddServerView: View {
     @State private var serverURL = ""
 
     let eduVPNCommon: EduVPNCommon
+    private let isAnyServerAdded: Bool
     let dismissWith: () -> ()
 
     @FocusState private var focusedField: FocusableField?
@@ -21,8 +22,11 @@ struct AddServerView: View {
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
-    init(eduVPNCommon: EduVPNCommon, dismissWith: @escaping () -> ()) {
+    init(eduVPNCommon: EduVPNCommon,
+         isAnyServerAdded: Bool,
+         dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
+        self.isAnyServerAdded = isAnyServerAdded
         self.dismissWith = dismissWith
     }
 
@@ -39,6 +43,7 @@ struct AddServerView: View {
                 addServer()
             }
         }
+        .navigationBarBackButtonHidden(!isAnyServerAdded)
         .onAppear {
             focusedField = .serverURLString
         }
