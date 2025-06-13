@@ -19,6 +19,8 @@ struct AddServerView: View {
 
     @FocusState private var focusedField: FocusableField?
 
+    @State private var isServerURLValid: Bool = false
+
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
@@ -36,16 +38,24 @@ struct AddServerView: View {
             TextField("Server URL", text: $serverURL)
                 .focused($focusedField, equals: .serverURLString)
                 .onSubmit {
-                    addServer()
+                    if isServerURLValid {
+                        addServer()
+                    }
                 }
                 .padding()
             Button("Add Server") {
-                addServer()
+                if isServerURLValid {
+                    addServer()
+                }
             }
+            .disabled(!isServerURLValid)
         }
         .navigationBarBackButtonHidden(!isAnyServerAdded)
         .onAppear {
             focusedField = .serverURLString
+        }
+        .onChange(of: serverURL) { value in
+            self.isServerURLValid = (serverURL.count(where: { $0 == "."}) >= 2)
         }
         .alert(isPresented: $isAlertPresented, error: alertError)
     }
