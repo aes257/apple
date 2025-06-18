@@ -41,3 +41,7 @@ extern struct DiscoServers_return DiscoServersShim(uintptr_t c, const char* sear
 extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, const char* search) {
 	return DiscoOrganizations(c, (char *) search);
 }
+
+extern const char* SetSecureLocationShim(const char* orgID, const char* cc) {
+	return SetSecureLocation((char *) orgID, (char *) cc);
+}

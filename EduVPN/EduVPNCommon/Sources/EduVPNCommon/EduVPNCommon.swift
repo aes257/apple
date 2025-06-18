@@ -764,6 +764,19 @@ public class EduVPNCommon {
         }
     }
 
+    public func setSecureInternetLocation(location: String, orgId: String) throws {
+        try location.withCString { locationCStr in
+            try orgId.withCString { orgIdCStr in
+                let ret = SetSecureLocationShim(orgIdCStr, locationCStr)
+                let result = processCallResult(errorCStr: ret)
+                switch result {
+                    case .success(_): return
+                    case .error(let error): throw error
+                }
+            }
+        }
+    }
+
     fileprivate func setIsAuthInProgress(_ isAuthInProgress: Bool) {
         self.isAuthInProgress = isAuthInProgress
         if isAuthInProgress {
