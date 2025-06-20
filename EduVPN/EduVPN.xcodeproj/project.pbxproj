@@ -194,31 +194,13 @@
 		6FBA09E42D96750D00A46C53 /* Exceptions for "EduVPN" folder in "EduVPN-iOS" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				AddServerView.swift,
-				AlertError.swift,
-				AppDataRemover.swift,
-				AppDelegate.swift,
 				Assets.xcassets,
-				ConnectionInfoHelper.swift,
-				DataMigration.swift,
-				EduVPNApp.swift,
 				iOS/Info.plist,
 				macOS/Info.plist,
-				MainView.swift,
-				MainViewModel.swift,
-				NotificationManager.swift,
 				"Preview Content/Preview Assets.xcassets",
 				"Resources/macOS/Assets-Common.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",
 				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
-				SearchServerView.swift,
-				Server.swift,
-				ServerDetailView.swift,
-				ServerDetailViewModel.swift,
-				SettingsView.swift,
-				StatusMenu.swift,
-				TunnelManager.swift,
-				UserDefaultsKeys.swift,
 			);
 			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
 		};

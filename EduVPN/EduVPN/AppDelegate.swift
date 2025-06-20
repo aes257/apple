@@ -3,7 +3,10 @@
 //  EduVPN
 //
 
+#if os(macOS)
 import AppKit
+#endif
+
 import EduVPNCommon
 import SwiftUI
 

@@ -9,23 +9,23 @@ import SwiftUI
 
 @main
 struct EduVPNApp: App {
+    #if os(macOS)
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
+    #endif
 
     var body: some Scene {
+        #if os(macOS)
         Window(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN", id: "mainWindow") {
             MainView(eduVPNCommon: EduVPNCommon.shared)
                 .onChange(of: showInDock) { showInDock in
                     appDelegate.setShowInDock(enabled: showInDock)
                 }
         }
-        #if os(macOS)
         .defaultSize(width: 360, height: 480)
         .windowToolbarStyle(.unified(showsTitle: false))
-        #endif
-        #if os(macOS)
         MenuBarExtra(
             isInserted: $showInStatusBar,
             content: {
@@ -36,9 +36,16 @@ struct EduVPNApp: App {
             }
         )
         #endif
+
+        #if os(iOS)
+        WindowGroup {
+            MainView(eduVPNCommon: EduVPNCommon.shared)
+        }
+        #endif
     }
 }
 
+#if os(macOS)
 struct StatusMenuImage: View {
     @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
     @ObservedObject var menuBridge = MenuBridge.shared
@@ -47,3 +54,4 @@ struct StatusMenuImage: View {
         Image("StatusItem\(isStatusItemInColor ? "Color" : "Grayscale")\(menuBridge.activeServerState.statusImageResourceSuffix)")
     }
 }
+#endif

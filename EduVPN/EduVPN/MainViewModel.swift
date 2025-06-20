@@ -3,6 +3,10 @@
 //  EduVPN
 //
 
+#if os(iOS)
+import AuthenticationServices
+#endif
+
 import EduVPNCommon
 import SwiftUI
 
@@ -30,6 +34,11 @@ class MainViewModel: ObservableObject {
     @Published var selectedSecureInternetCountryCode: String? = nil
 
     @Published var alertError: AlertError? = nil
+
+    #if os(iOS)
+    let presentationContextProvider = ASWebAuthenticationPresentationContextProvider()
+    @State var webAuthSession: ASWebAuthenticationSession?
+    #endif
 
     let eduVPNCommon: EduVPNCommon
     var tunnelManager: TunnelManager? = nil
@@ -184,7 +193,11 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
                     if let error = error {
                         continuation.resume(throwing: error)
                     } else {
-                        continuation.resume(returning: url)
+                        if let url = url {
+                            continuation.resume(returning: url)
+                        } else {
+                            fatalError("Empty URL from ASWebAuthenticationSession") // FIXME
+                        }
                     }
                 }
                 webAuthSession.presentationContextProvider = self.presentationContextProvider

@@ -15,10 +15,12 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey.rawValue) private var forceTCP = false
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue) private var shouldNotify = false
 
+    #if os(macOS)
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
     @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
+    #endif
 
     @State private var isForceTCPPopoverShown: Bool = false
     @State private var isShouldNotifyPopoverShown: Bool = false
@@ -113,6 +115,7 @@ struct SettingsView: View {
                         showEduVPNCommonLog()
                     }
                 }
+                #if os(macOS)
                 Divider()
                     .padding(.vertical, 5)
                 HStack {
@@ -124,6 +127,7 @@ struct SettingsView: View {
                 }
                 Toggle("Show in dock", isOn: $showInDock)
                 // Toggle("Launch at login", isOn: $launchAtLogin)
+                #endif
                 Divider()
                     .padding(.vertical, 5)
                 VStack(alignment: .leading) {
@@ -183,6 +187,7 @@ struct SettingsView: View {
     }
 
     private func showLog(_ log: String?, tempFileName: String) {
+        #if os(macOS)
         let fileManager = FileManager.default
         guard let documentDir = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
             isLogUnavailableAlertShown = true
@@ -201,5 +206,8 @@ struct SettingsView: View {
             NSLog("Error: \(error)")
         }
         NSWorkspace.shared.open(logPath)
+        #elseif os(iOS)
+        print("Unimplemented") // FIXME
+        #endif
     }
 }

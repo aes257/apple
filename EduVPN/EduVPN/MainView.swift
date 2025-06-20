@@ -12,14 +12,10 @@ import SwiftUI
 struct MainView: View {
     let eduVPNCommon = EduVPNCommon.shared
 
-    #if os(macOS)
     @Environment(\.openURL) private var openURL
-    @ObservedObject var menuBridge = MenuBridge.shared
-    #endif
 
-    #if os(iOS)
-    let presentationContextProvider = ASWebAuthenticationPresentationContextProvider()
-    @State var webAuthSession: ASWebAuthenticationSession?
+    #if os(macOS)
+    @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
     @StateObject var viewModel: MainViewModel
