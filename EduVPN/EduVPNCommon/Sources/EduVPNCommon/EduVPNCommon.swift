@@ -126,11 +126,23 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                 delegate.openOAuthURL(url)
             }
             #elseif os(iOS)
-            if let contextString = contextString,
-               let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self),
-               let oAuthURL = parsedData.oAuthURL,
-               let callbackURL = await delegate.openOAuthURL(oAuthURL) {
-                await eduVPNCommon.cookieReply(cookie: parsedData.cookie, reply: callbackURL.absoluteString)
+            if let contextString = contextString {
+                guard let serverDelegate = await eduVPNCommon.serverDelegate else {
+                    fatalError("serverDelegate is not set")
+                }
+                let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self)
+                switch parsedData {
+                    case .success(let oAuthStartedData):
+                        if let oAuthURL = oAuthStartedData.oAuthURL,
+                           let callbackURL = await delegate.openOAuthURL(oAuthURL) {
+                            try await eduVPNCommon.cookieReply(
+                                cookie: oAuthStartedData.cookie,
+                                reply: callbackURL.absoluteString
+                            )
+                        }
+                    case .error(let error):
+                        await serverDelegate.errorWhenHandlingStateTransition(error: error)
+                }
             }
             #endif
         case StateAskProfile:

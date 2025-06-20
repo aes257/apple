@@ -202,6 +202,7 @@
 				ConnectionInfoHelper.swift,
 				DataMigration.swift,
 				EduVPNApp.swift,
+				iOS/Info.plist,
 				macOS/Info.plist,
 				MainView.swift,
 				MainViewModel.swift,
