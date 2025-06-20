@@ -161,7 +161,6 @@
 		6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-iOS.xcconfig"; path = "xcconfig/LetsConnect-iOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-macOS.xcconfig"; path = "xcconfig/LetsConnect-macOS.xcconfig"; sourceTree = "<group>"; };
 		6FBA09E32D96750D00A46C53 /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		6FBA09E52D96750D00A46C53 /* EduVPN copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "EduVPN copy-Info.plist"; path = "/Users/roop/Projects/eduVPN/eduVPN-common-apple/EduVPN/EduVPN copy-Info.plist"; sourceTree = "<absolute>"; };
 		6FC1A4FD2D421C59005DF64E /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
@@ -301,7 +300,6 @@
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
 				6FC8D1AF2D48CF8E006107CF /* Frameworks */,
-				6FBA09E52D96750D00A46C53 /* EduVPN copy-Info.plist */,
 				6FC1A4FE2D421C59005DF64E /* Products */,
 			);
 			sourceTree = "<group>";
