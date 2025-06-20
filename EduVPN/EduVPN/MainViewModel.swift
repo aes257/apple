@@ -24,6 +24,11 @@ class MainViewModel: ObservableObject {
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
 
+    @Published var availableSecureInternetCountryCodes: [String] = []
+    @Published var savedSecureInternetCountryCode: String? = nil
+    @Published var savedSecureInternetOrgId: String? = nil
+    @Published var selectedSecureInternetCountryCode: String? = nil
+
     @Published var alertError: AlertError? = nil
 
     let eduVPNCommon: EduVPNCommon
@@ -98,6 +103,10 @@ class MainViewModel: ObservableObject {
                         servers: [.secureInternetServer(secureInternetServer)]
                     )
                 )
+                availableSecureInternetCountryCodes = (secureInternetServer.locations ?? [])
+                savedSecureInternetOrgId = secureInternetServer.identifier
+                savedSecureInternetCountryCode = secureInternetServer.countryCode
+                selectedSecureInternetCountryCode = secureInternetServer.countryCode
             }
             if !customServers.isEmpty {
                 sections.append(
@@ -120,6 +129,22 @@ class MainViewModel: ObservableObject {
             self.hasSecureInternetServer = (secureInternetServer != nil)
         } catch {
             self.alertError = AlertError(error)
+        }
+    }
+
+    func updateSecureInternetLocation() {
+        if let selectedCountryCode = self.selectedSecureInternetCountryCode {
+            if let savedCountryCode = self.savedSecureInternetCountryCode,
+               let savedOrgId = self.savedSecureInternetOrgId {
+                if selectedCountryCode != savedCountryCode {
+                    do {
+                        try eduVPNCommon.setSecureInternetLocation(location: selectedCountryCode, orgId: savedOrgId)
+                        self.savedSecureInternetCountryCode = selectedCountryCode
+                    } catch {
+                        self.alertError = AlertError(error)
+                    }
+                }
+            }
         }
     }
 

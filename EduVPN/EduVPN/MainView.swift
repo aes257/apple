@@ -75,13 +75,21 @@ struct MainView: View {
                             }
                         }
                     } header: {
-                        if viewModel.sections.count > 1 {
+                        if ((viewModel.sections.count > 1) ||
+                            (viewModel.sections.contains { $0.serverType == .secureInternet })) {
                             HStack(alignment: .center, spacing: 20) {
                                 Image(decorative: section.serverType.sectionHeaderImageResourceName)
                                 Text(section.title)
                                     .font(.headline)
                                     .fontWeight(.medium)
                                 Spacer()
+                                if !viewModel.availableSecureInternetCountryCodes.isEmpty {
+                                    Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
+                                        ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
+                                            Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
+                                        }
+                                    }
+                                }
                             }
                             .padding(.vertical, 5)
                         }
@@ -162,6 +170,11 @@ struct MainView: View {
                 if value {
                     path.append("add")
                     viewModel.shouldAutoPushAddServer = false
+                }
+            }
+            .onChange(of: viewModel.selectedSecureInternetCountryCode) { value in
+                if let value = value {
+                    viewModel.updateSecureInternetLocation()
                 }
             }
             #if os(macOS)
