@@ -829,7 +829,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -1038,7 +1038,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -1244,7 +1244,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -1453,7 +1453,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -1626,7 +1626,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1672,7 +1672,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1718,7 +1718,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1764,7 +1764,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1811,7 +1811,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1858,7 +1858,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_IOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -2021,7 +2021,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
@@ -2054,7 +2054,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID_MACOS)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
