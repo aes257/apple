@@ -38,6 +38,9 @@ struct AddServerView: View {
             Image("AddServerTopImage")
             TextField("Server URL", text: $serverURL)
                 .focused($focusedField, equals: .serverURLString)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
                 .onSubmit {
                     if isServerURLValid && !isAddingServer {
                         addServer()
