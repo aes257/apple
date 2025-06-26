@@ -198,7 +198,6 @@
 				iOS/Info.plist,
 				macOS/Info.plist,
 				"Preview Content/Preview Assets.xcassets",
-				"Resources/macOS/Assets-Common.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",
 				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
 			);
