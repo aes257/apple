@@ -400,7 +400,7 @@ class ServerDetailViewModel: ObservableObject {
 }
 
 extension ServerDetailViewModel: EduVPNCommonServerDelegate {
-    func errorWhenHandlingStateTransition(error: EduVPNCommonError) async {
+    func errorWhenHandlingStateTransition(error: EduVPNCommonError) {
         self.alertError = .eduVPNCommonError(error)
     }
 

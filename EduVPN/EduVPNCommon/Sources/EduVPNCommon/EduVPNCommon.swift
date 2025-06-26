@@ -113,6 +113,7 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
     Task {
         let eduVPNCommon = await EduVPNCommon.shared
         guard let delegate = await eduVPNCommon.delegate else {
+            fatalError("delegate is not set")
             return
         }
 
@@ -127,9 +128,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
             }
             #elseif os(iOS)
             if let contextString = contextString {
-                guard let serverDelegate = await eduVPNCommon.serverDelegate else {
-                    fatalError("serverDelegate is not set")
-                }
                 let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self)
                 switch parsedData {
                     case .success(let oAuthStartedData):
@@ -141,7 +139,7 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                             )
                         }
                     case .error(let error):
-                        await serverDelegate.errorWhenHandlingStateTransition(error: error)
+                        await delegate.errorWhenHandlingStateTransition(error: error)
                 }
             }
             #endif
@@ -194,11 +192,12 @@ public protocol EduVPNCommonOAuthDelegate: Sendable {
     #elseif os(iOS)
     func openOAuthURL(_ url: URL) async -> URL?
     #endif
+    func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 
 public protocol EduVPNCommonServerDelegate: AnyObject, Sendable {
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String
-    func errorWhenHandlingStateTransition(error: EduVPNCommonError) async
+    func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 
 func appStorageURL() -> URL? {

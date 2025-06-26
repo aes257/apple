@@ -223,6 +223,14 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
             }
         }
     }
+
+    nonisolated func errorWhenHandlingStateTransition(error: EduVPNCommonError) {
+        Task {
+            await MainActor.run {
+                self.alertError = .eduVPNCommonError(error)
+            }
+        }
+    }
 }
 
 #if os(iOS)
