@@ -185,6 +185,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				iOS/Info.plist,
+				macOS/Info.plist,
 				"Resources/iOS/Assets-Common.xcassets",
 				"Resources/iOS/Assets-eduVPN.xcassets",
 				"Resources/iOS/Assets-LetsConnectVPN.xcassets",
