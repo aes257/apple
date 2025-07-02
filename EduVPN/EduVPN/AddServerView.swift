@@ -39,7 +39,9 @@ struct AddServerView: View {
             TextField("Server URL", text: $serverURL)
                 .focused($focusedField, equals: .serverURLString)
                 .textFieldStyle(.roundedBorder)
+                #if os(iOS)
                 .textInputAutocapitalization(.never)
+                #endif
                 .autocorrectionDisabled()
                 .onSubmit {
                     if isServerURLValid && !isAddingServer {
