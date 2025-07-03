@@ -227,7 +227,7 @@ public class EduVPNCommon {
     public var delegate: EduVPNCommonOAuthDelegate? = nil
     weak public var serverDelegate: EduVPNCommonServerDelegate? = nil
 
-    private let backgroundQueue = DispatchQueue(label: "EduVPNCommonBackgroundQueue", qos: .background)
+    private let backgroundQueue = DispatchQueue(label: "EduVPNCommonBackgroundQueue", qos: .utility)
 
     public let clientId: String
     public let eduVPNCommonConfigStoragePath: String
