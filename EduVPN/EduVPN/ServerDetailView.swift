@@ -84,14 +84,17 @@ struct ServerDetailView: View {
                         Spacer()
                         Image(systemName: isConnectionInfoShown ? "chevron.down" : "chevron.up")
                     }
-                    .padding(10)
                 }
                 .buttonStyle(.borderless)
                 .padding(10)
                 .frame(height: 30)
                 ConnectionInfoView(viewModel: viewModel)
-                .frame(height: isConnectionInfoShown ? 100 : 0)
-                .opacity(isConnectionInfoShown ? 1 : 0)
+                #if os(macOS)
+                    .frame(height: isConnectionInfoShown ? 100 : 0)
+                #elseif os(iOS)
+                    .frame(height: isConnectionInfoShown ? 160 : 0)
+                #endif
+                    .opacity(isConnectionInfoShown ? 1 : 0)
             }
             .padding(5)
             .opacity((viewModel.connectionStatus == .connected) ? 1 : 0)
