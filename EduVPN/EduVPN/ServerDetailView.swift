@@ -36,7 +36,7 @@ struct ServerDetailView: View {
     }
 
     var body: some View {
-        VStack {
+        VStack(alignment: .center) {
             Spacer()
                 .frame(height: 20)
             VStack {
@@ -60,6 +60,7 @@ struct ServerDetailView: View {
             }.frame(minHeight: 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
+                .labelsHidden()
                 .frame(height: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
