@@ -70,6 +70,7 @@ struct SearchServerView: View {
                     .padding(.top)
                     .buttonStyle(.borderless)
                     .opacity(self.searchQuery.isEmpty ? 0 : 1)
+                    .tint(.gray)
                 }
                 .onChange(of: isSearchFieldFocused) { isSearchFieldFocused in
                     if isSearchFieldFocused && isWaitingForUserToTapOnSearchField {
