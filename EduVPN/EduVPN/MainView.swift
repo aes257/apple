@@ -94,6 +94,9 @@ struct MainView: View {
                 .scrollContentBackground(.hidden)
                 .background(Color.appBackgroundColor)
                 .listStyle(.plain)
+                #if os(iOS)
+                .navigationBarTitle("", displayMode: .inline)
+                #endif
                 .navigationDestination(for: EduVPNCommon.Server.self) { server in
                     ServerDetailView(
                         server: server,
