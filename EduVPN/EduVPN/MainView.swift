@@ -142,6 +142,40 @@ struct MainView: View {
                         }
                     }
                 }
+                .toolbar {
+                    ToolbarItemGroup(placement: .principal) {
+                        Image(decorative: "TopBarLogo_\(viewModel.clientId)")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(maxHeight: 24)
+                    }
+                    ToolbarItemGroup(placement: .navigation) {
+                        if path.count == 0 {
+                            Button("Add", systemImage: "plus") {
+                                path.append(String("add"))
+                            }
+                        }
+                    }
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button {
+                            isSettingsShown = true
+                        } label: {
+                            Image(systemName: "gearshape")
+                        }
+                        Button {
+                            if let urlString = ClientConfiguration.supportURLString[viewModel.clientId],
+                               let url = URL(string: urlString) {
+                                NSLog("Opening app support URL: \(url.absoluteString)")
+                                openURL(url)
+                            } else {
+                                NSLog("App support URL not found")
+                            }
+                        } label: {
+                            Image(systemName: "questionmark.circle")
+                        }
+                    }
+                }
+
             }
             .onChange(of: path) { value in
                 if value.count == 0 {
@@ -183,39 +217,6 @@ struct MainView: View {
                 }
             }
             #endif
-            .toolbar {
-                ToolbarItemGroup(placement: .principal) {
-                    Image(decorative: "TopBarLogo_\(viewModel.clientId)")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(maxHeight: 24)
-                }
-                ToolbarItemGroup(placement: .navigation) {
-                    if path.count == 0 {
-                        Button("Add", systemImage: "plus") {
-                            path.append(String("add"))
-                        }
-                    }
-                }
-                ToolbarItemGroup(placement: .primaryAction) {
-                    Button {
-                        isSettingsShown = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    Button {
-                        if let urlString = ClientConfiguration.supportURLString[viewModel.clientId],
-                           let url = URL(string: urlString) {
-                            NSLog("Opening app support URL: \(url.absoluteString)")
-                            openURL(url)
-                        } else {
-                            NSLog("App support URL not found")
-                        }
-                    } label: {
-                        Image(systemName: "questionmark.circle")
-                    }
-                }
-            }
             .opacity(eduVPNCommon.isAuthInProgress ? 0 : 1)
             .disabled(eduVPNCommon.isAuthInProgress)
             .sheet(isPresented: $isSettingsShown) {
