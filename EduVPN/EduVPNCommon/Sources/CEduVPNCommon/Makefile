@@ -8,10 +8,12 @@ OBJROOT ?= lib
 
 GOOS_macosx := darwin
 GOOS_iphoneos := ios
+GOOS_iphonesimulator := ios
 
 export CGO_ENABLED := 1
 export GOOS := $(GOOS_$(PLATFORM_NAME))
-export GOARCH := $(GOARCH_$(PLATFORM_NAME))
+export CGO_CFLAGS := -isysroot $(SDKROOT)
+export CGO_LDFLAGS := -isysroot $(SDKROOT)
 
 # -tags=release is needed for libeduvpn-common to have server discovery info embedded in it
 export GOFLAGS := -tags=release
@@ -35,3 +37,8 @@ $(OBJROOT)/libeduvpn_common/iphoneos/libeduvpn_common.a:
 	mkdir -p $(OBJROOT)/libeduvpn_common/iphoneos
 	echo "Building libeduvpn_common for $(PLATFORM_NAME) (GOOS: $(GOOS), GOARCH: arm64)"
 	cd eduvpn-common && GOARCH=arm64 go build -v -o $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a -buildmode=c-archive ./exports
+
+$(OBJROOT)/libeduvpn_common/iphonesimulator/libeduvpn_common.a:
+	mkdir -p $(OBJROOT)/libeduvpn_common/iphonesimulator
+	echo "Building libeduvpn_common for $(PLATFORM_NAME) (GOOS: $(GOOS), GOARCH: $(NATIVE_ARCH))"
+	cd eduvpn-common && GOARCH=$(NATIVE_ARCH) go build -v -o $(EDUVPN_COMMON_OBJ_DIR)/libeduvpn_common.a -buildmode=c-archive ./exports
