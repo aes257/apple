@@ -196,8 +196,8 @@ struct SearchServerView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(Color.appBackgroundColor)
         }
+        .background(Color.appBackgroundColor)
         .navigationBarBackButtonHidden(!isAnyServerAdded)
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: self.alertError) { alertError in
