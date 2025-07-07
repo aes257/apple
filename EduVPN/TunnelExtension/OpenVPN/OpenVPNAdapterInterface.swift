@@ -5,6 +5,8 @@
 //  Copyright © 2020-2023 The Commons Conservancy. All rights reserved.
 //
 
+#if !targetEnvironment(simulator)
+
 import NetworkExtension
 import TunnelKitOpenVPNAppExtension
 import TunnelKitOpenVPNManager
@@ -144,3 +146,4 @@ class OpenVPNAdapterInterface: TunnelAdapterInterface {
     }
 
 }
+#endif

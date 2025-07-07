@@ -26,6 +26,7 @@ protocol TunnelAdapterInterface: AnyObject {
     func networkAddresses() -> [String]?
 }
 
+#if !targetEnvironment(simulator)
 class PacketTunnelProvider: NEPacketTunnelProvider {
 
     var adapterInterface: TunnelAdapterInterface?
@@ -184,3 +185,4 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
 }
+#endif

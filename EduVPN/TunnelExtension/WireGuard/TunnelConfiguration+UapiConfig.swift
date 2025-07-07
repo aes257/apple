@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright © 2018-2023 WireGuard LLC. All Rights Reserved.
 
+#if !targetEnvironment(simulator)
 import Foundation
 import WireGuardKit
 
@@ -190,3 +191,4 @@ extension TunnelConfiguration {
         return peer
     }
 }
+#endif

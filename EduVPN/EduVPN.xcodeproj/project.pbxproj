@@ -2438,7 +2438,7 @@
 			repositoryURL = "https://github.com/roop/wireguard-apple.git";
 			requirement = {
 				kind = revision;
-				revision = 9183f55aaf465c3781788a70fb650f4a79138fd5;
+				revision = 74d1524208cce9772a7e08a9bc29c6d8a45f0159;
 			};
 		};
 		6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */ = {

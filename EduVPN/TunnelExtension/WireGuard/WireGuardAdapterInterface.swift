@@ -5,6 +5,8 @@
 //  Copyright © 2020-2023 The Commons Conservancy. All rights reserved.
 //
 
+#if !targetEnvironment(simulator)
+
 import NetworkExtension
 import WireGuardKit
 
@@ -78,3 +80,4 @@ class WireGuardAdapterInterface: TunnelAdapterInterface {
         return configuration.interface.addresses.map { "\($0.address)" }
     }
 }
+#endif
