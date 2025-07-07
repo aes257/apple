@@ -12,7 +12,6 @@ import TunnelKitOpenVPNManager
 import TunnelKitManager
 
 enum TunnelManagerError: Error {
-    case tunnelProviderManagerIsUninitialized
     case unsupportedVPNProtocol(protocolName: String)
     case cannotStartTunnel
     case cannotStopTunnel
@@ -20,21 +19,40 @@ enum TunnelManagerError: Error {
     case receivedEmptyMessageResponse
 }
 
+struct CurrentServerInfo {
+    let serverType: EduVPNCommon.ServerType
+    let serverId: String
+}
+
 @MainActor
-class TunnelManager: ObservableObject {
+protocol TunnelManagerProtocol: ObservableObject {
+    var connectionStatus: NEVPNStatus { get } // Published
 
-    struct CurrentServerInfo {
-        let serverType: EduVPNCommon.ServerType
-        let serverId: String
-    }
+    static func create() async throws -> Self
 
+    func saveTunnelProviderProtocolConfiguration(_ configuration: NETunnelProviderProtocol) async throws
+    func retrieveTunnelProviderProtocolConfiguration() -> NETunnelProviderProtocol?
+
+    func enableOnDemand() async throws
+    func disableOnDemand() async throws
+    func startTunnel() async throws
+    func stopTunnel() async throws
+    func waitUntilConnectedOrDisconnected() async
+
+    func isOnDemandEnabled() -> Bool
+    func getConnectionStatus() -> NEVPNStatus // Queried
+    func sendProviderMessage(_ messageData: Data) async -> Data?
+}
+
+@MainActor
+final class TunnelManager: TunnelManagerProtocol {
     @Published var connectionStatus: NEVPNStatus = .invalid
 
-    private var tunnelProviderManager: NETunnelProviderManager?
+    private var tunnelProviderManager: NETunnelProviderManager
     private var statusObservationToken: AnyObject?
     private var startTunnelContinuation: CheckedContinuation<Void, Error>?
     private var stopTunnelContinuation: CheckedContinuation<Void, Error>?
-    private var viewLogContinuation: CheckedContinuation<Void, Never>?
+    private var waitUntilConnectedOrDisconnectedContinuation: CheckedContinuation<Void, Never>?
 
     static func create() async throws -> TunnelManager {
         let tpManagers = try await NETunnelProviderManager.loadAllFromPreferences()
@@ -48,36 +66,7 @@ class TunnelManager: ObservableObject {
         startObservingTunnelStatus()
     }
 
-    public func currentServerInfo() -> CurrentServerInfo? {
-        guard let tunnelProviderProtocol = tunnelProviderManager?.protocolConfiguration as? NETunnelProviderProtocol,
-              let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
-              let stringValue = providerConfiguration[ProviderConfigurationKeys.serverType.rawValue] as? String,
-              let serverType = EduVPNCommon.ServerType(rawValue: stringValue),
-              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String
-        else {
-            return nil
-        }
-        return CurrentServerInfo(
-            serverType: serverType,
-            serverId: serverId
-        )
-    }
-
-    func currentVPNProtocol() -> VPNProtocol? {
-        guard let tunnelProviderProtocol = tunnelProviderManager?.protocolConfiguration as? NETunnelProviderProtocol,
-              let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
-              let vpnProtocolString = providerConfiguration[ProviderConfigurationKeys.vpnProtocol.rawValue] as? String
-        else {
-            return nil
-        }
-        return VPNProtocol(rawValue: vpnProtocolString)
-    }
-
-    func isVPNOn() -> Bool {
-        tunnelProviderManager?.isOnDemandEnabled ?? false
-    }
-
-    func startObservingTunnelStatus() {
+    private func startObservingTunnelStatus() {
         statusObservationToken = NotificationCenter.default.addObserver(
             forName: .NEVPNStatusDidChange, object: nil,
             queue: OperationQueue.main) { [weak self] notification in
@@ -92,7 +81,7 @@ class TunnelManager: ObservableObject {
                             .resume(returning: ())
                         self.stopTunnelContinuation?
                             .resume(throwing: TunnelManagerError.cannotStopTunnel)
-                        self.viewLogContinuation?
+                        self.waitUntilConnectedOrDisconnectedContinuation?
                             .resume(returning: ())
                     }
                     if status == .disconnected {
@@ -100,28 +89,114 @@ class TunnelManager: ObservableObject {
                             .resume(throwing: TunnelManagerError.cannotStartTunnel)
                         self.stopTunnelContinuation?
                             .resume(returning: ())
-                        self.viewLogContinuation?
+                        self.waitUntilConnectedOrDisconnectedContinuation?
                             .resume(returning: ())
                     }
                     if status == .connected || status == .disconnected {
                         self.startTunnelContinuation = nil
                         self.stopTunnelContinuation = nil
+                        self.waitUntilConnectedOrDisconnectedContinuation = nil
                     }
                 }
             }
     }
+
+    func saveTunnelProviderProtocolConfiguration(_ protocolConfiguration: NETunnelProviderProtocol) async throws {
+        tunnelProviderManager.protocolConfiguration = protocolConfiguration
+        tunnelProviderManager.isEnabled = true
+        tunnelProviderManager.isOnDemandEnabled = true
+        tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
+        try await tunnelProviderManager.saveToPreferences()
+        // Load back the saved preferences to avoid NEVPNErrorConfigurationInvalid error
+        // See: https://developer.apple.com/forums/thread/25928
+        try await tunnelProviderManager.loadFromPreferences()
+    }
+
+    func retrieveTunnelProviderProtocolConfiguration() -> NETunnelProviderProtocol? {
+        tunnelProviderManager.protocolConfiguration as? NETunnelProviderProtocol
+    }
+
+    func enableOnDemand() async throws {
+        if tunnelProviderManager.isOnDemandEnabled == false {
+            tunnelProviderManager.isEnabled = true
+            tunnelProviderManager.isOnDemandEnabled = true
+            tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
+            try await tunnelProviderManager.saveToPreferences()
+        }
+    }
+
+    func disableOnDemand() async throws {
+        if tunnelProviderManager.isOnDemandEnabled {
+            tunnelProviderManager.isOnDemandEnabled = false
+            tunnelProviderManager.onDemandRules = []
+            try await tunnelProviderManager.saveToPreferences()
+        }
+    }
+
+    func startTunnel() async throws {
+        let startTunnelOptions = StartTunnelOptions(isStartedByApp: true)
+        if let session = tunnelProviderManager.connection as? NETunnelProviderSession {
+            try session.startTunnel(options: startTunnelOptions.options)
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            self.startTunnelContinuation = continuation
+        }
+    }
+
+    func stopTunnel() async throws {
+        if let session = tunnelProviderManager.connection as? NETunnelProviderSession {
+            session.stopTunnel()
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            self.stopTunnelContinuation = continuation
+        }
+    }
+
+    func waitUntilConnectedOrDisconnected() async {
+        switch getConnectionStatus() {
+            case .connecting, .disconnecting:
+                await withCheckedContinuation { continuation in
+                    self.waitUntilConnectedOrDisconnectedContinuation = continuation
+                }
+            default:
+                return
+        }
+    }
+
+    func isOnDemandEnabled() -> Bool {
+        tunnelProviderManager.isEnabled && tunnelProviderManager.isOnDemandEnabled
+    }
+
+    func getConnectionStatus() -> NEVPNStatus {
+        tunnelProviderManager.connection.status
+    }
+
+    func sendProviderMessage(_ messageData: Data) async -> Data? {
+        guard getConnectionStatus() == .connected else {
+            return nil
+        }
+        guard let session = tunnelProviderManager.connection as? NETunnelProviderSession else {
+            fatalError("Tunnel provider connection is not an NETunnelProviderSession")
+        }
+        return await withCheckedContinuation { continuation in
+            do {
+                try session.sendProviderMessage(messageData) { responseData in
+                    continuation.resume(returning: responseData)
+                }
+            } catch {
+                continuation.resume(returning: nil)
+            }
+        }
+    }
 }
 
-extension TunnelManager {
+extension TunnelManagerProtocol {
     func enableVPN(
         vpnConfigInfo: EduVPNCommon.VPNConfigInfo,
         serverType: EduVPNCommon.ServerType,
         serverId: String,
         profileId: String
     ) async throws -> Void {
-        guard let tunnelProviderManager = self.tunnelProviderManager else {
-            throw TunnelManagerError.tunnelProviderManagerIsUninitialized
-        }
         let vpnProtocol: VPNProtocol
         switch vpnConfigInfo.vpnProtocol {
             case .openVPN: vpnProtocol = VPNProtocol.openVPN
@@ -153,17 +228,10 @@ extension TunnelManager {
         protocolConfiguration.providerBundleIdentifier = Self.tunnelExtensionBundleId
         protocolConfiguration.serverAddress = serverId
         protocolConfiguration.providerConfiguration = providerConfiguration
-        tunnelProviderManager.protocolConfiguration = protocolConfiguration
-        tunnelProviderManager.isEnabled = true
-        tunnelProviderManager.isOnDemandEnabled = true
-        tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
-        try await tunnelProviderManager.saveToPreferences()
+        try await saveTunnelProviderProtocolConfiguration(protocolConfiguration)
 
-        // Load back the saved preferences to avoid NEVPNErrorConfigurationInvalid error
-        // See: https://developer.apple.com/forums/thread/25928
-        try await tunnelProviderManager.loadFromPreferences()
         do {
-            switch tunnelProviderManager.connection.status {
+            switch getConnectionStatus() {
                 case .connected, .connecting, .reasserting:
                     try await self.stopTunnel()
                     try await self.startTunnel()
@@ -171,64 +239,12 @@ extension TunnelManager {
                     try await self.startTunnel()
             }
         } catch {
-            if tunnelProviderManager.isOnDemandEnabled {
-                tunnelProviderManager.isOnDemandEnabled = false
-                try await tunnelProviderManager.saveToPreferences()
-            }
+            try await disableOnDemand()
             throw error
         }
     }
 
-    public func enableVPN() async throws {
-        guard let tunnelProviderManager = self.tunnelProviderManager else {
-            throw TunnelManagerError.tunnelProviderManagerIsUninitialized
-        }
-        if !tunnelProviderManager.isEnabled || !tunnelProviderManager.isOnDemandEnabled {
-            tunnelProviderManager.isEnabled = true
-            tunnelProviderManager.isOnDemandEnabled = true
-            tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
-            try await tunnelProviderManager.saveToPreferences()
-        }
-        do {
-            switch tunnelProviderManager.connection.status {
-                case .connected, .connecting, .reasserting:
-                    try await self.stopTunnel()
-                    try await self.startTunnel()
-                default:
-                    try await self.startTunnel()
-            }
-        } catch {
-            if tunnelProviderManager.isOnDemandEnabled {
-                tunnelProviderManager.isOnDemandEnabled = false
-                try await tunnelProviderManager.saveToPreferences()
-            }
-            throw error
-        }
-    }
-
-    public func disableVPN() async throws {
-        guard let tunnelProviderManager = self.tunnelProviderManager else {
-            throw TunnelManagerError.tunnelProviderManagerIsUninitialized
-        }
-        if tunnelProviderManager.isOnDemandEnabled {
-            tunnelProviderManager.isEnabled = false
-            tunnelProviderManager.isOnDemandEnabled = false
-            tunnelProviderManager.onDemandRules = []
-            try await tunnelProviderManager.saveToPreferences()
-        }
-        do {
-            switch tunnelProviderManager.connection.status {
-                case .connected, .connecting, .reasserting:
-                    return try await self.stopTunnel()
-                default:
-                    break
-            }
-        }
-    }
-}
-
-private extension TunnelManager {
-    func parseOpenVPNConfig(_ vpnConfig: String) throws -> Data {
+    private func parseOpenVPNConfig(_ vpnConfig: String) throws -> Data {
         let parseResult = try OpenVPN.ConfigurationParser.parsed(fromContents: vpnConfig)
         var configBuilder = parseResult.configuration.builder()
         configBuilder.tlsSecurityLevel = 3 // See https://github.com/eduvpn/apple/issues/89
@@ -238,30 +254,121 @@ private extension TunnelManager {
         let providerConfigJson = try JSONEncoder().encode(providerConfig)
         return providerConfigJson
     }
-}
 
-private extension TunnelManager {
-    func startTunnel() async throws {
-        let startTunnelOptions = StartTunnelOptions(isStartedByApp: true)
-        if let session = tunnelProviderManager?.connection as? NETunnelProviderSession {
-            try session.startTunnel(options: startTunnelOptions.options)
-        }
-        return try await withCheckedThrowingContinuation { continuation in
-            self.startTunnelContinuation = continuation
+    public func enableVPN() async throws {
+        try await enableOnDemand()
+        do {
+            switch getConnectionStatus() {
+                case .connected, .connecting, .reasserting:
+                    try await self.stopTunnel()
+                    try await self.startTunnel()
+                default:
+                    try await self.startTunnel()
+            }
+        } catch {
+            try await disableOnDemand()
+            throw error
         }
     }
 
-    func stopTunnel() async throws {
-        if let session = tunnelProviderManager?.connection as? NETunnelProviderSession {
-            session.stopTunnel()
+    public func disableVPN() async throws {
+        try await disableOnDemand()
+        do {
+            switch getConnectionStatus() {
+                case .connected, .connecting, .reasserting:
+                    return try await self.stopTunnel()
+                default:
+                    break
+            }
         }
-        return try await withCheckedThrowingContinuation { continuation in
-            self.stopTunnelContinuation = continuation
-        }
+    }
+
+    func isVPNOn() -> Bool {
+        return isOnDemandEnabled()
     }
 }
 
-private extension TunnelManager {
+extension TunnelManagerProtocol {
+    func currentServerInfo() -> CurrentServerInfo? {
+        guard let tunnelProviderProtocol = retrieveTunnelProviderProtocolConfiguration(),
+              let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
+              let stringValue = providerConfiguration[ProviderConfigurationKeys.serverType.rawValue] as? String,
+              let serverType = EduVPNCommon.ServerType(rawValue: stringValue),
+              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String
+        else {
+            return nil
+        }
+        return CurrentServerInfo(
+            serverType: serverType,
+            serverId: serverId
+        )
+    }
+
+    func currentVPNProtocol() -> VPNProtocol? {
+        guard let tunnelProviderProtocol = retrieveTunnelProviderProtocolConfiguration(),
+              let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
+              let vpnProtocolString = providerConfiguration[ProviderConfigurationKeys.vpnProtocol.rawValue] as? String
+        else {
+            return nil
+        }
+        return VPNProtocol(rawValue: vpnProtocolString)
+    }
+}
+
+extension TunnelManagerProtocol {
+    func getNetworkAddresses() async -> [String] {
+        if let reponseData = await sendProviderMessage(TunnelMessageCode.getNetworkAddresses.data) {
+            guard let addresses = try? JSONDecoder().decode([String].self, from: reponseData) else {
+                return []
+            }
+            return addresses
+        }
+        return []
+    }
+
+    func getTransferredByteCount() async -> TransferredByteCount? {
+        if let responseData = await sendProviderMessage(
+            TunnelMessageCode.getTransferredByteCount.data) {
+            return TransferredByteCount(from: responseData)
+        }
+        return nil
+    }
+
+    func getConnectedDate() async -> Date? {
+        if let responseData = await sendProviderMessage(TunnelMessageCode.getConnectedDate.data) {
+            return Date(fromData: responseData)
+        }
+        return nil
+    }
+
+    func getConnectionLog() async -> String? {
+        // If the tunnel is connecting, it might connect and start writing
+        // to the log file while we attempt to read it here.
+        // If the tunnel is disconnecting, it might be writing to the log
+        // file while we attempt to read it here.
+        await waitUntilConnectedOrDisconnected()
+
+        switch getConnectionStatus() {
+            case .connected, .reasserting:
+            // Ask the tunnel process for the log
+                _ = await sendProviderMessage(TunnelMessageCode.flushLog.data)
+                return readLogFromDisk()
+            default:
+                return readLogFromDisk()
+        }
+    }
+
+    func readLogFromDisk() -> String {
+        guard let appGroupURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: Self.appGroup) else {
+                return ""
+        }
+        let debugLogURL = appGroupURL.appendingPathComponent("debug.log")
+        return (try? String(contentsOf: debugLogURL)) ?? ""
+    }
+}
+
+extension TunnelManagerProtocol {
     static var appBundleId: String {
         guard let appId = Bundle.main.bundleIdentifier else { fatalError("missing bundle id") }
         return appId
@@ -284,94 +391,5 @@ private extension TunnelManager {
         #elseif os(iOS)
         return "group.\(appBundleId)"
         #endif
-    }
-}
-
-extension TunnelManager {
-    func getNetworkAddresses() async -> [String] {
-        guard let tunnelProviderManager = tunnelProviderManager else {
-            fatalError("TunnelManager not initialized yet")
-        }
-        if let reponseData = await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getNetworkAddresses.data) {
-            guard let addresses = try? JSONDecoder().decode([String].self, from: reponseData) else {
-                return []
-            }
-            return addresses
-        }
-        return []
-    }
-
-    func getTransferredByteCount() async -> TransferredByteCount? {
-        guard let tunnelProviderManager = tunnelProviderManager else {
-            fatalError("TunnelManager not initialized yet")
-        }
-        if let responseData = await tunnelProviderManager.sendProviderMessage(
-            TunnelMessageCode.getTransferredByteCount.data) {
-            return TransferredByteCount(from: responseData)
-        }
-        return nil
-    }
-
-    func getConnectedDate() async -> Date? {
-        guard let tunnelProviderManager = tunnelProviderManager else {
-            fatalError("TunnelManager not initialized yet")
-        }
-        if let responseData = await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.getConnectedDate.data) {
-            return Date(fromData: responseData)
-        }
-        return nil
-    }
-}
-
-extension TunnelManager {
-    func getConnectionLog() async -> String? {
-        guard let tunnelProviderManager = tunnelProviderManager else {
-            return nil
-        }
-        if tunnelProviderManager.connection.status == .disconnecting {
-            // If the tunnel is disconnecting, it might be writing to the log
-            // file. So let's wait for it to disconnect, and then read the file.
-            await withCheckedContinuation { continuation in
-                self.viewLogContinuation = continuation
-            }
-        }
-
-        switch tunnelProviderManager.connection.status {
-            case .connected, .reasserting:
-            // Ask the tunnel process for the log
-                _ = await tunnelProviderManager.sendProviderMessage(TunnelMessageCode.flushLog.data)
-                return readLogFromDisk()
-            default:
-                return readLogFromDisk()
-        }
-    }
-
-    func readLogFromDisk() -> String {
-        guard let appGroupURL = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: Self.appGroup) else {
-                return ""
-        }
-        let debugLogURL = appGroupURL.appendingPathComponent("debug.log")
-        return (try? String(contentsOf: debugLogURL)) ?? ""
-    }
-}
-
-private extension NETunnelProviderManager {
-    func sendProviderMessage(_ messageData: Data) async -> Data? {
-        guard connection.status == .connected else {
-            return nil
-        }
-        guard let session = connection as? NETunnelProviderSession else {
-            fatalError("Tunnel provider connection is not an NETunnelProviderSession")
-        }
-        return await withCheckedContinuation { continuation in
-            do {
-                try session.sendProviderMessage(messageData) { responseData in
-                    continuation.resume(returning: responseData)
-                }
-            } catch {
-                continuation.resume(returning: nil)
-            }
-        }
     }
 }
