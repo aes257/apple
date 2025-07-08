@@ -44,6 +44,7 @@ protocol TunnelManagerProtocol: ObservableObject {
     func sendProviderMessage(_ messageData: Data) async -> Data?
 }
 
+#if !targetEnvironment(simulator)
 @MainActor
 final class TunnelManager: TunnelManagerProtocol {
     @Published var connectionStatus: NEVPNStatus = .invalid
@@ -189,6 +190,81 @@ final class TunnelManager: TunnelManagerProtocol {
         }
     }
 }
+#endif
+
+#if targetEnvironment(simulator)
+@MainActor
+final class TunnelManager: TunnelManagerProtocol {
+    @Published var connectionStatus: NEVPNStatus = .invalid
+    private var providerProtocolConfiguration: NETunnelProviderProtocol? = nil
+    private var _isOnDemandEnabled: Bool = false
+    private var waitUntilConnectedOrDisconnectedContinuation: CheckedContinuation<Void, Never>? = nil
+
+    static func create() async throws -> TunnelManager {
+        return TunnelManager()
+    }
+
+    private init() {
+        self.connectionStatus = .disconnected
+    }
+
+    func saveTunnelProviderProtocolConfiguration(_ configuration: NETunnelProviderProtocol) async throws {
+        self.providerProtocolConfiguration = configuration
+        self._isOnDemandEnabled = true
+    }
+
+    func retrieveTunnelProviderProtocolConfiguration() -> NETunnelProviderProtocol? {
+        self.providerProtocolConfiguration
+    }
+
+    func enableOnDemand() async throws {
+        self._isOnDemandEnabled = true
+    }
+
+    func disableOnDemand() async throws {
+        self._isOnDemandEnabled = false
+    }
+
+    func startTunnel() async throws {
+        self.connectionStatus = .connecting
+        try await Task.sleep(for: .seconds(2))
+        self.connectionStatus = .connected
+        self.waitUntilConnectedOrDisconnectedContinuation?.resume(returning: ())
+        self.waitUntilConnectedOrDisconnectedContinuation = nil
+    }
+
+    func stopTunnel() async throws {
+        self.connectionStatus = .disconnecting
+        try await Task.sleep(for: .seconds(2))
+        self.connectionStatus = .disconnected
+        self.waitUntilConnectedOrDisconnectedContinuation?.resume(returning: ())
+        self.waitUntilConnectedOrDisconnectedContinuation = nil
+    }
+
+    func waitUntilConnectedOrDisconnected() async {
+        switch getConnectionStatus() {
+            case .connecting, .disconnecting:
+                await withCheckedContinuation { continuation in
+                    self.waitUntilConnectedOrDisconnectedContinuation = continuation
+                }
+            default:
+                return
+        }
+    }
+
+    func isOnDemandEnabled() -> Bool {
+        self._isOnDemandEnabled
+    }
+
+    func getConnectionStatus() -> NEVPNStatus {
+        self.connectionStatus
+    }
+
+    func sendProviderMessage(_ messageData: Data) async -> Data? {
+        return nil
+    }
+}
+#endif
 
 extension TunnelManagerProtocol {
     func enableVPN(
