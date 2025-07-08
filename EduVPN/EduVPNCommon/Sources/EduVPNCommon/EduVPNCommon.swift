@@ -240,7 +240,7 @@ public class EduVPNCommon {
 
         internal var interfaceServerType: CEduVPNCommon.ServerType {
           switch self {
-          case .instituteAccess: return ServerTypeUnknown
+          case .instituteAccess: return ServerTypeInstituteAccess
           case .secureInternet: return ServerTypeSecureInternet
           case .custom: return ServerTypeCustom
           }
