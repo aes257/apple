@@ -156,39 +156,12 @@ struct MainView: View {
                     }
                 }
                 .toolbar {
-                    ToolbarItemGroup(placement: .principal) {
-                        Image(decorative: "TopBarLogo_\(viewModel.clientId)")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(maxHeight: 24)
-                    }
-                    ToolbarItemGroup(placement: .navigation) {
-                        if path.count == 0 {
-                            Button("Add", systemImage: "plus") {
-                                path.append(String("add"))
-                            }
-                        }
-                    }
-                    ToolbarItemGroup(placement: .primaryAction) {
-                        Button {
-                            isSettingsShown = true
-                        } label: {
-                            Image(systemName: "gearshape")
-                        }
-                        Button {
-                            if let urlString = ClientConfiguration.supportURLString[viewModel.clientId],
-                               let url = URL(string: urlString) {
-                                NSLog("Opening app support URL: \(url.absoluteString)")
-                                openURL(url)
-                            } else {
-                                NSLog("App support URL not found")
-                            }
-                        } label: {
-                            Image(systemName: "questionmark.circle")
-                        }
-                    }
+                    MainToolBarContent(
+                        clientId: self.eduVPNCommon.clientId,
+                        isSettingsShown: $isSettingsShown,
+                        path: $path
+                    )
                 }
-
             }
             .onChange(of: path) { value in
                 if value.count == 0 {
