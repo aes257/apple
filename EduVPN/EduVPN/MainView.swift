@@ -59,6 +59,16 @@ struct MainView: View {
                                     .font(.headline)
                                     .fontWeight(.light)
                                     .padding(.vertical, 5)
+                                    .contextMenu {
+                                        Button {
+                                            viewModel.removeServer(server: server)
+                                            Task {
+                                                await viewModel.update()
+                                            }
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
                             }
                         }
                         .onDelete { indexSet in
