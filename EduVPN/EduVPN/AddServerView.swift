@@ -11,6 +11,9 @@ struct AddServerView: View {
         case serverURLString
     }
 
+    @Binding var isSettingsShown: Bool
+    @Binding var path: NavigationPath
+
     @State private var serverURL = ""
 
     let eduVPNCommon: EduVPNCommon
@@ -27,9 +30,13 @@ struct AddServerView: View {
 
     init(eduVPNCommon: EduVPNCommon,
          isAnyServerAdded: Bool,
+         isSettingsShown: Binding<Bool>,
+         path: Binding<NavigationPath>,
          dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
         self.isAnyServerAdded = isAnyServerAdded
+        self._isSettingsShown = isSettingsShown
+        self._path = path
         self.dismissWith = dismissWith
     }
 
@@ -55,6 +62,13 @@ struct AddServerView: View {
                 }
             }
             .disabled(!isServerURLValid || isAddingServer)
+        }
+        .toolbar {
+            MainToolBarContent(
+                clientId: self.eduVPNCommon.clientId,
+                isSettingsShown: $isSettingsShown,
+                path: $path
+            )
         }
         .navigationBarBackButtonHidden(!isAnyServerAdded)
         .onAppear {

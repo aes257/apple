@@ -19,11 +19,24 @@ struct ServerDetailView: View {
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
+    let eduVPNCommon: EduVPNCommon
+
+    @Binding var isSettingsShown: Bool
+    @Binding var path: NavigationPath
+
     @Environment(\.dismiss) private var dismiss
 
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
 
-    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, tunnelManager: TunnelManager, notificationManager: NotificationManager) {
+    init(
+        eduVPNCommon: EduVPNCommon,
+        server: EduVPNCommon.Server,
+        tunnelManager: TunnelManager,
+        notificationManager: NotificationManager,
+        isSettingsShown: Binding<Bool>,
+        path: Binding<NavigationPath>
+    ) {
+        self.eduVPNCommon = eduVPNCommon
         self._viewModel = StateObject(
             wrappedValue:
                 ServerDetailViewModel(
@@ -33,6 +46,8 @@ struct ServerDetailView: View {
                     notificationManager: notificationManager
                 )
         )
+        self._isSettingsShown = isSettingsShown
+        self._path = path
     }
 
     var body: some View {
@@ -104,6 +119,13 @@ struct ServerDetailView: View {
                     isConnectionInfoShown = false
                 }
             }
+        }
+        .toolbar {
+            MainToolBarContent(
+                clientId: self.eduVPNCommon.clientId,
+                isSettingsShown: $isSettingsShown,
+                path: $path
+            )
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {

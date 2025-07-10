@@ -14,6 +14,9 @@ struct SearchServerView: View {
         case searchErrored
     }
 
+    @Binding var isSettingsShown: Bool
+    @Binding var path: NavigationPath
+
     let eduVPNCommon: EduVPNCommon
     let dismissWith: () -> ()
 
@@ -36,12 +39,16 @@ struct SearchServerView: View {
     init(eduVPNCommon: EduVPNCommon,
          isAnyServerAdded: Bool,
          isSecureInternetServerAdded: Bool,
+         isSettingsShown: Binding<Bool>,
+         path: Binding<NavigationPath>,
          dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
         self.dismissWith = dismissWith
         self.isAnyServerAdded = isAnyServerAdded
         self.isSecureInternetServerAdded = isSecureInternetServerAdded
         self.isWaitingForUserToTapOnSearchField = !isAnyServerAdded
+        self._isSettingsShown = isSettingsShown
+        self._path = path
     }
 
     var body: some View {
@@ -196,6 +203,13 @@ struct SearchServerView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+        }
+        .toolbar {
+            MainToolBarContent(
+                clientId: self.eduVPNCommon.clientId,
+                isSettingsShown: $isSettingsShown,
+                path: $path
+            )
         }
         .background(Color.appBackgroundColor)
         .navigationBarBackButtonHidden(!isAnyServerAdded)

@@ -109,10 +109,12 @@ struct MainView: View {
                 #endif
                 .navigationDestination(for: EduVPNCommon.Server.self) { server in
                     ServerDetailView(
-                        server: server,
                         eduVPNCommon: self.eduVPNCommon,
+                        server: server,
                         tunnelManager: self.viewModel.tunnelManager!,
-                        notificationManager: self.viewModel.notificationManager
+                        notificationManager: self.viewModel.notificationManager,
+                        isSettingsShown: $isSettingsShown,
+                        path: $path
                     )
                 }
                 .navigationDestination(for: String.self) { linkName in
@@ -122,6 +124,8 @@ struct MainView: View {
                                 eduVPNCommon: self.eduVPNCommon,
                                 isAnyServerAdded: self.viewModel.hasServers,
                                 isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
+                                isSettingsShown: $isSettingsShown,
+                                path: $path,
                                 dismissWith: {
                                     path.removeLast()
                                     Task {
@@ -133,6 +137,8 @@ struct MainView: View {
                             AddServerView(
                                 eduVPNCommon: self.eduVPNCommon,
                                 isAnyServerAdded: viewModel.hasServers,
+                                isSettingsShown: $isSettingsShown,
+                                path: $path,
                                 dismissWith: {
                                     path.removeLast()
                                     Task {
@@ -147,10 +153,12 @@ struct MainView: View {
                             .flatMap { $0 }
                         if let server = servers.first(where: { linkName == "server:\($0.serverId)" }) {
                             ServerDetailView(
-                                server: server,
                                 eduVPNCommon: self.eduVPNCommon,
+                                server: server,
                                 tunnelManager: self.viewModel.tunnelManager!,
-                                notificationManager: self.viewModel.notificationManager
+                                notificationManager: self.viewModel.notificationManager,
+                                isSettingsShown: $isSettingsShown,
+                                path: $path
                             )
                         }
                     }
