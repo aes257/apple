@@ -152,16 +152,8 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                 switch result {
                     case .success(let askProfileData):
                         let profiles = askProfileData.data
-                        let selected = await serverDelegate.askForProfileSelection(profiles: profiles)
-                        do {
-                            await try eduVPNCommon.cookieReply(cookie: askProfileData.cookie, reply: selected)
-                        } catch {
-                            if let error = error as? EduVPNCommonError {
-                                await serverDelegate.errorWhenHandlingStateTransition(error: error)
-                            } else {
-                                NSLog("Error replying to ask profile: \(error)")
-                            }
-                        }
+                        eduVPNCommon.askProfileSelectionCookie = askProfileData.cookie
+                        await serverDelegate.askForProfileSelection(profiles: profiles)
                     case .error(let error):
                         await serverDelegate.errorWhenHandlingStateTransition(error: error)
                 }
@@ -195,8 +187,9 @@ public protocol EduVPNCommonOAuthDelegate: Sendable {
     func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 
+@MainActor
 public protocol EduVPNCommonServerDelegate: AnyObject, Sendable {
-    func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String
+    func askForProfileSelection(profiles: EduVPNCommon.Profiles)
     func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 
@@ -232,6 +225,8 @@ public class EduVPNCommon {
     public let clientId: String
     public let eduVPNCommonConfigStoragePath: String
     public private(set) var isAuthInProgress: Bool = false
+
+    nonisolated(unsafe) fileprivate var askProfileSelectionCookie: UInt?
 
     public enum ServerType: String, Sendable {
         case instituteAccess
@@ -622,6 +617,15 @@ public class EduVPNCommon {
         do {
             switch clientConnectionState {
                 case .main:
+                    if let askProfileSelectionCookie = self.askProfileSelectionCookie {
+                        try self.cookieCancel(cookie: askProfileSelectionCookie)
+                        self.askProfileSelectionCookie = nil
+                    }
+                    if let currentOperationCookie = self.currentOperationCookie {
+                        try self.cookieCancel(cookie: currentOperationCookie)
+                        self.currentOperationCookie = nil
+                        self.currentAuthenticatingOperationCookie = nil
+                    }
                     try setState(Int32(StateMain.rawValue))
                 default:
                     break
@@ -663,6 +667,13 @@ public class EduVPNCommon {
                 case .success(_): return
                 case .error(let error): throw error
             }
+        }
+    }
+
+    public func continueFlowAfterProfileSelection(profileId: String) throws {
+        if let askProfileSelectionCookie = self.askProfileSelectionCookie {
+            try self.cookieReply(cookie: askProfileSelectionCookie, reply: profileId)
+            self.askProfileSelectionCookie = nil
         }
     }
 

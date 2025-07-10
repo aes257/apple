@@ -144,7 +144,6 @@ class ServerDetailViewModel: ObservableObject {
 
     private var connectionToggleObserver: AnyCancellable?
     private var connectionStatusObserver: AnyCancellable?
-    private var profileSelectionContinuation: CheckedContinuation<String, Never>?
     private var isChangingVPNToggleInCode = false
     private var showRenewButtonTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
@@ -229,11 +228,9 @@ class ServerDetailViewModel: ObservableObject {
                     )
                     try updateControlsWhenVPNTurnsOn()
                 case .waitingForProfileSelection:
-                    if let continuation = self.profileSelectionContinuation {
-                        if !self.selectedProfileId.isEmpty {
-                            continuation.resume(returning: self.selectedProfileId)
-                            self.state = .proceedingToConnect
-                        }
+                    if !self.selectedProfileId.isEmpty {
+                        try eduVPNCommon.continueFlowAfterProfileSelection(profileId: self.selectedProfileId)
+                        self.state = .proceedingToConnect
                     }
                 default:
                     break
@@ -404,7 +401,7 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
         self.alertError = .eduVPNCommonError(error)
     }
 
-    func askForProfileSelection(profiles: EduVPNCommon.Profiles) async -> String {
+    func askForProfileSelection(profiles: EduVPNCommon.Profiles) {
         let profilesMap = (profiles.map ?? [:])
         let availableProfiles = profilesMap
             .map { ($0.key, $0.value) }
@@ -424,9 +421,6 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
         }()
         self.availableProfiles = availableProfiles
         self.state = .waitingForProfileSelection
-        return await withCheckedContinuation { continuation in
-            self.profileSelectionContinuation = continuation
-        }
     }
 }
 
