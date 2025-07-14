@@ -8,5 +8,7 @@
 	<string>$(GROUP_ID)</string>
 	<key>TeamIdentifierPrefix</key>
 	<string>$(TeamIdentifierPrefix)</string>
+	<key>ATSApplicationFontsPath</key>
+	<string></string>
 </dict>
 </plist>
