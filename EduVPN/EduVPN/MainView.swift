@@ -81,24 +81,21 @@ struct MainView: View {
                             }
                         }
                     } header: {
-                        if ((viewModel.sections.count > 1) ||
-                            (viewModel.sections.contains { $0.serverType == .secureInternet })) {
-                            HStack(alignment: .center, spacing: 20) {
-                                Image(decorative: section.serverType.sectionHeaderImageResourceName)
-                                Text(section.title)
-                                    .font(.headline)
-                                    .fontWeight(.medium)
-                                Spacer()
-                                if !viewModel.availableSecureInternetCountryCodes.isEmpty {
-                                    Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
-                                        ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
-                                            Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
-                                        }
+                        HStack(alignment: .center, spacing: 20) {
+                            Image(decorative: section.serverType.sectionHeaderImageResourceName)
+                            Text(section.title)
+                                .font(.headline)
+                                .fontWeight(.medium)
+                            Spacer()
+                            if section.serverType == .secureInternet && !viewModel.availableSecureInternetCountryCodes.isEmpty {
+                                Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
+                                    ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
+                                        Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
                                     }
                                 }
                             }
-                            .padding(.vertical, 5)
                         }
+                        .padding(.vertical, 5)
                     }
                 }
                 .scrollContentBackground(.hidden)
