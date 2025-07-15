@@ -814,11 +814,11 @@ extension EduVPNCommon {
         case stringForAnyLanguage(String)
         case stringByLanguageTag([String: String])
 
-        init(_ string: String) {
+        public init(_ string: String) {
             self = .stringForAnyLanguage(string)
         }
 
-        init(_ map: [String: String]) {
+        public init(_ map: [String: String]) {
             self = .stringByLanguageTag(map)
         }
 
