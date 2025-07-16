@@ -20,6 +20,7 @@ struct ServerDetailView: View {
     @State private var alertError: AlertError? = nil
 
     let eduVPNCommon: EduVPNCommon
+    let server: EduVPNCommon.Server
 
     @Binding var isSettingsShown: Bool
     @Binding var path: NavigationPath
@@ -36,6 +37,7 @@ struct ServerDetailView: View {
         isSettingsShown: Binding<Bool>,
         path: Binding<NavigationPath>
     ) {
+        self.server = server
         self.eduVPNCommon = eduVPNCommon
         self._viewModel = StateObject(
             wrappedValue:
@@ -54,13 +56,17 @@ struct ServerDetailView: View {
         VStack(alignment: .center) {
             Spacer()
                 .frame(height: 20)
-            VStack {
-                Text(viewModel.server.displayName)
-                    .font(.headline)
-                    .fontWeight(.bold)
-                Text(viewModel.server.supportContacts)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            VStack(spacing: 5) {
+                Text(server.displayName)
+                    .font(.custom("OpenSans-Bold", size: 19, relativeTo: .body))
+                    .foregroundColor(Color("BoldUITextColor", bundle: .main))
+                if server.hasSupportContacts {
+                    HStack(spacing: 5) {
+                        Text("Support:")
+                        Text(server.supportContactsString)
+                    }
+                    .font(.custom("OpenSans-Regular", size: 14, relativeTo: .body))
+                }
             }.frame(minHeight: 100)
             Spacer()
                 .frame(height: 10)

@@ -4,6 +4,7 @@
 //
 
 import EduVPNCommon
+import SwiftUI
 
 extension EduVPNCommon.Server {
 
@@ -26,14 +27,25 @@ extension EduVPNCommon.Server {
         }
     }
 
-    var supportContacts: String {
+    var hasSupportContacts: Bool {
+        switch self {
+            case .instituteAccessServer(let serverData):
+                !(serverData.supportContacts ?? []).isEmpty
+            case .secureInternetServer(let serverData):
+                !(serverData.supportContacts ?? []).isEmpty
+            case .customServer(_):
+                false
+        }
+    }
+
+    var supportContactsString: LocalizedStringKey {
         switch self {
         case .instituteAccessServer(let serverData):
-            serverData.supportContacts?.joined(separator: ", ") ?? ""
+                Self.supportContactsMarkdownString(supportContacts: serverData.supportContacts)
         case .secureInternetServer(let serverData):
-            serverData.supportContacts?.joined(separator: ", ") ?? ""
+                Self.supportContactsMarkdownString(supportContacts: serverData.supportContacts)
         case .customServer(_):
-            ""
+                ""
         }
     }
 
@@ -60,3 +72,24 @@ extension EduVPNCommon.Server {
     }
 }
 
+extension EduVPNCommon.Server {
+    static func supportContactsMarkdownString(supportContacts: [String]?) -> LocalizedStringKey {
+        guard let supportContacts = supportContacts, !supportContacts.isEmpty else {
+            return ""
+        }
+        let string = supportContacts.map { supportContact in
+            if let lastColonIndex = supportContact.lastIndex(of: ":") {
+                let textStartIndex = supportContact.index(after: lastColonIndex)
+                var text = supportContact[textStartIndex...]
+                if text.hasSuffix("/") {
+                    text.removeLast()
+                }
+                return "[\(text)](\(supportContact))"
+            } else {
+                return supportContact
+            }
+        }
+        .joined(separator: ", ")
+        return LocalizedStringKey(string)
+    }
+}
