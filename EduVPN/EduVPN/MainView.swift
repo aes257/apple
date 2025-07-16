@@ -41,7 +41,12 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
+                Text("Authorization Required")
+                    .font(.custom("OpenSans-Bold", size: 18, relativeTo: .body))
+                    .foregroundColor(Color("BoldUITextColor", bundle: .main))
                 Text("This app needs authorization and will open your web browser. It will proceed when you have completed authorization in the browser.")
+                    .font(.custom("OpenSans-Regular", size: 15, relativeTo: .body))
+                    .foregroundColor(Color("RegularUITextColor", bundle: .main))
                     .multilineTextAlignment(.center)
                     .padding(20)
                 Button("Cancel") {

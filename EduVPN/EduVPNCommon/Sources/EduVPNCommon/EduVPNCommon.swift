@@ -2,6 +2,7 @@
 // https://docs.swift.org/swift-book
 
 import CEduVPNCommon
+import Combine
 import Foundation
 
 public enum EduVPNCommonError: Error, Equatable {
@@ -224,7 +225,8 @@ public class EduVPNCommon {
 
     public let clientId: String
     public let eduVPNCommonConfigStoragePath: String
-    public private(set) var isAuthInProgress: Bool = false
+
+    @Published public private(set) var isAuthInProgress: Bool = false
 
     nonisolated(unsafe) fileprivate var askProfileSelectionCookie: UInt?
 
@@ -504,6 +506,8 @@ public class EduVPNCommon {
     public func addServer(serverType: ServerType, serverId: String) async throws {
         let cookie = CookieNew()
         let interfaceServerType = serverType.interfaceServerType
+        self.currentOperationCookie = cookie
+        self.setIsAuthInProgress(true)
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 serverId.withCString { serverIdCStr in
@@ -513,6 +517,12 @@ public class EduVPNCommon {
                         case .success(_): continuation.resume(returning: ())
                         case .error(let error): continuation.resume(throwing: error)
                     }
+                    Task {
+                        await MainActor.run {
+                            self.currentOperationCookie = nil
+                            self.setIsAuthInProgress(false)
+                        }
+                    }
                 }
             }
         }
@@ -521,12 +531,18 @@ public class EduVPNCommon {
     public func addServerNonInteractively(serverType: ServerType, serverId: String) throws {
         let cookie = CookieNew()
         let interfaceServerType = serverType.interfaceServerType
+        self.currentOperationCookie = cookie
         try serverId.withCString { serverIdCStr in
             let errorCStr = AddServerNonInteractiveShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr)
             let result = processCallResult(errorCStr: errorCStr)
             switch result {
                 case .success(_): return
                 case .error(let error): throw error
+            }
+            Task {
+                await MainActor.run {
+                    self.currentOperationCookie = nil
+                }
             }
         }
     }
@@ -569,6 +585,11 @@ public class EduVPNCommon {
                         case .success(let vpnConfigInfo): continuation.resume(returning: vpnConfigInfo)
                         case .error(let error): continuation.resume(throwing: error)
                     }
+                    Task {
+                        await MainActor.run {
+                            self.currentOperationCookie = nil
+                        }
+                    }
                 }
             }
         }
@@ -608,6 +629,11 @@ public class EduVPNCommon {
                 switch result {
                     case .success(_): continuation.resume(returning: ())
                     case .error(let error): continuation.resume(throwing: error)
+                }
+                Task {
+                    await MainActor.run {
+                        self.currentOperationCookie = nil
+                    }
                 }
             }
         }
@@ -755,6 +781,11 @@ public class EduVPNCommon {
                         case .success(let organizations): continuation.resume(returning: organizations.organizationList ?? [])
                         case .error(let error): continuation.resume(throwing: error)
                     }
+                    Task {
+                        await MainActor.run {
+                            self.currentOperationCookie = nil
+                        }
+                    }
                 }
             }
         }
@@ -771,6 +802,11 @@ public class EduVPNCommon {
                     switch result {
                         case .success(let servers): continuation.resume(returning: servers.serverList ?? [])
                         case .error(let error): continuation.resume(throwing: error)
+                    }
+                    Task {
+                        await MainActor.run {
+                            self.currentOperationCookie = nil
+                        }
                     }
                 }
             }
