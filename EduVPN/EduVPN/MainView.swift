@@ -54,11 +54,10 @@ struct MainView: View {
                     Section {
                         ForEach(section.servers) { server in
                             NavigationLink(value: server) {
-                                Label(server.displayName, systemImage: "chevron.right")
-                                    .labelStyle(.titleOnly)
-                                    .font(.headline)
-                                    .fontWeight(.light)
-                                    .padding(.vertical, 5)
+                                Text(server.displayName)
+                                    .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
+                                    .foregroundColor(Color("RegularUITextColor", bundle: .main))
+                                    .padding(10)
                                     .contextMenu {
                                         Button {
                                             viewModel.removeServer(server: server)
@@ -81,11 +80,14 @@ struct MainView: View {
                             }
                         }
                     } header: {
-                        HStack(alignment: .center, spacing: 20) {
+                        HStack(alignment: .center, spacing: 0) {
                             Image(decorative: section.serverType.sectionHeaderImageResourceName)
+                                .padding([.leading, .trailing], 10)
                             Text(section.title)
-                                .font(.headline)
-                                .fontWeight(.medium)
+                                .font(.custom("OpenSans-Regular", size: 20, relativeTo: .headline))
+                                .foregroundColor(Color("BoldUITextColor", bundle: .main))
+                                .padding([.trailing], 10)
+                                .frame(minWidth: 160)
                             Spacer()
                             if section.serverType == .secureInternet && !viewModel.availableSecureInternetCountryCodes.isEmpty {
                                 Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
@@ -95,7 +97,7 @@ struct MainView: View {
                                 }
                             }
                         }
-                        .padding(.vertical, 5)
+                        .padding(.vertical, 15)
                     }
                 }
                 .scrollContentBackground(.hidden)
