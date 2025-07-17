@@ -94,10 +94,10 @@ struct ServerDetailView: View {
                 Button {
                     if isConnectionInfoShown {
                         isConnectionInfoShown = false
-                        viewModel.stopUpdatingConnectionInfo()
+                        viewModel.isConnectionInfoShown = false
                     } else {
                         isConnectionInfoShown = true
-                        viewModel.startUpdatingConnectionInfo()
+                        viewModel.isConnectionInfoShown = true
                     }
                 } label: {
                     HStack {

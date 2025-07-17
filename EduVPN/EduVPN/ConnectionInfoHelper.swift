@@ -13,6 +13,7 @@ class ConnectionInfoHelper: ObservableObject {
         let duration: String
         let profileName: EduVPNCommon.LanguageMappedString?
         let vpnProtocol: String?
+        let receivedBytes: UInt64
         let dataTransferred: String
         let addresses: String
     }
@@ -124,10 +125,11 @@ private extension ConnectionInfoHelper {
                                             comment: "Connection Info duration"),
                                         profileName: profileName,
                                         vpnProtocol: vpnProtocol,
+                                        receivedBytes: transferredByteCount?.inbound ?? 0,
                                         dataTransferred: dataTransferredString,
                                         addresses: networkAddressString))
         } else {
-            self.handler(ConnectionInfo(duration: "", profileName: nil, vpnProtocol: "", dataTransferred: "", addresses: ""))
+            self.handler(ConnectionInfo(duration: "", profileName: nil, vpnProtocol: "", receivedBytes: 0, dataTransferred: "", addresses: ""))
         }
         isUpdating = false
     }

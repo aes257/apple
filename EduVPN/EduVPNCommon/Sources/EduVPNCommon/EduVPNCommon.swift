@@ -79,6 +79,31 @@ private func processCallResult(errorCStr: UnsafePointer<CChar>?) -> EduVPNCommon
     return .success(())
 }
 
+private func processRawCallResult<T>(
+    data: T,
+    errorCStr: UnsafeMutablePointer<CChar>?) -> EduVPNCommonCallResult<T> {
+
+        defer {
+            FreeStringShim(errorCStr)
+        }
+
+        let errorString = (errorCStr == nil) ? "" : String(cString: errorCStr!)
+        if errorString.isEmpty {
+            return .success(data)
+        } else {
+            let parseResult = parseJSON(errorString, as: EduVPNCommon.LibEduVPNCommonError.self)
+            switch parseResult {
+                case .success(let error):
+                    if error.isMiscellaneous {
+                        return .success(data)
+                    }
+                    return .error(.libeduvpncommonError(error))
+                case .error(let error):
+                    return .error(error)
+            }
+        }
+}
+
 private func processCallResult<T: Decodable>(
     dataCStr: UnsafeMutablePointer<CChar>?, as: T.Type,
     errorCStr: UnsafeMutablePointer<CChar>?) -> EduVPNCommonCallResult<T> {
@@ -830,6 +855,33 @@ public class EduVPNCommon {
                 switch result {
                     case .success(_): return
                     case .error(let error): throw error
+                }
+            }
+        }
+    }
+
+    public func startFailover(interfaceAddress: String, mtu: Int, readRxBytes: (@convention(c) () -> Int64)) async throws -> Bool {
+        let cookie = CookieNew()
+        self.currentOperationCookie = cookie
+        return try await withCheckedThrowingContinuation { continuation in
+            backgroundQueue.async {
+                interfaceAddress.withCString { interfaceAddressCStr in
+                    let retGateway = CalculateGatewayShim(interfaceAddressCStr)
+                    let resultGateway = processRawCallResult(data: retGateway.r0, errorCStr: retGateway.r1)
+                    switch resultGateway {
+                        case .success(let gateway):
+                            let retFailover = StartFailover(cookie, gateway, Int32(mtu), readRxBytes)
+                            FreeString(retGateway.r0)
+                            let resultFailover = processRawCallResult(data: retFailover.r0, errorCStr: retFailover.r1)
+                            switch resultFailover {
+                                case .success(let shouldFailover):
+                                    continuation.resume(returning: (shouldFailover != 0))
+                                case .error(let error):
+                                    continuation.resume(throwing: error)
+                            }
+                        case .error(let error):
+                            continuation.resume(throwing: error)
+                    }
                 }
             }
         }

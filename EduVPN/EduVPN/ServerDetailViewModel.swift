@@ -10,8 +10,6 @@ import SwiftUI
 
 @MainActor
 class ServerDetailViewModel: ObservableObject {
-    @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey.rawValue) private var forceTCP = false
-
     enum State: Equatable {
         case notStarted
         case proceedingToConnect
@@ -71,6 +69,16 @@ class ServerDetailViewModel: ObservableObject {
     @Published var selectedProfileId = ""
     @Published var canGoBack = true
     @Published var connectionInfo: ConnectionInfoHelper.ConnectionInfo?
+    @Published var canReconnectWithTCP = false
+
+    static var receivedBytes: UInt64 = 0
+
+    var isConnectionInfoShown = false {
+        didSet { processChangeInRequirementOfConnectionInfoUpdates() }
+    }
+    var isFailoverInProgress = false {
+        didSet { processChangeInRequirementOfConnectionInfoUpdates() }
+    }
 
     @Published var state: State = .notStarted {
         didSet(oldValue) {
@@ -206,7 +214,7 @@ class ServerDetailViewModel: ObservableObject {
         tunnelManager.isVPNOn()
     }
 
-    func proceedToConnect() async {
+    func proceedToConnect(shouldPreferTCP: Bool = false) async {
 
        #if os(macOS)
        MenuBridge.shared.activeServerId = server.serverId
@@ -218,7 +226,7 @@ class ServerDetailViewModel: ObservableObject {
                     await MainActor.run {
                         self.state = .proceedingToConnect
                     }
-                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: forceTCP)
+                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
                     self.state = .configuring
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
@@ -227,6 +235,9 @@ class ServerDetailViewModel: ObservableObject {
                         profileId: selectedProfileId
                     )
                     try updateControlsWhenVPNTurnsOn()
+                    if vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover {
+                        await performFailover(wgQuickConfig: vpnConfigInfo.config)
+                    }
                 case .waitingForProfileSelection:
                     if !self.selectedProfileId.isEmpty {
                         try eduVPNCommon.continueFlowAfterProfileSelection(profileId: self.selectedProfileId)
@@ -243,6 +254,44 @@ class ServerDetailViewModel: ObservableObject {
             }
             self.alertError = AlertError(error)
         }
+    }
+
+    func performFailover(wgQuickConfig: String) async {
+        do {
+            if let wqQuickConfigData = WqQuickConfigDataExtractor.extractData(fromWgQuickConfig: wgQuickConfig) {
+                if !wqQuickConfigData.interfaceAddresses.isEmpty {
+                    self.isFailoverInProgress = true
+                    let hasConnectivity = try await doWeHaveConnectivityOverVPN(
+                        interfaceAddresses: wqQuickConfigData.interfaceAddresses,
+                        mtu: wqQuickConfigData.mtu,
+                        readRxBytes: {
+                            return Int64(ServerDetailViewModel.receivedBytes)
+                        }
+                    )
+                    self.isFailoverInProgress = false
+                    if !hasConnectivity {
+                        await reconnectWithTCP()
+                    } else {
+                        self.canReconnectWithTCP = true
+                    }
+                }
+            }
+        } catch {
+            self.alertError = AlertError(error)
+        }
+    }
+
+    func doWeHaveConnectivityOverVPN(interfaceAddresses: [String], mtu: Int?, readRxBytes: @convention(c) () -> Int64) async throws -> Bool {
+        if let interfaceAddress = interfaceAddresses.first {
+            let shouldFailover = try await self.eduVPNCommon.startFailover(interfaceAddress: interfaceAddress, mtu: mtu ?? 1400, readRxBytes: readRxBytes)
+            return (!shouldFailover)
+        }
+        return false
+    }
+
+    func reconnectWithTCP() async {
+        await cancelConnection()
+        await proceedToConnect(shouldPreferTCP: true)
     }
 
     private func updateControlsWhenVPNTurnsOn() throws {
@@ -276,6 +325,7 @@ class ServerDetailViewModel: ObservableObject {
             profileName: currentProfileName,
             handler: { info in
                 self.connectionInfo = info
+                Self.receivedBytes = info.receivedBytes
             }
         )
 
@@ -379,12 +429,13 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    func startUpdatingConnectionInfo() {
-        self.connectionInfoHelper?.startUpdating()
-    }
-
-    func stopUpdatingConnectionInfo() {
-        self.connectionInfoHelper?.stopUpdating()
+    func processChangeInRequirementOfConnectionInfoUpdates() {
+        Self.receivedBytes = 0
+        if self.isConnectionInfoShown || self.isFailoverInProgress {
+            self.connectionInfoHelper?.startUpdating()
+        } else {
+            self.connectionInfoHelper?.stopUpdating()
+        }
     }
     
     func commitSelectedProfileId() {

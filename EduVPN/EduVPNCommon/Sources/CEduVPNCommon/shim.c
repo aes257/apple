@@ -45,3 +45,7 @@ extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, cons
 extern const char* SetSecureLocationShim(const char* orgID, const char* cc) {
 	return SetSecureLocation((char *) orgID, (char *) cc);
 }
+
+extern struct CalculateGateway_return CalculateGatewayShim(const char* subnet) {
+	return CalculateGateway((char *) subnet);
+}

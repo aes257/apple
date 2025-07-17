@@ -37,3 +37,4 @@ extern void FreeStringShim(const char* addr);
 extern struct DiscoServers_return DiscoServersShim(uintptr_t c, const char* search);
 extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, const char* search);
 extern const char* SetSecureLocationShim(const char* orgID, const char* cc);
+extern struct CalculateGateway_return CalculateGatewayShim(const char* subnet);
