@@ -257,7 +257,7 @@ struct ServerDetailAdditionalControl: View {
                 case .proceedingToConnect, .connecting, .disconnecting:
                     ProgressView()
                         .progressViewStyle(.circular)
-                case .waitingForProfileSelection, .notConnected:
+                case .waitingForProfileSelection, .notConnected, .connected:
                     if !viewModel.availableProfiles.isEmpty {
                         Picker("Profile: ", selection: $viewModel.selectedProfileId) {
                             ForEach(viewModel.availableProfiles, id: \.0) {
@@ -267,15 +267,9 @@ struct ServerDetailAdditionalControl: View {
                         .padding(.horizontal)
                         .onChange(of: viewModel.selectedProfileId) { value in
                             if viewModel.state != .waitingForProfileSelection {
-                                viewModel.commitSelectedProfileId()
-                            }
-                        }
-                    }
-                case .connected:
-                    if viewModel.isRenewButtonShown {
-                        Button("Renew Session") {
-                            Task {
-                                await viewModel.renewSession()
+                                Task {
+                                    await viewModel.commitSelectedProfileId()
+                                }
                             }
                         }
                     }

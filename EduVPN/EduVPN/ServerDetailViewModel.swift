@@ -437,10 +437,14 @@ class ServerDetailViewModel: ObservableObject {
             self.connectionInfoHelper?.stopUpdating()
         }
     }
-    
-    func commitSelectedProfileId() {
+
+    func commitSelectedProfileId() async {
         do {
+            if state == .connected || state == .connecting {
+                await self.cancelConnection()
+            }
             try self.eduVPNCommon.setProfileId(self.selectedProfileId)
+            await self.proceedToConnect()
         } catch {
             self.alertError = AlertError(error)
         }
