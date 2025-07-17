@@ -55,28 +55,17 @@ struct ServerDetailView: View {
     var body: some View {
         VStack(alignment: .center) {
             Spacer()
-                .frame(height: 20)
-            VStack(spacing: 5) {
-                Text(server.displayName)
-                    .font(.custom("OpenSans-Bold", size: 19, relativeTo: .body))
-                    .foregroundColor(Color("BoldUITextColor", bundle: .main))
-                if server.hasSupportContacts {
-                    HStack(spacing: 5) {
-                        Text("Support:")
-                        Text(server.supportContactsString)
-                    }
-                    .font(.custom("OpenSans-Regular", size: 14, relativeTo: .body))
-                }
-            }.frame(minHeight: 100)
+                .frame(height: 5)
+            ServerDetailHeaderView(server: server)
+                .frame(minHeight: 100)
             Spacer()
                 .frame(height: 10)
             Image(viewModel.state.imageResource)
             VStack {
                 Text(viewModel.state.description)
-                    .font(.headline)
+                    .font(.custom("OpenSans-Bold", size: 12, relativeTo: .body))
                 Text(viewModel.sessionValidityMessage)
-                    .font(.subheadline)
-                    .fontWeight(.light)
+                    .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
                     .foregroundStyle(.secondary)
             }.frame(minHeight: 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
@@ -218,6 +207,37 @@ struct ServerDetailView: View {
     func beginConnectionFlow() {
         Task {
             await self.viewModel.proceedToConnect()
+        }
+    }
+}
+
+@MainActor
+struct ServerDetailHeaderView: View {
+    let server: EduVPNCommon.Server
+
+    init(server: EduVPNCommon.Server) {
+        self.server = server
+    }
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 2) {
+            HStack(spacing: 5) {
+                if let countryCode = server.countryCode {
+                    Image(decorative: "CountryFlag_\(countryCode)")
+                }
+                Text(server.displayName)
+                    .font(.custom("OpenSans-Bold", size: 16, relativeTo: .headline))
+                    .foregroundColor(Color("BoldUITextColor", bundle: .main))
+            }
+            Text(server.displayNameDetail)
+                .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+            if server.hasSupportContacts {
+                HStack(spacing: 5) {
+                    Text("Support:")
+                    Text(server.supportContactsString)
+                }
+                .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+            }
         }
     }
 }

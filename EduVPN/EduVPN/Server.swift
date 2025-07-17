@@ -21,9 +21,35 @@ extension EduVPNCommon.Server {
         case .instituteAccessServer(let serverData):
                 serverData.displayName?.stringForCurrentLanguage() ?? "Unknown"
         case .secureInternetServer(let serverData):
-                serverData.displayName?.stringForCurrentLanguage() ?? "Unknown"
+                Locale.current.localizedString(forRegionCode: serverData.countryCode) ?? serverData.countryCode
         case .customServer(let serverData):
                 serverData.displayName?.stringForCurrentLanguage() ?? "Unknown"
+        }
+    }
+
+    var countryCode: String? {
+        switch self {
+            case .instituteAccessServer:
+                nil
+            case .secureInternetServer(let serverData):
+                serverData.countryCode
+            case .customServer:
+                nil
+        }
+    }
+
+    var displayNameDetail: String {
+        switch self {
+        case .instituteAccessServer:
+                return ""
+        case .secureInternetServer(let serverData):
+                if let orgName = serverData.displayName?.stringForCurrentLanguage() {
+                    return "(via \(orgName))"
+                } else {
+                    return ""
+                }
+        case .customServer:
+                return ""
         }
     }
 
