@@ -74,6 +74,13 @@ struct ServerDetailView: View {
                 .labelsHidden()
                 .frame(height: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
+            Button("Renew Session") {
+                Task {
+                    await viewModel.renewSession()
+                }
+            }
+            .disabled(!viewModel.isRenewButtonShown)
+            .opacity(viewModel.isRenewButtonShown ? 1 : 0)
             Spacer()
             ServerDetailAdditionalControl(viewModel: viewModel)
                 .frame(height: isConnectionInfoShown ? 0 : 40)
