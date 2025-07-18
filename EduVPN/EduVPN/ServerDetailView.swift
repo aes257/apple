@@ -107,8 +107,9 @@ struct ServerDetailView: View {
                 .padding(10)
                 .frame(height: 30)
                 ConnectionInfoView(viewModel: viewModel)
+                    .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
                 #if os(macOS)
-                    .frame(height: isConnectionInfoShown ? 100 : 0)
+                    .frame(height: isConnectionInfoShown ? 160 : 0)
                 #elseif os(iOS)
                     .frame(height: isConnectionInfoShown ? 160 : 0)
                 #endif
@@ -297,33 +298,47 @@ struct ConnectionInfoView : View {
     }
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading) {
-                Text("DURATION")
-                Text(viewModel.connectionInfo?.duration ?? "")
-                    .fontWeight(.light)
-                    .textSelection(.enabled)
-                Text("")
-                    .fontWeight(.light)
-                    .font(.caption)
-                Text("DATA TRANSFERRED")
-                Text(viewModel.connectionInfo?.dataTransferred ?? "")
-                    .fontWeight(.light)
-                    .textSelection(.enabled)
+        VStack {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading) {
+                    Text("DURATION")
+                    Text(viewModel.connectionInfo?.duration ?? "")
+                        .fontWeight(.light)
+                        .textSelection(.enabled)
+                    Text("")
+                        .fontWeight(.light)
+                        .font(.caption)
+                    Text("DATA TRANSFERRED")
+                    Text(viewModel.connectionInfo?.dataTransferred ?? "")
+                        .fontWeight(.light)
+                        .textSelection(.enabled)
+                }
+                .frame(maxWidth: .infinity)
+                VStack(alignment: .leading) {
+                    Text("PROFILE")
+                    Text(viewModel.connectionInfo?.profileName?.stringForCurrentLanguage() ?? "")
+                        .fontWeight(.light)
+                        .textSelection(.enabled)
+                    Text(viewModel.connectionInfo?.vpnProtocol == nil ? "" : "(\((viewModel.connectionInfo?.vpnProtocol)!))")
+                        .fontWeight(.light)
+                        .font(.caption)
+                        .textSelection(.enabled)
+                    Text("ADDRESS")
+                    Text(viewModel.connectionInfo?.addresses ?? "")
+                        .fontWeight(.light)
+                        .textSelection(.enabled)
+                }
+                .frame(maxWidth: .infinity)
             }
-            VStack(alignment: .leading) {
-                Text("PROFILE")
-                Text(viewModel.connectionInfo?.profileName?.stringForCurrentLanguage() ?? "")
-                    .fontWeight(.light)
-                    .textSelection(.enabled)
-                Text(viewModel.connectionInfo?.vpnProtocol == nil ? "" : "(\((viewModel.connectionInfo?.vpnProtocol)!))")
-                    .fontWeight(.light)
-                    .font(.caption)
-                    .textSelection(.enabled)
-                Text("ADDRESS")
-                Text(viewModel.connectionInfo?.addresses ?? "")
-                    .fontWeight(.light)
-                    .textSelection(.enabled)
+            .frame(maxWidth: .infinity)
+            if viewModel.canReconnectWithTCP {
+                Text("Connectivity problems? Try switching to TCP")
+                    .padding([.top], 2)
+                Button("Reconnect with TCP") {
+                    Task {
+                        await viewModel.reconnectWithTCP()
+                    }
+                }
             }
         }
     }

@@ -237,6 +237,7 @@ class ServerDetailViewModel: ObservableObject {
                         profileId: selectedProfileId
                     )
                     try updateControlsWhenVPNTurnsOn()
+                    self.canReconnectWithTCP = vpnConfigInfo.shouldFailover
                     if vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover {
                         await performFailover(wgQuickConfig: vpnConfigInfo.config)
                     }
@@ -273,8 +274,6 @@ class ServerDetailViewModel: ObservableObject {
                     self.isFailoverInProgress = false
                     if !hasConnectivity {
                         await reconnectWithTCP()
-                    } else {
-                        self.canReconnectWithTCP = true
                     }
                 }
             }
