@@ -145,6 +145,7 @@ class ServerDetailViewModel: ObservableObject {
     private(set) var sessionNotificationsAt: [Date] = []
 
     @Published var isRenewButtonShown: Bool = false
+    @Published var isValidityMessageShown: Bool = false
     @Published var sessionValidityMessage: String = ""
     @Published var isSessionExpired: Bool = false
 
@@ -154,6 +155,7 @@ class ServerDetailViewModel: ObservableObject {
     private var connectionStatusObserver: AnyCancellable?
     private var isChangingVPNToggleInCode = false
     private var showRenewButtonTimer: Timer?
+    private var showValidityMessageTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
 
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon,
@@ -308,7 +310,9 @@ class ServerDetailViewModel: ObservableObject {
         let authenticatedAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime))
         let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime))
         let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
+        let validityShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.countdownTime))
         scheduleShowRenewSessionButton(at: buttonShowTime)
+        scheduleShowValidityMessage(at: validityShowTime)
         self.sessionValidityMessageHelper = SessionValidityMessageHelper(
             expiresAt: expiresAt,
             authenticatedAt: authenticatedAt,
@@ -416,6 +420,26 @@ class ServerDetailViewModel: ObservableObject {
         } else {
             self.isRenewButtonShown = true
             self.showRenewButtonTimer = nil
+        }
+    }
+
+    private func scheduleShowValidityMessage(at showTime: Date) {
+        let now = Date().timeIntervalSince1970
+        let showAt = showTime.timeIntervalSince1970
+        if now < showAt {
+            let timer = Timer(fire: showTime, interval: 0, repeats: false) { [weak self] _ in
+                guard let self = self else { return }
+                Task {
+                    await MainActor.run {
+                        self.isValidityMessageShown = true
+                    }
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            self.showValidityMessageTimer = timer
+        } else {
+            self.isValidityMessageShown = true
+            self.showValidityMessageTimer = nil
         }
     }
 

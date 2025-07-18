@@ -67,6 +67,7 @@ struct ServerDetailView: View {
                 Text(viewModel.sessionValidityMessage)
                     .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
                     .foregroundStyle(.secondary)
+                    .opacity(viewModel.isValidityMessageShown ? 1 : 0)
             }.frame(minHeight: 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
