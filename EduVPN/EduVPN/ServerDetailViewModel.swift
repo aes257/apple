@@ -82,8 +82,7 @@ class ServerDetailViewModel: ObservableObject {
 
     @Published var state: State = .notStarted {
         didSet(oldValue) {
-            NSLog("State changed to \(state.description)")
-            guard state != oldValue else { return }
+            NSLog("State changed to \(state.description) (from \(oldValue.description))")
             self.isChangingVPNToggleInCode = true
             switch state {
                 case .proceedingToConnect, .configuring:
@@ -94,6 +93,7 @@ class ServerDetailViewModel: ObservableObject {
                     self.isConnectionToggleOn = tunnelManager.isVPNOn()
             }
             self.isChangingVPNToggleInCode = false
+            guard state != oldValue else { return }
             switch state {
                 case .connecting, .disconnecting:
                     if self.isSessionExpired {
