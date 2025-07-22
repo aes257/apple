@@ -284,6 +284,14 @@ public class EduVPNCommon {
             case .custom: "Custom Servers"
             }
         }
+
+        public var serverTypeId: String {
+            switch self {
+            case .instituteAccess: "IA"
+            case .secureInternet: "SI"
+            case .custom: "CS"
+            }
+        }
     }
 
     struct OAuthStartedData: Codable {
@@ -1161,6 +1169,21 @@ extension EduVPNCommon {
                 serverData.identifier
             case .customServer(let serverData):
                 serverData.identifier
+            }
+        }
+
+        public static func rowId(_ serverType: EduVPNCommon.ServerType, _ serverId: String) -> String {
+            "\(serverType.serverTypeId)-\(serverId)"
+        }
+
+        public var rowId: String {
+            switch self {
+            case .instituteAccessServer(let serverData):
+                    Self.rowId(.instituteAccess, serverData.identifier)
+            case .secureInternetServer(let serverData):
+                    Self.rowId(.secureInternet, serverData.identifier)
+            case .customServer(let serverData):
+                    Self.rowId(.custom, serverData.identifier)
             }
         }
 

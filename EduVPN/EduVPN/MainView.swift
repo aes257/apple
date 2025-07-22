@@ -55,124 +55,130 @@ struct MainView: View {
             }
             .opacity(eduVPNCommon.isAuthInProgress ? 1 : 0)
             NavigationStack(path: $path) {
-                List(viewModel.sections) { section in
-                    Section {
-                        ForEach(section.servers) { server in
-                            NavigationLink(value: server) {
-                                Text(server.displayName)
-                                    .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
-                                    .foregroundColor(Color("RegularUITextColor", bundle: .main))
-                                    .padding(10)
-                                    .contextMenu {
-                                        Button {
-                                            viewModel.removeServer(server: server)
-                                            Task {
-                                                await viewModel.update()
+                ScrollViewReader { proxy in
+                    List(viewModel.sections) { section in
+                        Section {
+                            ForEach(section.servers, id: \.rowId) { server in
+                                NavigationLink(value: server) {
+                                    Text(server.displayName)
+                                        .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
+                                        .foregroundColor(Color("RegularUITextColor", bundle: .main))
+                                        .padding(10)
+                                        .contextMenu {
+                                            Button {
+                                                viewModel.removeServer(server: server)
+                                                Task {
+                                                    await viewModel.update()
+                                                }
+                                            } label: {
+                                                Label("Delete", systemImage: "trash")
                                             }
-                                        } label: {
-                                            Label("Delete", systemImage: "trash")
+                                        }
+                                }
+                            }
+                            .onDelete { indexSet in
+                                indexSet.reversed().forEach {
+                                    let server = section.servers[$0]
+                                    viewModel.removeServer(server: server)
+                                    Task {
+                                        await viewModel.update()
+                                    }
+                                }
+                            }
+                        } header: {
+                            HStack(alignment: .center, spacing: 0) {
+                                Image(decorative: section.serverType.sectionHeaderImageResourceName)
+                                    .padding([.leading, .trailing], 10)
+                                Text(section.title)
+                                    .font(.custom("OpenSans-Regular", size: 20, relativeTo: .headline))
+                                    .foregroundColor(Color("BoldUITextColor", bundle: .main))
+                                    .padding([.trailing], 10)
+                                    .frame(minWidth: 160)
+                                Spacer()
+                                if section.serverType == .secureInternet && !viewModel.availableSecureInternetCountryCodes.isEmpty {
+                                    Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
+                                        ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
+                                            Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
                                         }
                                     }
-                            }
-                        }
-                        .onDelete { indexSet in
-                            indexSet.reversed().forEach {
-                                let server = section.servers[$0]
-                                viewModel.removeServer(server: server)
-                                Task {
-                                    await viewModel.update()
                                 }
                             }
-                        }
-                    } header: {
-                        HStack(alignment: .center, spacing: 0) {
-                            Image(decorative: section.serverType.sectionHeaderImageResourceName)
-                                .padding([.leading, .trailing], 10)
-                            Text(section.title)
-                                .font(.custom("OpenSans-Regular", size: 20, relativeTo: .headline))
-                                .foregroundColor(Color("BoldUITextColor", bundle: .main))
-                                .padding([.trailing], 10)
-                                .frame(minWidth: 160)
-                            Spacer()
-                            if section.serverType == .secureInternet && !viewModel.availableSecureInternetCountryCodes.isEmpty {
-                                Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
-                                    ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
-                                        Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
-                                    }
-                                }
-                            }
-                        }
-                        .padding(.vertical, 15)
-                    }
-                }
-                .scrollContentBackground(.hidden)
-                .background(Color.appBackgroundColor)
-                .listStyle(.plain)
-                #if os(iOS)
-                .navigationBarTitle("", displayMode: .inline)
-                #endif
-                .navigationDestination(for: EduVPNCommon.Server.self) { server in
-                    ServerDetailView(
-                        eduVPNCommon: self.eduVPNCommon,
-                        server: server,
-                        tunnelManager: self.viewModel.tunnelManager!,
-                        notificationManager: self.viewModel.notificationManager,
-                        isSettingsShown: $isSettingsShown,
-                        path: $path
-                    )
-                }
-                .navigationDestination(for: String.self) { linkName in
-                    if linkName == "add" {
-                        if ClientConfiguration.isDiscoveryEnabled() {
-                            SearchServerView(
-                                eduVPNCommon: self.eduVPNCommon,
-                                isAnyServerAdded: self.viewModel.hasServers,
-                                isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
-                                isSettingsShown: $isSettingsShown,
-                                path: $path,
-                                dismissWith: {
-                                    path.removeLast()
-                                    Task {
-                                        await self.viewModel.update()
-                                    }
-                                }
-                            )
-                        } else {
-                            AddServerView(
-                                eduVPNCommon: self.eduVPNCommon,
-                                isAnyServerAdded: viewModel.hasServers,
-                                isSettingsShown: $isSettingsShown,
-                                path: $path,
-                                dismissWith: {
-                                    path.removeLast()
-                                    Task {
-                                        await self.viewModel.update()
-                                    }
-                                }
-                            )
-                        }
-                    } else if linkName.hasPrefix("server:") {
-                        let servers: [EduVPNCommon.Server] = viewModel.sections
-                            .map { $0.servers }
-                            .flatMap { $0 }
-                        if let server = servers.first(where: { linkName == "server:\($0.serverId)" }) {
-                            ServerDetailView(
-                                eduVPNCommon: self.eduVPNCommon,
-                                server: server,
-                                tunnelManager: self.viewModel.tunnelManager!,
-                                notificationManager: self.viewModel.notificationManager,
-                                isSettingsShown: $isSettingsShown,
-                                path: $path
-                            )
+                            .padding(.vertical, 15)
                         }
                     }
-                }
-                .toolbar {
-                    MainToolBarContent(
-                        clientId: self.eduVPNCommon.clientId,
-                        isSettingsShown: $isSettingsShown,
-                        path: $path
-                    )
+                    .scrollContentBackground(.hidden)
+                    .background(Color.appBackgroundColor)
+                    .listStyle(.plain)
+#if os(iOS)
+                    .navigationBarTitle("", displayMode: .inline)
+#endif
+                    .navigationDestination(for: EduVPNCommon.Server.self) { server in
+                        ServerDetailView(
+                            eduVPNCommon: self.eduVPNCommon,
+                            server: server,
+                            tunnelManager: self.viewModel.tunnelManager!,
+                            notificationManager: self.viewModel.notificationManager,
+                            isSettingsShown: $isSettingsShown,
+                            path: $path
+                        )
+                    }
+                    .navigationDestination(for: String.self) { linkName in
+                        if linkName == "add" {
+                            if ClientConfiguration.isDiscoveryEnabled() {
+                                SearchServerView(
+                                    eduVPNCommon: self.eduVPNCommon,
+                                    isAnyServerAdded: self.viewModel.hasServers,
+                                    isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
+                                    isSettingsShown: $isSettingsShown,
+                                    path: $path,
+                                    dismissWith: { serverType, serverId in
+                                        path.removeLast()
+                                        Task {
+                                            await self.viewModel.update()
+                                            // Ensure the just-added row is visible
+                                            let serverRowId = EduVPNCommon.Server.rowId(serverType, serverId)
+                                            try await Task.sleep(for: .milliseconds(200))
+                                            proxy.scrollTo(serverRowId, anchor: .bottom)
+                                        }
+                                    }
+                                )
+                            } else {
+                                AddServerView(
+                                    eduVPNCommon: self.eduVPNCommon,
+                                    isAnyServerAdded: viewModel.hasServers,
+                                    isSettingsShown: $isSettingsShown,
+                                    path: $path,
+                                    dismissWith: {
+                                        path.removeLast()
+                                        Task {
+                                            await self.viewModel.update()
+                                        }
+                                    }
+                                )
+                            }
+                        } else if linkName.hasPrefix("server:") {
+                            let servers: [EduVPNCommon.Server] = viewModel.sections
+                                .map { $0.servers }
+                                .flatMap { $0 }
+                            if let server = servers.first(where: { linkName == "server:\($0.serverId)" }) {
+                                ServerDetailView(
+                                    eduVPNCommon: self.eduVPNCommon,
+                                    server: server,
+                                    tunnelManager: self.viewModel.tunnelManager!,
+                                    notificationManager: self.viewModel.notificationManager,
+                                    isSettingsShown: $isSettingsShown,
+                                    path: $path
+                                )
+                            }
+                        }
+                    }
+                    .toolbar {
+                        MainToolBarContent(
+                            clientId: self.eduVPNCommon.clientId,
+                            isSettingsShown: $isSettingsShown,
+                            path: $path
+                        )
+                    }
                 }
             }
             .onChange(of: path) { value in

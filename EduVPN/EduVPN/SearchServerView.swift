@@ -18,7 +18,7 @@ struct SearchServerView: View {
     @Binding var path: NavigationPath
 
     let eduVPNCommon: EduVPNCommon
-    let dismissWith: () -> ()
+    let dismissWith: (EduVPNCommon.ServerType, String) -> Void
 
     @State private var searchQuery = ""
     @State private var searchStatus: SearchStatus = .searchNotStarted
@@ -41,7 +41,7 @@ struct SearchServerView: View {
          isSecureInternetServerAdded: Bool,
          isSettingsShown: Binding<Bool>,
          path: Binding<NavigationPath>,
-         dismissWith: @escaping () -> ()) {
+         dismissWith: @escaping (EduVPNCommon.ServerType, String) -> Void) {
         self.eduVPNCommon = eduVPNCommon
         self.dismissWith = dismissWith
         self.isAnyServerAdded = isAnyServerAdded
@@ -242,7 +242,7 @@ extension EduVPNCommon.ServerType {
 
 struct SearchResultListRow: View {
     let eduVPNCommon: EduVPNCommon
-    let dismissWith: () -> Void
+    let dismissWith: (EduVPNCommon.ServerType, String) -> Void
     let serverType: EduVPNCommon.ServerType
     let serverId: String
     let serverName: EduVPNCommon.LanguageMappedString?
@@ -264,7 +264,7 @@ struct SearchResultListRow: View {
                         serverId: self.serverId
                     )
                     isAddingServer.wrappedValue = false
-                    dismissWith()
+                    dismissWith(self.serverType, self.serverId)
                 } catch {
                     isAddingServer.wrappedValue = false
                     let alertError = AlertError(error)
