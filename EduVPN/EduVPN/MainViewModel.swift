@@ -32,6 +32,7 @@ class MainViewModel: ObservableObject {
     @Published var savedSecureInternetCountryCode: String? = nil
     @Published var savedSecureInternetOrgId: String? = nil
     @Published var selectedSecureInternetCountryCode: String? = nil
+    var secureInternetServerData: EduVPNCommon.SecureInternetServerData?
 
     @Published var alertError: AlertError? = nil
 
@@ -106,6 +107,7 @@ class MainViewModel: ObservableObject {
                 )
             }
             if let secureInternetServer = secureInternetServer {
+                let server = secureInternetServer
                 sections.append(
                     Section(
                         serverType: .secureInternet,
@@ -116,6 +118,9 @@ class MainViewModel: ObservableObject {
                 savedSecureInternetOrgId = secureInternetServer.identifier
                 savedSecureInternetCountryCode = secureInternetServer.countryCode
                 selectedSecureInternetCountryCode = secureInternetServer.countryCode
+                secureInternetServerData = secureInternetServer
+            } else {
+                secureInternetServerData = nil
             }
             if !customServers.isEmpty {
                 sections.append(
