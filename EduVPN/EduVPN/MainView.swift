@@ -65,6 +65,7 @@ struct MainView: View {
                                         .foregroundColor(Color("RegularUITextColor", bundle: .main))
                                         .padding(10)
                                         .contextMenu {
+                                            Text(server.displayName)
                                             Button {
                                                 viewModel.removeServer(server: server)
                                                 Task {
