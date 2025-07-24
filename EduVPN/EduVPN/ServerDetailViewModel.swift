@@ -17,6 +17,7 @@ class ServerDetailViewModel: ObservableObject {
         case configuring
         case notConnected
         case connecting
+        case testingConnection
         case connected
         case reconnecting
         case disconnecting
@@ -29,6 +30,7 @@ class ServerDetailViewModel: ObservableObject {
                 case .configuring: return NSLocalizedString("Configuring...", comment: "connection flow status")
                 case .notConnected: return NSLocalizedString("Not connected", comment: "connection flow status")
                 case .connecting: return NSLocalizedString("Connecting...", comment: "connection flow status")
+                case .testingConnection: return NSLocalizedString("Connected. Testing connection...", comment: "connection flow status")
                 case .connected: return NSLocalizedString("Connected", comment: "connection flow status")
                 case .reconnecting: return NSLocalizedString("Reconnecting...", comment: "connection flow status")
                 case .disconnecting: return NSLocalizedString("Disconnecting...", comment: "connection flow status")
@@ -39,7 +41,7 @@ class ServerDetailViewModel: ObservableObject {
             switch self {
                 case .notStarted, .notConnected, .proceedingToConnect, .waitingForProfileSelection, .configuring:
                     return ImageResource(name: "StatusNotConnected", bundle: .main)
-                case .connecting, .reconnecting, .disconnecting:
+                case .connecting, .reconnecting, .disconnecting, .testingConnection:
                     return ImageResource(name: "StatusConnecting", bundle: .main)
                 case .connected:
                     return ImageResource(name: "StatusConnected", bundle: .main)
@@ -50,7 +52,7 @@ class ServerDetailViewModel: ObservableObject {
             switch self {
                 case .notStarted, .notConnected, .proceedingToConnect, .waitingForProfileSelection, .configuring:
                     return "NotConnected"
-                case .connecting, .reconnecting, .disconnecting:
+                case .connecting, .reconnecting, .disconnecting, .testingConnection:
                     return "Connecting"
                 case .connected:
                     return "Connected"
@@ -176,7 +178,9 @@ class ServerDetailViewModel: ObservableObject {
                 case .connecting:
                     self.state = .connecting
                 case .connected:
-                    self.state = .connected
+                    if !self.canReconnectWithTCP {
+                        self.state = .connected
+                    }
                 case .disconnecting:
                     self.state = .disconnecting
                 case .disconnected:
@@ -230,6 +234,7 @@ class ServerDetailViewModel: ObservableObject {
                     }
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
                     self.state = .configuring
+                    self.canReconnectWithTCP = vpnConfigInfo.shouldFailover
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
                         serverType: server.serverType,
@@ -237,9 +242,11 @@ class ServerDetailViewModel: ObservableObject {
                         profileId: selectedProfileId
                     )
                     try updateControlsWhenVPNTurnsOn()
-                    self.canReconnectWithTCP = vpnConfigInfo.shouldFailover
                     if vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover {
                         await performFailover(wgQuickConfig: vpnConfigInfo.config)
+                    }
+                    if self.connectionStatus == .connected {
+                        self.state = .connected
                     }
                 case .waitingForProfileSelection:
                     if !self.selectedProfileId.isEmpty {
@@ -264,6 +271,7 @@ class ServerDetailViewModel: ObservableObject {
             if let wqQuickConfigData = WqQuickConfigDataExtractor.extractData(fromWgQuickConfig: wgQuickConfig) {
                 if !wqQuickConfigData.interfaceAddresses.isEmpty {
                     self.isFailoverInProgress = true
+                    self.state = .testingConnection
                     let hasConnectivity = try await doWeHaveConnectivityOverVPN(
                         interfaceAddresses: wqQuickConfigData.interfaceAddresses,
                         mtu: wqQuickConfigData.mtu,
@@ -361,6 +369,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.connectionInfoHelper = nil
                         self.sessionAuthenticatedAt = nil
                         self.sessionExpiresAt = nil
+                        self.canReconnectWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
                     Task.detached {
@@ -375,6 +384,7 @@ class ServerDetailViewModel: ObservableObject {
                             self.connectionInfoHelper = nil
                             self.sessionAuthenticatedAt = nil
                             self.sessionExpiresAt = nil
+                            self.canReconnectWithTCP = false
                             self.notificationManager.descheduleSessionExpiryNotifications()
                         }
                         Task.detached {
