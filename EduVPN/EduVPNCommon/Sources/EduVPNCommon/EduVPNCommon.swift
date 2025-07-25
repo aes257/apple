@@ -482,17 +482,20 @@ public class EduVPNCommon {
     var currentOperationCookie: UInt?
     var currentAuthenticatingOperationCookie: UInt?
 
-    init() {
-        let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
-        let eduVPNCommonConfigStoragePath: String = eduVPNCommonConfigStorageURL()?.path ?? ""
-
+    private init() {
         guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
             fatalError("EDUVPN_CLIENT_ID is not configured in xcconfig or Info.plist")
         }
 
         self.clientId = clientId
-        self.eduVPNCommonConfigStoragePath = eduVPNCommonConfigStoragePath
+        self.eduVPNCommonConfigStoragePath = eduVPNCommonConfigStorageURL()?.path ?? ""
         self.isAuthInProgress = false
+
+        self.register()
+    }
+
+    public func register() {
+        let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
 
         do {
             try register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
