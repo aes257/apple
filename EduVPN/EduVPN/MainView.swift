@@ -250,8 +250,24 @@ struct MainView: View {
                 isPresented: $isResetConfirmationAlertShown,
                 actions: {
                     Button("Reset App") {
-                        AppDataRemover.removeAllData()
-                        viewModel.sections = []
+                        Task {
+                            do {
+                                if let tunnelManager = viewModel.tunnelManager {
+                                    try await tunnelManager.disableVPN()
+                                    try await TunnelManager.destroyTunnelManager(tunnelManager)
+                                    await viewModel.initializeTunnelManager()
+                                }
+                                if path.count > 0 {
+                                    path.removeLast()
+                                }
+                                try eduVPNCommon.deregister()
+                                AppDataRemover.removeAllData()
+                                eduVPNCommon.register()
+                                await viewModel.update()
+                            } catch {
+                                NSLog("Error resetting app: \(error)")
+                            }
+                        }
                     }
                     Button("Cancel") {
                         print("cancel")

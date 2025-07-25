@@ -67,6 +67,10 @@ final class TunnelManager: TunnelManagerProtocol {
         startObservingTunnelStatus()
     }
 
+    static func destroyTunnelManager(_ tunnelManager: TunnelManager) async throws {
+        try await tunnelManager.tunnelProviderManager.removeFromPreferences()
+    }
+
     private func startObservingTunnelStatus() {
         statusObservationToken = NotificationCenter.default.addObserver(
             forName: .NEVPNStatusDidChange, object: nil,

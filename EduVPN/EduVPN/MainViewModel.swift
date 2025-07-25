@@ -141,6 +141,9 @@ class MainViewModel: ObservableObject {
             self.sections = sections
             self.hasServers = !sections.isEmpty
             self.hasSecureInternetServer = (secureInternetServer != nil)
+            if !self.hasServers {
+                self.shouldAutoPushAddServer = true
+            }
         } catch {
             self.alertError = AlertError(error)
         }
