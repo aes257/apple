@@ -72,6 +72,7 @@ class ServerDetailViewModel: ObservableObject {
     @Published var canGoBack = true
     @Published var connectionInfo: ConnectionInfoHelper.ConnectionInfo?
     @Published var canReconnectWithTCP = false
+    @Published var hasAutomaticallyReconnectedWithTCP = false
 
     static var receivedBytes: UInt64 = 0
 
@@ -244,6 +245,8 @@ class ServerDetailViewModel: ObservableObject {
                     try updateControlsWhenVPNTurnsOn()
                     if vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover {
                         await performFailover(wgQuickConfig: vpnConfigInfo.config)
+                    } else {
+                        self.canReconnectWithTCP = false
                     }
                     if self.connectionStatus == .connected {
                         self.state = .connected
@@ -282,6 +285,7 @@ class ServerDetailViewModel: ObservableObject {
                     self.isFailoverInProgress = false
                     if !hasConnectivity {
                         await reconnectWithTCP()
+                        self.hasAutomaticallyReconnectedWithTCP = true
                     }
                 }
             }
@@ -370,6 +374,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.sessionAuthenticatedAt = nil
                         self.sessionExpiresAt = nil
                         self.canReconnectWithTCP = false
+                        self.hasAutomaticallyReconnectedWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
                     Task.detached {
@@ -385,6 +390,7 @@ class ServerDetailViewModel: ObservableObject {
                             self.sessionAuthenticatedAt = nil
                             self.sessionExpiresAt = nil
                             self.canReconnectWithTCP = false
+                            self.hasAutomaticallyReconnectedWithTCP = false
                             self.notificationManager.descheduleSessionExpiryNotifications()
                         }
                         Task.detached {

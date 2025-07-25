@@ -14,6 +14,7 @@ struct ServerDetailView: View {
     @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
+    @State private var isProtocolAutoSwitchedPopoverShown: Bool = false
     @State private var isConnectionInfoShown: Bool = false
 
     @State private var isAlertPresented: Bool = false
@@ -86,6 +87,22 @@ struct ServerDetailView: View {
                 .frame(height: isConnectionInfoShown ? 0 : 40)
                 .opacity(isConnectionInfoShown ? 0 : 1)
                 .animation(.easeOut, value: isConnectionInfoShown)
+            if viewModel.hasAutomaticallyReconnectedWithTCP {
+                HStack(alignment: .center) {
+                    Text("VPN Protocol has been switched")
+                    Button {
+                        isProtocolAutoSwitchedPopoverShown.toggle()
+                    } label: {
+                        Image(systemName: "info.circle.fill")
+                    }
+                    .buttonStyle(.borderless)
+                    .popover(isPresented: $isProtocolAutoSwitchedPopoverShown) {
+                        Text("We have switched to a new VPN protocol as the previous protocol was blocked by the network")
+                            .frame(width: 480)
+                            .padding()
+                    }
+                }
+            }
             VStack {
                 Divider()
                 Button {
