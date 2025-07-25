@@ -12,7 +12,6 @@ struct SettingsView: View {
     @ObservedObject var notificationManager: NotificationManager
     private let onResetClicked: () -> Void
 
-    @AppStorage(UserDefaultsKeys.forceTCPDefaultsKey.rawValue) private var forceTCP = false
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue) private var shouldNotify = false
 
     #if os(macOS)
@@ -22,7 +21,6 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
     #endif
 
-    @State private var isForceTCPPopoverShown: Bool = false
     @State private var isShouldNotifyPopoverShown: Bool = false
     @State private var isResetAppPopoverShown: Bool = false
     @State private var isLogUnavailableAlertShown: Bool = false
@@ -45,20 +43,6 @@ struct SettingsView: View {
                 .padding(.top)
                 .padding(.bottom, 5)
             VStack(alignment: .leading) {
-                HStack {
-                    Toggle("Prefer using TCP", isOn: $forceTCP)
-                    Button {
-                        isForceTCPPopoverShown.toggle()
-                    } label: {
-                        Image(systemName: "info.circle.fill")
-                    }
-                    .buttonStyle(.borderless)
-                    .popover(isPresented: $isForceTCPPopoverShown) {
-                        Text("If enabled, uses TCP packet tunnels whenever it's supported by the server. Changes to this option will take effect from the next connection onwards.")
-                            .frame(width: 480)
-                            .padding()
-                    }
-                }
                 HStack {
                     Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
                     Button {
