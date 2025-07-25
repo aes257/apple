@@ -21,7 +21,6 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
     #endif
 
-    @State private var isShouldNotifyPopoverShown: Bool = false
     @State private var isResetAppPopoverShown: Bool = false
     @State private var isLogUnavailableAlertShown: Bool = false
 
@@ -43,31 +42,18 @@ struct SettingsView: View {
                 .padding(.top)
                 .padding(.bottom, 5)
             VStack(alignment: .leading) {
-                HStack {
-                    Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
-                    Button {
-                        isShouldNotifyPopoverShown.toggle()
-                    } label: {
-                        Image(systemName: "info.circle.fill")
-                    }
-                    .buttonStyle(.borderless)
-                    .popover(isPresented: $isShouldNotifyPopoverShown) {
-                        Text("If enabled, a notification is triggered 1 hour before session expiry, and when the session expires.")
-                            .frame(width: 480)
-                            .padding()
-                    }
-                }
-                .onChange(of: shouldNotify) { shouldNotify in
-                    if shouldNotify {
-                        Task {
-                            let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
-                            if isAuthorized {
-                                notificationManager.shouldShowNotificationsDisabledMessage = false
-                            } else {
-                                self.shouldNotify = false
+                Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
+                    .onChange(of: shouldNotify) { shouldNotify in
+                        if shouldNotify {
+                            Task {
+                                let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
+                                if isAuthorized {
+                                    notificationManager.shouldShowNotificationsDisabledMessage = false
+                                } else {
+                                    self.shouldNotify = false
+                                }
                             }
                         }
-                    }
                 }
                 VStack {
                     if notificationManager.shouldShowNotificationsDisabledMessage {
