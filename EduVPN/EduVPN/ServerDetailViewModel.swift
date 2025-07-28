@@ -111,6 +111,8 @@ class ServerDetailViewModel: ObservableObject {
                             }
                         }
                     }
+                case .testingConnection:
+                    self.isConnectionToggleEnabled = false
                 default:
                     self.isConnectionToggleEnabled = true
             }
@@ -372,7 +374,7 @@ class ServerDetailViewModel: ObservableObject {
             switch state {
                 case .proceedingToConnect:
                     eduVPNCommon.cancelCurrentOperation()
-                case .connected, .testingConnection:
+                case .connected:
                     try await tunnelManager.disableVPN()
                     if tunnelManager.isVPNOn() == false {
                         self.sessionValidityMessageHelper = nil
