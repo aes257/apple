@@ -103,6 +103,13 @@ class ServerDetailViewModel: ObservableObject {
                         self.isConnectionToggleEnabled = true
                     } else {
                         self.isConnectionToggleEnabled = false
+                        let savedState = state
+                        Task {
+                            try await Task.sleep(for: .seconds(5))
+                            if state == savedState {
+                                self.isConnectionToggleEnabled = true
+                            }
+                        }
                     }
                 default:
                     self.isConnectionToggleEnabled = true
@@ -381,21 +388,19 @@ class ServerDetailViewModel: ObservableObject {
                         try await self.eduVPNCommon.cleanup()
                     }
                 case .connecting, .disconnecting:
-                    if self.isSessionExpired {
-                        try await tunnelManager.disableVPN()
-                        if tunnelManager.isVPNOn() == false {
-                            self.sessionValidityMessageHelper = nil
-                            self.sessionValidityMessage = ""
-                            self.connectionInfoHelper = nil
-                            self.sessionAuthenticatedAt = nil
-                            self.sessionExpiresAt = nil
-                            self.canReconnectWithTCP = false
-                            self.hasAutomaticallyReconnectedWithTCP = false
-                            self.notificationManager.descheduleSessionExpiryNotifications()
-                        }
-                        Task.detached {
-                            try await self.eduVPNCommon.cleanup()
-                        }
+                    try await tunnelManager.disableVPN()
+                    if tunnelManager.isVPNOn() == false {
+                        self.sessionValidityMessageHelper = nil
+                        self.sessionValidityMessage = ""
+                        self.connectionInfoHelper = nil
+                        self.sessionAuthenticatedAt = nil
+                        self.sessionExpiresAt = nil
+                        self.canReconnectWithTCP = false
+                        self.hasAutomaticallyReconnectedWithTCP = false
+                        self.notificationManager.descheduleSessionExpiryNotifications()
+                    }
+                    Task.detached {
+                        try await self.eduVPNCommon.cleanup()
                     }
                 default:
                     break
