@@ -14,7 +14,6 @@ struct ServerDetailView: View {
     @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
-    @State private var isProtocolAutoSwitchedPopoverShown: Bool = false
     @State private var isConnectionInfoShown: Bool = false
 
     @State private var isAlertPresented: Bool = false
@@ -75,34 +74,11 @@ struct ServerDetailView: View {
                 .labelsHidden()
                 .frame(height: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
-            Button("Renew Session") {
-                Task {
-                    await viewModel.renewSession()
-                }
-            }
-            .disabled(!viewModel.isRenewButtonShown)
-            .opacity(viewModel.isRenewButtonShown ? 1 : 0)
             Spacer()
             ServerDetailAdditionalControl(viewModel: viewModel)
-                .frame(height: isConnectionInfoShown ? 0 : 40)
+                .frame(height: isConnectionInfoShown ? 0 : 180)
                 .opacity(isConnectionInfoShown ? 0 : 1)
                 .animation(.easeOut, value: isConnectionInfoShown)
-            if viewModel.hasAutomaticallyReconnectedWithTCP {
-                HStack(alignment: .center) {
-                    Text("VPN Protocol has been switched")
-                    Button {
-                        isProtocolAutoSwitchedPopoverShown.toggle()
-                    } label: {
-                        Image(systemName: "info.circle.fill")
-                    }
-                    .buttonStyle(.borderless)
-                    .popover(isPresented: $isProtocolAutoSwitchedPopoverShown) {
-                        Text("We have switched to a new VPN protocol as the previous protocol was blocked by the network")
-                            .frame(width: 480)
-                            .padding()
-                    }
-                }
-            }
             VStack {
                 Divider()
                 Button {
@@ -124,20 +100,23 @@ struct ServerDetailView: View {
                 .padding(10)
                 .frame(height: 30)
                 ConnectionInfoView(viewModel: viewModel)
-                    .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
                 #if os(macOS)
-                    .frame(height: isConnectionInfoShown ? 160 : 0)
+                    .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+                    .frame(height: isConnectionInfoShown ? 200 : 0)
                 #elseif os(iOS)
-                    .frame(height: isConnectionInfoShown ? 160 : 0)
+                    .font(.custom("OpenSans-Regular", size: 15, relativeTo: .body))
+                    .frame(height: isConnectionInfoShown ? 200 : 0)
                 #endif
                     .opacity(isConnectionInfoShown ? 1 : 0)
             }
             .padding(5)
-            .opacity((viewModel.connectionStatus == .connected) ? 1 : 0)
+            .opacity((viewModel.state == .connected) ? 1 : 0)
             .animation(.easeOut, value: isConnectionInfoShown)
-            .onChange(of: viewModel.connectionStatus) { status in
-                if viewModel.connectionStatus != .connected {
+            .onChange(of: viewModel.state) { status in
+                let shouldShowConnectionInfo = viewModel.state == .connected
+                if !shouldShowConnectionInfo {
                     isConnectionInfoShown = false
+                    viewModel.isConnectionInfoShown = false
                 }
             }
         }
@@ -270,6 +249,7 @@ struct ServerDetailHeaderView: View {
 
 @MainActor
 struct ServerDetailAdditionalControl: View {
+    @State private var isProtocolAutoSwitchedPopoverShown: Bool = false
 
     @ObservedObject private var viewModel: ServerDetailViewModel
 
@@ -278,30 +258,75 @@ struct ServerDetailAdditionalControl: View {
     }
 
     var body: some View {
-        ZStack {
-            switch viewModel.state {
-                case .proceedingToConnect, .connecting, .disconnecting:
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                case .waitingForProfileSelection, .notConnected, .connected:
-                    if !viewModel.availableProfiles.isEmpty {
-                        Picker("Profile: ", selection: $viewModel.selectedProfileId) {
-                            ForEach(viewModel.availableProfiles, id: \.0) {
-                                Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
+        VStack {
+            ZStack {
+                switch viewModel.state {
+                    case .proceedingToConnect, .connecting, .disconnecting, .testingConnection:
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .controlSize(.large)
+                    case .connected:
+                        Button("Renew Session") {
+                            Task {
+                                await viewModel.renewSession()
                             }
                         }
-                        .padding(.horizontal)
-                        .onChange(of: viewModel.selectedProfileId) { value in
-                            if viewModel.state != .waitingForProfileSelection {
-                                Task {
-                                    await viewModel.commitSelectedProfileId()
+                        .disabled(!viewModel.isRenewButtonShown)
+                        .opacity(viewModel.isRenewButtonShown ? 1 : 0)
+                    default:
+                        EmptyView()
+                }
+            }
+            .frame(height: 60)
+            ZStack {
+                switch viewModel.state {
+                    case .waitingForProfileSelection, .notConnected, .connected, .connecting, .testingConnection, .disconnecting, .reconnecting:
+                        if !viewModel.availableProfiles.isEmpty {
+                            Picker("Profile: ", selection: $viewModel.selectedProfileId) {
+                                ForEach(viewModel.availableProfiles, id: \.0) {
+                                    Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
                                 }
                             }
+                            .padding(.horizontal)
+                            .onChange(of: viewModel.selectedProfileId) { value in
+                                if viewModel.state != .waitingForProfileSelection {
+                                    Task {
+                                        await viewModel.commitSelectedProfileId()
+                                    }
+                                }
+                            }
+                            .disabled(viewModel.state == .connecting ||
+                                      viewModel.state == .testingConnection ||
+                                      viewModel.state == .disconnecting ||
+                                      viewModel.state == .reconnecting)
+                        }
+                    default:
+                        EmptyView()
+                }
+            }
+            .frame(height: 60)
+            ZStack {
+                if (viewModel.state == .connected && viewModel.hasAutomaticallyReconnectedWithTCP) {
+                    HStack(alignment: .center) {
+                        Text("VPN Protocol has been switched")
+                        Button {
+                            isProtocolAutoSwitchedPopoverShown.toggle()
+                        } label: {
+                            Image(systemName: "info.circle.fill")
+                        }
+                        .buttonStyle(.borderless)
+                        .popover(isPresented: $isProtocolAutoSwitchedPopoverShown) {
+                            Text("We have switched to a new VPN protocol as the previous protocol was blocked by the network")
+                                .frame(width: 360)
+                                .multilineTextAlignment(.center)
+                                .padding()
                         }
                     }
-                default:
+                } else {
                     EmptyView()
+                }
             }
+            .frame(height: 60)
         }
     }
 }
