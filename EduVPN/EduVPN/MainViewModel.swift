@@ -107,7 +107,6 @@ class MainViewModel: ObservableObject {
                 )
             }
             if let secureInternetServer = secureInternetServer {
-                let server = secureInternetServer
                 sections.append(
                     Section(
                         serverType: .secureInternet,
