@@ -212,6 +212,10 @@ final class TunnelManager: TunnelManagerProtocol {
         self.connectionStatus = .disconnected
     }
 
+    static func destroyTunnelManager(_ tunnelManager: TunnelManager) async throws {
+        // Nothing to do
+    }
+
     func saveTunnelProviderProtocolConfiguration(_ configuration: NETunnelProviderProtocol) async throws {
         self.providerProtocolConfiguration = configuration
         self._isOnDemandEnabled = true
