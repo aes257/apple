@@ -102,6 +102,9 @@ class MainViewModel: ObservableObject {
                     Section(
                         serverType: .instituteAccess,
                         servers: instituteAccessServers
+                            .sorted {
+                                ($0.displayName?.stringForCurrentLanguage() ?? "") < ($1.displayName?.stringForCurrentLanguage() ?? "")
+                            }
                             .map { .instituteAccessServer($0) }
                     )
                 )
@@ -126,6 +129,7 @@ class MainViewModel: ObservableObject {
                     Section(
                         serverType: .custom,
                         servers: customServers
+                            .sorted { $0.identifier < $1.identifier }
                             .map { .customServer($0) }
                     )
                 )
