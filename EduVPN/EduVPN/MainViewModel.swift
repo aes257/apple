@@ -117,6 +117,9 @@ class MainViewModel: ObservableObject {
                     )
                 )
                 availableSecureInternetCountryCodes = (secureInternetServer.locations ?? [])
+                    .sorted {
+                        (Locale.current.localizedString(forRegionCode: $0) ?? "") < (Locale.current.localizedString(forRegionCode: $1) ?? "")
+                    }
                 savedSecureInternetOrgId = secureInternetServer.identifier
                 savedSecureInternetCountryCode = secureInternetServer.countryCode
                 selectedSecureInternetCountryCode = secureInternetServer.countryCode
