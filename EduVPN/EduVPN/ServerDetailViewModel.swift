@@ -305,7 +305,7 @@ class ServerDetailViewModel: ObservableObject {
 
     func doWeHaveConnectivityOverVPN(interfaceAddresses: [String], mtu: Int?, readRxBytes: @convention(c) () -> Int64) async throws -> Bool {
         if let interfaceAddress = interfaceAddresses.first {
-            let shouldFailover = try await self.eduVPNCommon.startFailover(interfaceAddress: interfaceAddress, mtu: mtu ?? 1400, readRxBytes: readRxBytes)
+            let shouldFailover = try await self.eduVPNCommon.startFailover(interfaceAddress: interfaceAddress, mtu: mtu ?? 1392, readRxBytes: readRxBytes)
             return (!shouldFailover)
         }
         return false
