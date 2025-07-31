@@ -28,6 +28,20 @@ struct MainView: View {
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
+    #if os(macOS)
+    init(eduVPNCommon: EduVPNCommon, appDelegate: AppDelegate) {
+        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
+        eduVPNCommon.delegate = viewModel
+        self._viewModel = StateObject(wrappedValue: viewModel)
+
+        Task {
+            await viewModel.initializeTunnelManager()
+            appDelegate.tunnelManager = viewModel.tunnelManager
+        }
+    }
+    #endif
+
+    #if os(iOS)
     init(eduVPNCommon: EduVPNCommon) {
         let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = viewModel
@@ -37,6 +51,7 @@ struct MainView: View {
             await viewModel.initializeTunnelManager()
         }
     }
+    #endif
 
     var body: some View {
         ZStack {

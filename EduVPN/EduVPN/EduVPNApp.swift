@@ -19,7 +19,7 @@ struct EduVPNApp: App {
     var body: some Scene {
         #if os(macOS)
         Window(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN", id: "mainWindow") {
-            MainView(eduVPNCommon: EduVPNCommon.shared)
+            MainView(eduVPNCommon: EduVPNCommon.shared, appDelegate: appDelegate)
                 .onChange(of: showInDock) { showInDock in
                     appDelegate.setShowInDock(enabled: showInDock)
                 }

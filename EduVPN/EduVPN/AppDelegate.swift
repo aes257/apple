@@ -16,6 +16,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
 
+    var tunnelManager: TunnelManager? = nil
+
     func applicationWillFinishLaunching(_ notification: Notification) {
         if showInDock {
             NSApp.setActivationPolicy(.regular)
@@ -25,16 +27,31 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let tunnelManager = tunnelManager else {
+            return .terminateNow
+        }
+
+        if !tunnelManager.isVPNOn() {
+            return .terminateNow
+        }
+
+        if isQuittingForLogoutShutdownOrRestart() {
+            return silentlyStopVPNAndQuit(tunnelManager: tunnelManager)
+        } else {
+            return showAlertConfirmingStopVPNAndQuit(tunnelManager: tunnelManager)
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return !showInStatusBar
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
         do {
             try EduVPNCommon.shared.deregister()
         } catch {
             NSLog("Error while deregistering: \(error.localizedDescription)")
         }
-        return .terminateNow
-    }
-
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return !showInStatusBar
     }
 }
 
@@ -54,5 +71,89 @@ extension AppDelegate {
             }
         }
     }
+
+    private func showAlertConfirmingStopVPNAndQuit(
+        tunnelManager: TunnelManager) -> NSApplication.TerminateReply {
+
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+
+            let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN"
+            alert.messageText = NSLocalizedString(
+                "Are you sure you want to quit \(appName)?",
+                comment: "macOS alert title on attempt to quit app")
+            alert.informativeText = NSLocalizedString(
+                "The active VPN connection will be stopped when you quit.",
+                comment: "macOS alert text on attempt to quit app")
+            alert.addButton(withTitle: NSLocalizedString(
+                "Stop VPN & Quit",
+                comment: "macOS alert button on attempt to quit app"))
+            alert.addButton(withTitle: NSLocalizedString(
+                "Cancel", comment: "button title"))
+
+            func handleQuitConfirmationResult(_ result: NSApplication.ModalResponse) {
+                if case .alertFirstButtonReturn = result {
+                    if tunnelManager.isVPNOn() {
+                        Task {
+                            do {
+                                try await tunnelManager.disableVPN()
+                                NSApp.reply(toApplicationShouldTerminate: true)
+                            } catch {
+                                NSLog("Error turning off VPN: \(error)")
+                            }
+                        }
+                    } else {
+                        NSApp.reply(toApplicationShouldTerminate: true)
+                    }
+            } else {
+                NSApp.reply(toApplicationShouldTerminate: false)
+            }
+        }
+
+        if let window = NSApp.windows.first {
+            alert.beginSheetModal(for: window) { result in
+                handleQuitConfirmationResult(result)
+            }
+        } else {
+            let result = alert.runModal()
+            handleQuitConfirmationResult(result)
+        }
+
+        return .terminateLater
+    }
+
+    private func silentlyStopVPNAndQuit(tunnelManager: TunnelManager) -> NSApplication.TerminateReply {
+        if tunnelManager.isVPNOn() {
+            Task {
+                do {
+                    try await tunnelManager.disableVPN()
+                    NSApp.reply(toApplicationShouldTerminate: true)
+                } catch {
+                    NSLog("Error turning off VPN: \(error)")
+                }
+            }
+            return .terminateLater
+        } else {
+            return .terminateNow
+        }
+    }
+
+    private func isQuittingForLogoutShutdownOrRestart() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent else {
+            return false
+        }
+        guard let reasonCode = event.attributeDescriptor(forKeyword: kAEQuitReason) else {
+            return false
+        }
+        switch reasonCode.enumCodeValue {
+        case kAELogOut, kAEReallyLogOut,
+             kAEShowShutdownDialog, kAEShutDown,
+             kAEShowRestartDialog, kAERestart:
+            return true
+        default:
+            return false
+        }
+    }
+
 }
 #endif
