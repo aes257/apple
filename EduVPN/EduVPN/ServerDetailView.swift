@@ -300,12 +300,29 @@ struct ServerDetailAdditionalControl: View {
                 switch viewModel.state {
                     case .waitingForProfileSelection, .notConnected, .connected, .connecting, .testingConnection, .disconnecting, .reconnecting:
                         if !viewModel.availableProfiles.isEmpty {
-                            Picker("Profile: ", selection: $viewModel.selectedProfileId) {
-                                ForEach(viewModel.availableProfiles, id: \.0) {
-                                    Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
+                            VStack {
+                                #if os(macOS)
+                                Picker("Profile: ", selection: $viewModel.selectedProfileId) {
+                                    ForEach(viewModel.availableProfiles, id: \.0) {
+                                        Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
+                                    }
                                 }
+                                .padding(.horizontal)
+                                #elseif os(iOS)
+                                Divider()
+                                HStack {
+                                    Text("Profile: ")
+                                    Spacer()
+                                    Picker("", selection: $viewModel.selectedProfileId) {
+                                        ForEach(viewModel.availableProfiles, id: \.0) {
+                                            Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, 20)
+                                Divider()
+                                #endif
                             }
-                            .padding(.horizontal)
                             .onChange(of: viewModel.selectedProfileId) { value in
                                 if viewModel.state != .waitingForProfileSelection {
                                     Task {
