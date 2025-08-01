@@ -112,11 +112,7 @@ struct MainView: View {
                                     .frame(minWidth: 160)
                                 Spacer()
                                 if section.serverType == .secureInternet && !viewModel.availableSecureInternetCountryCodes.isEmpty {
-                                    Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
-                                        ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
-                                            Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
-                                        }
-                                    }
+                                    CountryPicker(viewModel: viewModel)
                                 }
                             }
                             .padding(.vertical, 15)
@@ -306,6 +302,58 @@ struct MainView: View {
             self.alertError = alertError
             isAlertPresented = alertError?.shouldShowToUser ?? false
         }
+    }
+}
+
+@MainActor
+struct CountryPicker: View {
+    #if os(iOS)
+    @State private var isCountryPickerSheetShown: Bool = false
+    #endif
+
+    @ObservedObject private var viewModel: MainViewModel
+
+    init(viewModel: MainViewModel) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
+    }
+
+    var body: some View {
+        #if os(macOS)
+        Picker("", selection: $viewModel.selectedSecureInternetCountryCode) {
+            ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
+                Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
+            }
+        }
+        #elseif os(iOS)
+        Button {
+            isCountryPickerSheetShown = true
+        } label: {
+            Image(systemName: "location.circle")
+                .font(.title)
+        }
+        .sheet(isPresented: $isCountryPickerSheetShown) {
+            NavigationView {
+                Form {
+                    Picker("Select Location", selection: $viewModel.selectedSecureInternetCountryCode) {
+                        ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
+                            Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .onChange(of: viewModel.selectedSecureInternetCountryCode) { _ in
+                        isCountryPickerSheetShown = false
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            isCountryPickerSheetShown = false
+                        }
+                    }
+                }
+            }
+        }
+        #endif
     }
 }
 
