@@ -69,6 +69,7 @@ struct SettingsView: View {
                 }
                 .font(.caption)
                 .frame(minHeight: 60)
+                #if os(macOS)
                 Divider()
                     .padding(.vertical, 5)
                 HStack {
@@ -85,6 +86,7 @@ struct SettingsView: View {
                         showEduVPNCommonLog()
                     }
                 }
+                #endif
                 #if os(macOS)
                 Divider()
                     .padding(.vertical, 5)
