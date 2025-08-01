@@ -52,6 +52,14 @@ struct ServerDetailView: View {
         self._path = path
     }
 
+    #if os(macOS)
+    var textFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .body)
+    var boldTextFont: Font = .custom("OpenSans-Bold", size: 12, relativeTo: .body)
+    #elseif os(iOS)
+    var textFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
+    var boldTextFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
+    #endif
+
     var body: some View {
         VStack(alignment: .center) {
             Spacer()
@@ -63,9 +71,9 @@ struct ServerDetailView: View {
             Image(viewModel.state.imageResource)
             VStack {
                 Text(viewModel.state.description)
-                    .font(.custom("OpenSans-Bold", size: 12, relativeTo: .body))
+                    .font(boldTextFont)
                 Text(viewModel.sessionValidityMessage)
-                    .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+                    .font(textFont)
                     .foregroundStyle(.secondary)
                     .opacity(viewModel.isValidityMessageShown ? 1 : 0)
             }.frame(minHeight: 60)
@@ -95,18 +103,14 @@ struct ServerDetailView: View {
                         Spacer()
                         Image(systemName: isConnectionInfoShown ? "chevron.down" : "chevron.up")
                     }
+                    .font(textFont)
                 }
                 .buttonStyle(.borderless)
                 .padding(10)
                 .frame(height: 30)
                 ConnectionInfoView(viewModel: viewModel)
-                #if os(macOS)
-                    .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+                    .font(textFont)
                     .frame(height: isConnectionInfoShown ? 200 : 0)
-                #elseif os(iOS)
-                    .font(.custom("OpenSans-Regular", size: 15, relativeTo: .body))
-                    .frame(height: isConnectionInfoShown ? 200 : 0)
-                #endif
                     .opacity(isConnectionInfoShown ? 1 : 0)
             }
             .padding(5)
@@ -224,6 +228,14 @@ struct ServerDetailHeaderView: View {
         self.server = server
     }
 
+    #if os(macOS)
+    var headlineFont: Font = .custom("OpenSans-Bold", size: 16, relativeTo: .headline)
+    var subheadlineFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .subheadline)
+    #elseif os(iOS)
+    var headlineFont: Font = .custom("OpenSans-Bold", size: 20, relativeTo: .headline)
+    var subheadlineFont: Font = .custom("OpenSans-Regular", size: 15, relativeTo: .subheadline)
+    #endif
+
     var body: some View {
         VStack(alignment: .center, spacing: 2) {
             HStack(spacing: 5) {
@@ -231,17 +243,17 @@ struct ServerDetailHeaderView: View {
                     Image(decorative: "CountryFlag_\(countryCode)")
                 }
                 Text(server.displayName)
-                    .font(.custom("OpenSans-Bold", size: 16, relativeTo: .headline))
+                    .font(headlineFont)
                     .foregroundColor(Color("BoldUITextColor", bundle: .main))
             }
             Text(server.displayNameDetail)
-                .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+                .font(subheadlineFont)
             if server.hasSupportContacts {
                 HStack(spacing: 5) {
                     Text("Support:")
                     Text(server.supportContactsString)
                 }
-                .font(.custom("OpenSans-Regular", size: 12, relativeTo: .body))
+                .font(subheadlineFont)
             }
         }
     }
