@@ -269,6 +269,12 @@ struct ServerDetailAdditionalControl: View {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
     }
 
+    #if os(macOS)
+    var textFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .body)
+    #elseif os(iOS)
+    var textFont: Font = .custom("OpenSans-Regular", size: 14, relativeTo: .body)
+    #endif
+
     var body: some View {
         VStack {
             ZStack {
@@ -321,17 +327,29 @@ struct ServerDetailAdditionalControl: View {
                 if (viewModel.state == .connected && viewModel.hasAutomaticallyReconnectedWithTCP) {
                     HStack(alignment: .center) {
                         Text("VPN Protocol has been switched")
-                        Button {
-                            isProtocolAutoSwitchedPopoverShown.toggle()
-                        } label: {
-                            Image(systemName: "info.circle.fill")
-                        }
-                        .buttonStyle(.borderless)
-                        .popover(isPresented: $isProtocolAutoSwitchedPopoverShown) {
-                            Text("We have switched to a new VPN protocol as the previous protocol was blocked by the network")
-                                .frame(width: 360)
-                                .multilineTextAlignment(.center)
-                                .padding()
+                            .font(textFont)
+                        if #available(iOS 16.4, macOS 13.3, *) {
+                            Button {
+                                isProtocolAutoSwitchedPopoverShown.toggle()
+                            } label: {
+                                Image(systemName: "info.circle.fill")
+                            }
+                            .buttonStyle(.borderless)
+                            .popover(isPresented: $isProtocolAutoSwitchedPopoverShown) {
+                                Text("We have switched to a new VPN protocol as the previous protocol was blocked by the network")
+                                    .font(textFont)
+                                    .multilineTextAlignment(.center)
+                                    .padding()
+                                    #if os(iOS)
+                                    .frame(minHeight: 150)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    #endif
+                                    .presentationCompactAdaptation(.popover)
+                            }
+                        } else {
+                            // If presentationCompactAdaptation is not available,
+                            // we don't show the info button that shows the popover with
+                            // detailed info
                         }
                     }
                 } else {
