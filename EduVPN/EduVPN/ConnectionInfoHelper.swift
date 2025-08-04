@@ -10,11 +10,12 @@ import EduVPNCommon
 class ConnectionInfoHelper: ObservableObject {
 
     struct ConnectionInfo {
-        let duration: String
+        let duration: String?
         let profileName: EduVPNCommon.LanguageMappedString?
         let vpnProtocol: String?
         let receivedBytes: UInt64
-        let dataTransferred: String
+        let dataTransferredUp: String
+        let dataTransferredDown: String
         let addresses: String
     }
 
@@ -111,25 +112,18 @@ private extension ConnectionInfoHelper {
         if isUpdating { return }
         isUpdating = true
         if self.tunnelManager.isVPNOn() {
-            let dataTransferredString = String(
-                format: NSLocalizedString(
-                    "Downloaded: %@\nUploaded: %@", comment: "Connection Info bytes transferred"),
-                downloaded ??
-                NSLocalizedString("Unknown", comment: "Connection Info bytes transferred"),
-                uploaded ??
-                NSLocalizedString("Unknown", comment: "Connection Info bytes transferred"))
+            let dataTransferredUp = uploaded ?? "Unknown"
+            let dataTransferredDown = downloaded ?? "Unknown"
             let networkAddressString: String = networkAddresses.joined(separator: "\n")
-            self.handler(ConnectionInfo(duration: connectedDuration ??
-                                        NSLocalizedString(
-                                            "Unknown",
-                                            comment: "Connection Info duration"),
+            self.handler(ConnectionInfo(duration: connectedDuration,
                                         profileName: profileName,
                                         vpnProtocol: vpnProtocol,
                                         receivedBytes: transferredByteCount?.inbound ?? 0,
-                                        dataTransferred: dataTransferredString,
+                                        dataTransferredUp: dataTransferredUp,
+                                        dataTransferredDown: dataTransferredDown,
                                         addresses: networkAddressString))
         } else {
-            self.handler(ConnectionInfo(duration: "", profileName: nil, vpnProtocol: "", receivedBytes: 0, dataTransferred: "", addresses: ""))
+            self.handler(ConnectionInfo(duration: nil, profileName: nil, vpnProtocol: "", receivedBytes: 0, dataTransferredUp: "", dataTransferredDown: "", addresses: ""))
         }
         isUpdating = false
     }

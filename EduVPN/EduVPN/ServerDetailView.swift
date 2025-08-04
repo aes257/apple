@@ -83,6 +83,7 @@ struct ServerDetailView: View {
                 .frame(height: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
+            #if os(macOS)
             ServerDetailAdditionalControl(viewModel: viewModel)
                 .frame(height: isConnectionInfoShown ? 0 : 180)
                 .opacity(isConnectionInfoShown ? 0 : 1)
@@ -123,6 +124,49 @@ struct ServerDetailView: View {
                     viewModel.isConnectionInfoShown = false
                 }
             }
+            #elseif os(iOS)
+            ServerDetailAdditionalControl(viewModel: viewModel)
+            VStack {
+                Divider()
+                Button {
+                    isConnectionInfoShown = true
+                    viewModel.isConnectionInfoShown = true
+                } label: {
+                    HStack {
+                        Text("Connection Info")
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                    }
+                    .padding()
+                    .font(textFont)
+                }
+                .sheet(isPresented: $isConnectionInfoShown) {
+                    NavigationView {
+                        ConnectionInfoView(viewModel: viewModel)
+                            .toolbar {
+                                ToolbarItem(placement: .principal) {
+                                    Text("Connection Info")
+                                        .font(.headline)
+                                }
+                                ToolbarItem(placement: .primaryAction) {
+                                    Button("Close") {
+                                        isConnectionInfoShown = false
+                                    }
+                                }
+                            }
+                    }
+                }
+                Divider()
+            }
+            .opacity((viewModel.state == .connected) ? 1 : 0)
+            .onChange(of: viewModel.state) { status in
+                let shouldShowConnectionInfo = viewModel.state == .connected
+                if !shouldShowConnectionInfo {
+                    isConnectionInfoShown = false
+                    viewModel.isConnectionInfoShown = false
+                }
+            }
+            #endif
         }
         .toolbar {
             MainToolBarContent(
@@ -378,6 +422,7 @@ struct ServerDetailAdditionalControl: View {
     }
 }
 
+#if os(macOS)
 @MainActor
 struct ConnectionInfoView : View {
     @ObservedObject private var viewModel: ServerDetailViewModel
@@ -398,7 +443,7 @@ struct ConnectionInfoView : View {
                         .fontWeight(.light)
                         .font(.caption)
                     Text("DATA TRANSFERRED")
-                    Text(viewModel.connectionInfo?.dataTransferred ?? "")
+                    Text("Up: \(viewModel.connectionInfo?.dataTransferredUp ?? "")\nDown: \(viewModel.connectionInfo?.dataTransferredDown ?? "")")
                         .fontWeight(.light)
                         .textSelection(.enabled)
                 }
@@ -432,3 +477,89 @@ struct ConnectionInfoView : View {
         }
     }
 }
+#elseif os(iOS)
+@MainActor
+struct ConnectionInfoView : View {
+    @ObservedObject private var viewModel: ServerDetailViewModel
+
+    var fieldNameFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
+    var fieldValueFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
+
+    init(viewModel: ServerDetailViewModel) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack {
+                    Text("Profile")
+                        .font(fieldNameFont)
+                    Spacer()
+                    Text(viewModel.connectionInfo?.profileName?.stringForCurrentLanguage() ?? "")
+                        .font(fieldValueFont)
+                }
+                HStack {
+                    Text("VPN Protocol")
+                        .font(fieldNameFont)
+                    Spacer()
+                    Text(viewModel.connectionInfo?.vpnProtocol ?? "Unknown")
+                        .font(fieldValueFont)
+                }
+                if viewModel.canReconnectWithTCP {
+                    Text("Connectivity problems? Try switching to TCP")
+                        .font(fieldNameFont)
+                        .multilineTextAlignment(.center)
+                    HStack {
+                        Spacer()
+                        Button("Reconnect with TCP") {
+                            Task {
+                                await viewModel.reconnectWithTCP()
+                            }
+                        }
+                        Spacer()
+                    }
+                }
+            }
+
+            Section {
+                HStack {
+                    Text("Duration")
+                        .font(fieldNameFont)
+                    Spacer()
+                    Text(viewModel.connectionInfo?.duration ?? "Unknown")
+                        .font(fieldValueFont)
+                }
+                HStack {
+                    Text("Data Uploaded")
+                        .font(fieldNameFont)
+                    Spacer()
+                    Text(viewModel.connectionInfo?.dataTransferredUp ?? "")
+                        .font(fieldValueFont)
+                }
+                HStack {
+                    Text("Data Downloaded")
+                        .font(fieldNameFont)
+                    Spacer()
+                    Text(viewModel.connectionInfo?.dataTransferredDown ?? "")
+                        .font(fieldValueFont)
+                }
+            }
+
+            if let addresses = viewModel.connectionInfo?.addresses {
+                Section {
+                    HStack {
+                        Text("Address")
+                            .font(fieldNameFont)
+                        Spacer()
+                    }
+                    HStack {
+                        Text(addresses)
+                            .font(fieldValueFont)
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
