@@ -14,8 +14,6 @@ struct ServerDetailView: View {
     @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
-    @State private var isConnectionInfoShown: Bool = false
-
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
@@ -85,17 +83,15 @@ struct ServerDetailView: View {
             Spacer()
             #if os(macOS)
             ServerDetailAdditionalControl(viewModel: viewModel)
-                .frame(height: isConnectionInfoShown ? 0 : 160)
-                .opacity(isConnectionInfoShown ? 0 : 1)
-                .animation(.snappy, value: isConnectionInfoShown)
+                .frame(height: viewModel.isConnectionInfoShown ? 0 : 160)
+                .opacity(viewModel.isConnectionInfoShown ? 0 : 1)
+                .animation(.snappy, value: viewModel.isConnectionInfoShown)
             VStack(spacing: 0) {
                 Divider()
                 Button {
-                    if isConnectionInfoShown {
-                        isConnectionInfoShown = false
+                    if viewModel.isConnectionInfoShown {
                         viewModel.isConnectionInfoShown = false
                     } else {
-                        isConnectionInfoShown = true
                         viewModel.isConnectionInfoShown = true
                     }
                 } label: {
@@ -103,7 +99,7 @@ struct ServerDetailView: View {
                         Text("Connection Info")
                             .font(textFont)
                         Spacer()
-                        Image(systemName: isConnectionInfoShown ? "chevron.down" : "chevron.up")
+                        Image(systemName: viewModel.isConnectionInfoShown ? "chevron.down" : "chevron.up")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -111,16 +107,15 @@ struct ServerDetailView: View {
                 .padding(10)
                 .frame(height: 40)
                 ConnectionInfoView(viewModel: viewModel)
-                    .frame(height: isConnectionInfoShown ? 160 : 0)
-                    .opacity(isConnectionInfoShown ? 1 : 0)
+                    .frame(height: viewModel.isConnectionInfoShown ? 160 : 0)
+                    .opacity(viewModel.isConnectionInfoShown ? 1 : 0)
             }
             .padding(5)
             .opacity((viewModel.state == .connected) ? 1 : 0)
-            .animation(.easeOut, value: isConnectionInfoShown)
+            .animation(.easeOut, value: viewModel.isConnectionInfoShown)
             .onChange(of: viewModel.state) { status in
                 let shouldShowConnectionInfo = viewModel.state == .connected
                 if !shouldShowConnectionInfo {
-                    isConnectionInfoShown = false
                     viewModel.isConnectionInfoShown = false
                 }
             }
@@ -129,7 +124,6 @@ struct ServerDetailView: View {
             VStack {
                 Divider()
                 Button {
-                    isConnectionInfoShown = true
                     viewModel.isConnectionInfoShown = true
                 } label: {
                     HStack {
@@ -140,7 +134,7 @@ struct ServerDetailView: View {
                     .padding()
                     .font(textFont)
                 }
-                .sheet(isPresented: $isConnectionInfoShown) {
+                .sheet(isPresented: $viewModel.isConnectionInfoShown) {
                     NavigationView {
                         ConnectionInfoView(viewModel: viewModel)
                             .toolbar {
@@ -150,7 +144,7 @@ struct ServerDetailView: View {
                                 }
                                 ToolbarItem(placement: .primaryAction) {
                                     Button("Close") {
-                                        isConnectionInfoShown = false
+                                        viewModel.isConnectionInfoShown = false
                                     }
                                 }
                             }
@@ -162,7 +156,6 @@ struct ServerDetailView: View {
             .onChange(of: viewModel.state) { status in
                 let shouldShowConnectionInfo = viewModel.state == .connected
                 if !shouldShowConnectionInfo {
-                    isConnectionInfoShown = false
                     viewModel.isConnectionInfoShown = false
                 }
             }
