@@ -200,6 +200,7 @@ struct MainView: View {
                     }
                 }
             }
+            .frame(minWidth: 320, minHeight: 540)
             .onChange(of: path) { value in
                 if value.count == 0 {
                     // It's a pop-to-root

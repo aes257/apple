@@ -53,8 +53,8 @@ struct ServerDetailView: View {
     }
 
     #if os(macOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .body)
-    var boldTextFont: Font = .custom("OpenSans-Bold", size: 12, relativeTo: .body)
+    var textFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
+    var boldTextFont: Font = .custom("OpenSans-Bold", size: 13, relativeTo: .body)
     #elseif os(iOS)
     var textFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
     var boldTextFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
@@ -63,11 +63,11 @@ struct ServerDetailView: View {
     var body: some View {
         VStack(alignment: .center) {
             Spacer()
-                .frame(height: 5)
+                .frame(minHeight: 2, maxHeight: 5)
             ServerDetailHeaderView(server: server)
-                .frame(minHeight: 100)
+                .frame(minHeight: 80, maxHeight: 100)
             Spacer()
-                .frame(height: 10)
+                .frame(minHeight: 5, maxHeight: 10)
             Image(viewModel.state.imageResource)
             VStack {
                 Text(viewModel.state.description)
@@ -80,15 +80,15 @@ struct ServerDetailView: View {
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
                 .labelsHidden()
-                .frame(height: 30)
+                .frame(minHeight: 16, maxHeight: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
             Spacer()
             #if os(macOS)
             ServerDetailAdditionalControl(viewModel: viewModel)
-                .frame(height: isConnectionInfoShown ? 0 : 180)
+                .frame(height: isConnectionInfoShown ? 0 : 160)
                 .opacity(isConnectionInfoShown ? 0 : 1)
-                .animation(.easeOut, value: isConnectionInfoShown)
-            VStack {
+                .animation(.snappy, value: isConnectionInfoShown)
+            VStack(spacing: 0) {
                 Divider()
                 Button {
                     if isConnectionInfoShown {
@@ -101,17 +101,17 @@ struct ServerDetailView: View {
                 } label: {
                     HStack {
                         Text("Connection Info")
+                            .font(textFont)
                         Spacer()
                         Image(systemName: isConnectionInfoShown ? "chevron.down" : "chevron.up")
                     }
-                    .font(textFont)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(.borderless)
                 .padding(10)
-                .frame(height: 30)
+                .frame(height: 40)
                 ConnectionInfoView(viewModel: viewModel)
-                    .font(textFont)
-                    .frame(height: isConnectionInfoShown ? 200 : 0)
+                    .frame(height: isConnectionInfoShown ? 160 : 0)
                     .opacity(isConnectionInfoShown ? 1 : 0)
             }
             .padding(5)
@@ -427,6 +427,9 @@ struct ServerDetailAdditionalControl: View {
 struct ConnectionInfoView : View {
     @ObservedObject private var viewModel: ServerDetailViewModel
 
+    var fieldNameFont: Font = .custom("OpenSans-Bold", size: 12, relativeTo: .body)
+    var fieldValueFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
+
     init(viewModel: ServerDetailViewModel) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
     }
@@ -435,42 +438,44 @@ struct ConnectionInfoView : View {
         VStack {
             HStack(alignment: .top) {
                 VStack(alignment: .leading) {
-                    Text("DURATION")
+                    Text("Duration")
+                        .font(fieldNameFont)
                     Text(viewModel.connectionInfo?.duration ?? "")
-                        .fontWeight(.light)
+                        .font(fieldValueFont)
                         .textSelection(.enabled)
-                    Text("")
-                        .fontWeight(.light)
-                        .font(.caption)
-                    Text("DATA TRANSFERRED")
+                        .padding(.bottom, 5)
+                    Text("Data Transferred")
+                        .font(fieldNameFont)
                     Text("Up: \(viewModel.connectionInfo?.dataTransferredUp ?? "")\nDown: \(viewModel.connectionInfo?.dataTransferredDown ?? "")")
-                        .fontWeight(.light)
+                        .font(fieldValueFont)
                         .textSelection(.enabled)
                 }
                 .frame(maxWidth: .infinity)
                 VStack(alignment: .leading) {
-                    Text("PROFILE")
-                    Text(viewModel.connectionInfo?.profileName?.stringForCurrentLanguage() ?? "")
-                        .fontWeight(.light)
+                    Text("VPN Protocol")
+                        .font(fieldNameFont)
+                    Text(viewModel.connectionInfo?.vpnProtocol ?? "Unknown")
+                        .font(fieldValueFont)
                         .textSelection(.enabled)
-                    Text(viewModel.connectionInfo?.vpnProtocol == nil ? "" : "(\((viewModel.connectionInfo?.vpnProtocol)!))")
-                        .fontWeight(.light)
-                        .font(.caption)
-                        .textSelection(.enabled)
-                    Text("ADDRESS")
+                        .padding(.bottom, 5)
+                    Text("Address")
+                        .font(fieldNameFont)
                     Text(viewModel.connectionInfo?.addresses ?? "")
-                        .fontWeight(.light)
+                        .font(fieldValueFont)
                         .textSelection(.enabled)
                 }
                 .frame(maxWidth: .infinity)
             }
             .frame(maxWidth: .infinity)
             if viewModel.canReconnectWithTCP {
-                Text("Connectivity problems? Try switching to TCP")
-                    .padding([.top], 2)
-                Button("Reconnect with TCP") {
-                    Task {
-                        await viewModel.reconnectWithTCP()
+                VStack(spacing: 2) {
+                    Text("Connectivity problems? Try switching to TCP")
+                        .padding([.top], 2)
+                        .font(fieldValueFont)
+                    Button("Reconnect with TCP") {
+                        Task {
+                            await viewModel.reconnectWithTCP()
+                        }
                     }
                 }
             }
