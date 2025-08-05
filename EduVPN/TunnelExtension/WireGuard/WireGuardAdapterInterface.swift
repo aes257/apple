@@ -64,15 +64,21 @@ class WireGuardAdapterInterface: TunnelAdapterInterface {
 
     func getTransferredByteCount(completionHandler: @escaping (TransferredByteCount?) -> Void) {
         adapter?.getRuntimeConfiguration { settings in
-            guard let settings = settings,
-                  let runtimeConfig = try? TunnelConfiguration(fromUapiConfig: settings, basedOn: self.configuration) else {
+            if let settings = settings {
+                do {
+                    let runtimeConfig = try TunnelConfiguration(fromUapiConfig: settings, basedOn: self.configuration)
+                    let rxBytesTotal = runtimeConfig.peers.reduce(0) { $0 + ($1.rxBytes ?? 0) }
+                    let txBytesTotal = runtimeConfig.peers.reduce(0) { $0 + ($1.txBytes ?? 0) }
+                    let transferredByteCount = TransferredByteCount(inbound: rxBytesTotal, outbound: txBytesTotal)
+                    completionHandler(transferredByteCount)
+                } catch {
+                    NSLog("Error parsing wg runtime config: \(error)")
+                    completionHandler(nil)
+                }
+            } else {
+                NSLog("Failed to get wg runtime configuration")
                 completionHandler(nil)
-                return
             }
-            let rxBytesTotal = runtimeConfig.peers.reduce(0) { $0 + ($1.rxBytes ?? 0) }
-            let txBytesTotal = runtimeConfig.peers.reduce(0) { $0 + ($1.txBytes ?? 0) }
-            let transferredByteCount = TransferredByteCount(inbound: rxBytesTotal, outbound: txBytesTotal)
-            completionHandler(transferredByteCount)
         }
     }
 
