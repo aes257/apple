@@ -200,6 +200,9 @@ class ServerDetailViewModel: ObservableObject {
                 default:
                     break
             }
+            if status != .connected {
+                self.isConnectionInfoShown = false
+            }
         }
 
         if tunnelManager.isVPNOn() {

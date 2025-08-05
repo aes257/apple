@@ -113,12 +113,6 @@ struct ServerDetailView: View {
             .padding(5)
             .opacity((viewModel.state == .connected) ? 1 : 0)
             .animation(.easeOut, value: viewModel.isConnectionInfoShown)
-            .onChange(of: viewModel.state) { status in
-                let shouldShowConnectionInfo = viewModel.state == .connected
-                if !shouldShowConnectionInfo {
-                    viewModel.isConnectionInfoShown = false
-                }
-            }
             #elseif os(iOS)
             ServerDetailAdditionalControl(viewModel: viewModel)
             VStack {
@@ -153,12 +147,6 @@ struct ServerDetailView: View {
                 Divider()
             }
             .opacity((viewModel.state == .connected) ? 1 : 0)
-            .onChange(of: viewModel.state) { status in
-                let shouldShowConnectionInfo = viewModel.state == .connected
-                if !shouldShowConnectionInfo {
-                    viewModel.isConnectionInfoShown = false
-                }
-            }
             #endif
         }
         .toolbar {
