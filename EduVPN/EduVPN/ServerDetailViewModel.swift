@@ -60,7 +60,7 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    let server: EduVPNCommon.Server
+    @Published var server: EduVPNCommon.Server
     private let eduVPNCommon: EduVPNCommon
     private let tunnelManager: TunnelManager
     let notificationManager: NotificationManager
@@ -73,6 +73,9 @@ class ServerDetailViewModel: ObservableObject {
     @Published var connectionInfo: ConnectionInfoHelper.ConnectionInfo?
     @Published var canReconnectWithTCP = false
     @Published var hasAutomaticallyReconnectedWithTCP = false
+    @Published var shouldShowCountryPicker = false
+    @Published var availableSecureInternetCountryCodes: [String] = []
+    @Published var selectedSecureInternetCountryCode: String? = nil
 
     static var receivedBytes: UInt64 = 0
 
@@ -498,6 +501,19 @@ class ServerDetailViewModel: ObservableObject {
             self.alertError = AlertError(error)
         }
     }
+
+    func continueFlowAfterLocationSelection(countryCode: String) throws {
+        guard self.server.serverType == .secureInternet else {
+            return
+        }
+        try self.eduVPNCommon.continueFlowAfterLocationSelection(countryCode: countryCode)
+        do {
+            let server = try eduVPNCommon.getCurrentServer()
+            self.server = server
+        } catch {
+            self.alertError = AlertError(error)
+        }
+    }
 }
 
 extension ServerDetailViewModel: EduVPNCommonServerDelegate {
@@ -525,6 +541,11 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
         }()
         self.availableProfiles = availableProfiles
         self.state = .waitingForProfileSelection
+    }
+
+    func askForLocationSelection(countryCodes: [String]) {
+        self.availableSecureInternetCountryCodes = countryCodes
+        self.shouldShowCountryPicker = true
     }
 }
 

@@ -185,7 +185,20 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                 }
             }
         case StateAskLocation:
-            fatalError("StateAskLocation is not handled")
+                if let contextString = contextString,
+                   let result = try? parseJSON(contextString, as: EduVPNCommon.AskLocationData.self) {
+                    guard let serverDelegate = await eduVPNCommon.serverDelegate else {
+                        fatalError("serverDelegate is not set")
+                    }
+                    switch result {
+                        case .success(let askLocationData):
+                            let countryCodes = askLocationData.data
+                            eduVPNCommon.askLocationSelectionCookie = askLocationData.cookie
+                            await serverDelegate.askForLocationSelection(countryCodes: countryCodes)
+                        case .error(let error):
+                            await serverDelegate.errorWhenHandlingStateTransition(error: error)
+                    }
+                }
         default:
             break
         }
@@ -214,8 +227,14 @@ public protocol EduVPNCommonOAuthDelegate: Sendable {
 }
 
 @MainActor
+public protocol EduVPNCommonListUpdateDelegate: AnyObject {
+    func listNeedsUpdate()
+}
+
+@MainActor
 public protocol EduVPNCommonServerDelegate: AnyObject, Sendable {
     func askForProfileSelection(profiles: EduVPNCommon.Profiles)
+    func askForLocationSelection(countryCodes: [String])
     func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 
@@ -244,6 +263,7 @@ public class EduVPNCommon {
     public static let shared = EduVPNCommon()
 
     public var delegate: EduVPNCommonOAuthDelegate? = nil
+    weak public var listUpdateDelegate: EduVPNCommonListUpdateDelegate? = nil
     weak public var serverDelegate: EduVPNCommonServerDelegate? = nil
 
     private let backgroundQueue = DispatchQueue(label: "EduVPNCommonBackgroundQueue", qos: .utility)
@@ -254,6 +274,7 @@ public class EduVPNCommon {
     @Published public private(set) var isAuthInProgress: Bool = false
 
     nonisolated(unsafe) fileprivate var askProfileSelectionCookie: UInt?
+    nonisolated(unsafe) fileprivate var askLocationSelectionCookie: UInt?
 
     public enum ServerType: String, Sendable {
         case instituteAccess
@@ -304,6 +325,11 @@ public class EduVPNCommon {
     struct AskProfileData: Decodable {
         let cookie: UInt
         let data: Profiles
+    }
+
+    struct AskLocationData: Decodable {
+        let cookie: UInt
+        let data: [String]
     }
 
     public enum VPNProtocol: Int8, Decodable {
@@ -736,6 +762,14 @@ public class EduVPNCommon {
         if let askProfileSelectionCookie = self.askProfileSelectionCookie {
             try self.cookieReply(cookie: askProfileSelectionCookie, reply: profileId)
             self.askProfileSelectionCookie = nil
+        }
+    }
+
+    public func continueFlowAfterLocationSelection(countryCode: String) throws {
+        if let askLocationSelectionCookie = self.askLocationSelectionCookie {
+            try self.cookieReply(cookie: askLocationSelectionCookie, reply: countryCode)
+            self.askLocationSelectionCookie = nil
+            self.listUpdateDelegate?.listNeedsUpdate()
         }
     }
 

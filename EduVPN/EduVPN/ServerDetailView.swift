@@ -18,7 +18,6 @@ struct ServerDetailView: View {
     @State private var alertError: AlertError? = nil
 
     let eduVPNCommon: EduVPNCommon
-    let server: EduVPNCommon.Server
 
     @Binding var isSettingsShown: Bool
     @Binding var path: NavigationPath
@@ -35,7 +34,6 @@ struct ServerDetailView: View {
         isSettingsShown: Binding<Bool>,
         path: Binding<NavigationPath>
     ) {
-        self.server = server
         self.eduVPNCommon = eduVPNCommon
         self._viewModel = StateObject(
             wrappedValue:
@@ -62,7 +60,7 @@ struct ServerDetailView: View {
         VStack(alignment: .center) {
             Spacer()
                 .frame(minHeight: 2, maxHeight: 5)
-            ServerDetailHeaderView(server: server)
+            ServerDetailHeaderView(viewModel: viewModel)
                 .frame(minHeight: 80, maxHeight: 100)
             Spacer()
                 .frame(minHeight: 5, maxHeight: 10)
@@ -180,6 +178,44 @@ struct ServerDetailView: View {
         }
         #endif
         .alert(isPresented: $isAlertPresented, error: alertError)
+        .sheet(isPresented: $viewModel.shouldShowCountryPicker) {
+            NavigationStack {
+                Form {
+                    Picker("Select Location:", selection: $viewModel.selectedSecureInternetCountryCode) {
+                        ForEach(viewModel.availableSecureInternetCountryCodes, id: \.self) { cc in
+                            Text(Locale.current.localizedString(forRegionCode: cc) ?? "Unknown").tag(cc)
+                        }
+                    }
+                    .padding()
+                    .interactiveDismissDisabled()
+                }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") {
+                            let countryCode = viewModel.server.countryCode ?? ""
+                            do {
+                                try viewModel.continueFlowAfterLocationSelection(countryCode: countryCode)
+                                viewModel.shouldShowCountryPicker = false
+                            } catch {
+                                NSLog("Error continuing after cancelling select location by setting country code as \(countryCode): \(error)")
+                                self.alertError = AlertError(error)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .onChange(of: viewModel.selectedSecureInternetCountryCode) { value in
+            if let countryCode = value {
+                do {
+                    try viewModel.continueFlowAfterLocationSelection(countryCode: countryCode)
+                    self.viewModel.shouldShowCountryPicker = false
+                } catch {
+                    NSLog("Error continuing after selecting location as \(countryCode): \(error)")
+                    self.alertError = AlertError(error)
+                }
+            }
+        }
         .onChange(of: viewModel.alertError) { alertError in
             self.alertError = alertError
             self.isAlertPresented = alertError?.shouldShowToUser ?? false
@@ -247,11 +283,7 @@ struct ServerDetailView: View {
 
 @MainActor
 struct ServerDetailHeaderView: View {
-    let server: EduVPNCommon.Server
-
-    init(server: EduVPNCommon.Server) {
-        self.server = server
-    }
+    @ObservedObject private var viewModel: ServerDetailViewModel
 
     #if os(macOS)
     var headlineFont: Font = .custom("OpenSans-Bold", size: 16, relativeTo: .headline)
@@ -261,22 +293,26 @@ struct ServerDetailHeaderView: View {
     var subheadlineFont: Font = .custom("OpenSans-Regular", size: 15, relativeTo: .subheadline)
     #endif
 
+    init(viewModel: ServerDetailViewModel) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
+    }
+
     var body: some View {
         VStack(alignment: .center, spacing: 2) {
             HStack(spacing: 5) {
-                if let countryCode = server.countryCode {
+                if let countryCode = viewModel.server.countryCode {
                     Image(decorative: "CountryFlag_\(countryCode)")
                 }
-                Text(server.displayName)
+                Text(viewModel.server.displayName)
                     .font(headlineFont)
                     .foregroundColor(Color("BoldUITextColor", bundle: .main))
             }
-            Text(server.displayNameDetail)
+            Text(viewModel.server.displayNameDetail)
                 .font(subheadlineFont)
-            if server.hasSupportContacts {
+            if viewModel.server.hasSupportContacts {
                 HStack(spacing: 5) {
                     Text("Support:")
-                    Text(server.supportContactsString)
+                    Text(viewModel.server.supportContactsString)
                 }
                 .font(subheadlineFont)
             }

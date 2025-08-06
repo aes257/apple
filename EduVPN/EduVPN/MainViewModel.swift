@@ -176,12 +176,17 @@ class MainViewModel: ObservableObject {
             try eduVPNCommon.removeServer(server: server)
             Task {
                 await update()
-                if !self.hasServers {
-                    self.shouldAutoPushAddServer = true
-                }
             }
         } catch {
             self.alertError = AlertError(error)
+        }
+    }
+}
+
+extension MainViewModel: EduVPNCommonListUpdateDelegate {
+    func listNeedsUpdate() {
+        Task {
+            await update()
         }
     }
 }

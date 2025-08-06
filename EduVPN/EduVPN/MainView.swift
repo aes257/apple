@@ -32,6 +32,7 @@ struct MainView: View {
     init(eduVPNCommon: EduVPNCommon, appDelegate: AppDelegate) {
         let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = viewModel
+        eduVPNCommon.listUpdateDelegate = viewModel
         self._viewModel = StateObject(wrappedValue: viewModel)
 
         Task {
@@ -45,6 +46,7 @@ struct MainView: View {
     init(eduVPNCommon: EduVPNCommon) {
         let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = viewModel
+        eduVPNCommon.listUpdateDelegate = viewModel
         self._viewModel = StateObject(wrappedValue: viewModel)
 
         Task {
