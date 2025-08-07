@@ -77,21 +77,27 @@ struct MainView: View {
                         Section {
                             ForEach(section.servers, id: \.rowId) { server in
                                 NavigationLink(value: server) {
-                                    Text(server.displayName)
-                                        .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
-                                        .foregroundColor(Color("RegularUITextColor", bundle: .main))
-                                        .padding(10)
-                                        .contextMenu {
-                                            Text(server.displayName)
-                                            Button {
-                                                viewModel.removeServer(server: server)
-                                                Task {
-                                                    await viewModel.update()
-                                                }
-                                            } label: {
-                                                Label("Delete", systemImage: "trash")
+                                    HStack {
+                                        Text(server.displayName)
+                                            .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
+                                            .foregroundColor(Color("RegularUITextColor", bundle: .main))
+                                        Spacer()
+                                        Text(server.isDelisted ? "Delisted" : "")
+                                            .font(.custom("OpenSans-Bold", size: 14, relativeTo: .body))
+                                            .foregroundColor(.secondary)
+                                    }
+                                    .padding(10)
+                                    .contextMenu {
+                                        Text(server.displayName)
+                                        Button {
+                                            viewModel.removeServer(server: server)
+                                            Task {
+                                                await viewModel.update()
                                             }
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
                                         }
+                                    }
                                 }
                             }
                             .onDelete { indexSet in
