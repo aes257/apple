@@ -250,18 +250,17 @@ class ServerDetailViewModel: ObservableObject {
                     }
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
                     self.state = .configuring
-                    self.canReconnectWithTCP = vpnConfigInfo.shouldFailover
+                    let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
                         serverType: server.serverType,
                         serverId: server.serverId,
-                        profileId: selectedProfileId
+                        profileId: selectedProfileId,
+                        canReconnectWithTCP: canReconnectWithTCP
                     )
                     try updateControlsWhenVPNTurnsOn()
-                    if vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover {
+                    if canReconnectWithTCP {
                         await performFailover(wgQuickConfig: vpnConfigInfo.config)
-                    } else {
-                        self.canReconnectWithTCP = false
                     }
                     if self.connectionStatus == .connected {
                         self.state = .connected
@@ -331,6 +330,7 @@ class ServerDetailViewModel: ObservableObject {
             self.selectedProfileId = currentProfileId
         }
 
+        self.canReconnectWithTCP = tunnelManager.canReconnectWithTCP()
         self.isSessionExpired = false
         let expiryTimes = try eduVPNCommon.getExpiryTimes()
         let authenticatedAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime))

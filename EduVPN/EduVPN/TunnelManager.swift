@@ -279,7 +279,8 @@ extension TunnelManagerProtocol {
         vpnConfigInfo: EduVPNCommon.VPNConfigInfo,
         serverType: EduVPNCommon.ServerType,
         serverId: String,
-        profileId: String
+        profileId: String,
+        canReconnectWithTCP: Bool
     ) async throws -> Void {
         let vpnProtocol: VPNProtocol
         switch vpnConfigInfo.vpnProtocol {
@@ -298,7 +299,8 @@ extension TunnelManagerProtocol {
             ProviderConfigurationKeys.appGroup.rawValue: Self.appGroup,
             ProviderConfigurationKeys.serverType.rawValue: serverType.rawValue,
             ProviderConfigurationKeys.serverId.rawValue: serverId,
-            ProviderConfigurationKeys.profileId.rawValue: profileId
+            ProviderConfigurationKeys.profileId.rawValue: profileId,
+            ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP
         ]
         switch vpnProtocol {
             case .openVPN:
@@ -386,6 +388,15 @@ extension TunnelManagerProtocol {
             serverType: serverType,
             serverId: serverId
         )
+    }
+
+    func canReconnectWithTCP() -> Bool {
+        if let tunnelProviderProtocol = retrieveTunnelProviderProtocolConfiguration(),
+           let providerConfiguration = tunnelProviderProtocol.providerConfiguration {
+            return (providerConfiguration[ProviderConfigurationKeys.canReconnectWithTCP.rawValue] as? Bool) ?? false
+        } else {
+            return false
+        }
     }
 
     func currentVPNProtocol() -> VPNProtocol? {

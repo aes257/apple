@@ -75,6 +75,7 @@ enum ProviderConfigurationKeys: String {
     case serverType
     case serverId
     case profileId
+    case canReconnectWithTCP // Bool
     case shouldPreventAutomaticConnections // Bool as NSNumber
 }
 
