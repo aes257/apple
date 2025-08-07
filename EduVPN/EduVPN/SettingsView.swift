@@ -35,111 +35,120 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack {
-            Text("Settings")
-                .font(.headline)
-            Divider()
-                .padding(.top)
-                .padding(.bottom, 5)
-            VStack(alignment: .leading) {
-                Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
-                    .onChange(of: shouldNotify) { shouldNotify in
-                        if shouldNotify {
-                            Task {
-                                let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
-                                if isAuthorized {
-                                    notificationManager.shouldShowNotificationsDisabledMessage = false
-                                } else {
-                                    self.shouldNotify = false
+        NavigationStack {
+            VStack {
+                #if os(macOS)
+                Text("Settings")
+                    .font(.headline)
+                #endif
+                Divider()
+                    .padding(.top)
+                    .padding(.bottom, 5)
+                VStack(alignment: .leading) {
+                    Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
+                        .onChange(of: shouldNotify) { shouldNotify in
+                            if shouldNotify {
+                                Task {
+                                    let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
+                                    if isAuthorized {
+                                        notificationManager.shouldShowNotificationsDisabledMessage = false
+                                    } else {
+                                        self.shouldNotify = false
+                                    }
                                 }
                             }
                         }
-                }
-                VStack {
-                    if notificationManager.shouldShowNotificationsDisabledMessage {
-                        Text("""
+                    VStack {
+                        if notificationManager.shouldShowNotificationsDisabledMessage {
+                            Text("""
                       Notifications for this app seem to be disabled in macOS Settings.
                       Please enable notifications in 'System Preferences > Notifications > \(appName)' before enabling notifications here.
                       """)
-                    } else {
-                        Text("""
+                        } else {
+                            Text("""
                       When enabling, if you see a notification about this app's notifications at the top-right of the screen, please click on \"Options > Allow\" in that notification to allow notifications from this app.
                       """)
+                        }
                     }
-                }
-                .font(.caption)
-                .frame(minHeight: 60)
-                #if os(macOS)
-                Divider()
-                    .padding(.vertical, 5)
-                HStack {
-                    Text("Connection Log")
-                    Spacer()
-                    Button("View Log") {
-                        showTunnelLog()
-                    }
-                }
-                HStack {
-                    Text("Common Library Log")
-                    Spacer()
-                    Button("View Log") {
-                        showEduVPNCommonLog()
-                    }
-                }
-                #endif
-                #if os(macOS)
-                Divider()
-                    .padding(.vertical, 5)
-                HStack {
-                    Toggle("Show in status bar", isOn: $showInStatusBar)
-                    Picker("", selection: $isStatusItemInColor) {
-                        Text("in grayscale").tag(false)
-                        Text("in color").tag(true)
-                    }
-                }
-                Toggle("Show in dock", isOn: $showInDock)
-                // Toggle("Launch at login", isOn: $launchAtLogin)
-                #endif
-                Divider()
-                    .padding(.vertical, 5)
-                VStack(alignment: .leading) {
+                    .font(.caption)
+                    .frame(minHeight: 60)
+#if os(macOS)
+                    Divider()
+                        .padding(.vertical, 5)
                     HStack {
-                        Text("Reset Application")
-                        Button {
-                            isResetAppPopoverShown.toggle()
-                        } label: {
-                            Image(systemName: "info.circle.fill")
-                        }
-                        .buttonStyle(.borderless)
-                        .popover(isPresented: $isResetAppPopoverShown) {
-                            Text("Resetting the app removes all user data and resets preferences.")
-                                .frame(width: 480)
-                                .padding()
-                        }
+                        Text("Connection Log")
                         Spacer()
-                        Button("Reset") {
-                            isSettingsShown.wrappedValue = false
-                            self.onResetClicked()
+                        Button("View Log") {
+                            showTunnelLog()
                         }
                     }
-                }
-                /*Divider()
-                    .padding(.vertical, 5)
-                HStack {
-                    Text("Privacy Statement")
-                    Spacer()
-                    Button("View") {
-                        print("view privacy statement clicked")
+                    HStack {
+                        Text("Common Library Log")
+                        Spacer()
+                        Button("View Log") {
+                            showEduVPNCommonLog()
+                        }
                     }
-                }*/
+#endif
+#if os(macOS)
+                    Divider()
+                        .padding(.vertical, 5)
+                    HStack {
+                        Toggle("Show in status bar", isOn: $showInStatusBar)
+                        Picker("", selection: $isStatusItemInColor) {
+                            Text("in grayscale").tag(false)
+                            Text("in color").tag(true)
+                        }
+                    }
+                    Toggle("Show in dock", isOn: $showInDock)
+                    // Toggle("Launch at login", isOn: $launchAtLogin)
+#endif
+                    Divider()
+                        .padding(.vertical, 5)
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text("Reset Application")
+                            Button {
+                                isResetAppPopoverShown.toggle()
+                            } label: {
+                                Image(systemName: "info.circle.fill")
+                            }
+                            .buttonStyle(.borderless)
+                            .popover(isPresented: $isResetAppPopoverShown) {
+                                Text("Resetting the app removes all user data and resets preferences.")
+                                    .frame(width: 480)
+                                    .padding()
+                            }
+                            Spacer()
+                            Button("Reset") {
+                                isSettingsShown.wrappedValue = false
+                                self.onResetClicked()
+                            }
+                        }
+                    }
+                    /*Divider()
+                     .padding(.vertical, 5)
+                     HStack {
+                     Text("Privacy Statement")
+                     Spacer()
+                     Button("View") {
+                     print("view privacy statement clicked")
+                     }
+                     }*/
+                    #if os(iOS)
+                    Spacer()
+                    #endif
+                }
             }
-            Divider()
-                .padding(.top, 5)
-                .padding(.bottom)
-            HStack {
-                Spacer()
-                Button("Done") {
-                    isSettingsShown.wrappedValue = false
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Settings")
+                        .font(.headline)
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        isSettingsShown.wrappedValue = false
+                    }
                 }
             }
         }
