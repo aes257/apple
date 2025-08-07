@@ -146,6 +146,8 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         let newFSMState = FSMState(UInt32(newState))
         let oldFSMState = FSMState(UInt32(oldState))
 
+        var isAuthCancelled = false // Only used in iOS
+
         switch newFSMState {
         case StateOAuthStarted:
             #if os(macOS)
@@ -157,12 +159,18 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                 let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self)
                 switch parsedData {
                     case .success(let oAuthStartedData):
-                        if let oAuthURL = oAuthStartedData.oAuthURL,
-                           let callbackURL = await delegate.openOAuthURL(oAuthURL) {
-                            try await eduVPNCommon.cookieReply(
-                                cookie: oAuthStartedData.cookie,
-                                reply: callbackURL.absoluteString
-                            )
+                        if let oAuthURL = oAuthStartedData.oAuthURL {
+                            if let callbackURL = await delegate.openOAuthURL(oAuthURL) {
+                                try await eduVPNCommon.cookieReply(
+                                    cookie: oAuthStartedData.cookie,
+                                    reply: callbackURL.absoluteString
+                                )
+                            } else {
+                                isAuthCancelled = true
+                                Task {
+                                    try await eduVPNCommon.cookieCancel(cookie: oAuthStartedData.cookie)
+                                }
+                            }
                         }
                     case .error(let error):
                         await delegate.errorWhenHandlingStateTransition(error: error)
@@ -203,13 +211,15 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
             break
         }
 
-        if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
-            await eduVPNCommon.setIsAuthInProgress(true)
-            delegate.startedAuthenticating()
-        }
-        if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
-            await eduVPNCommon.setIsAuthInProgress(false)
-            delegate.doneAuthenticating()
+        if !isAuthCancelled {
+            if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
+                await eduVPNCommon.setIsAuthInProgress(true)
+                delegate.startedAuthenticating()
+            }
+            if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
+                await eduVPNCommon.setIsAuthInProgress(false)
+                delegate.doneAuthenticating()
+            }
         }
     }
     return 1
