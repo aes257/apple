@@ -89,6 +89,33 @@ struct SettingsView: View {
                             showEduVPNCommonLog()
                         }
                     }
+#elseif os(iOS)
+                    Divider()
+                    NavigationLink {
+                        LogView(title: "Connection Log") {
+                            await tunnelManager?.getConnectionLog()
+                        }
+                    } label: {
+                        HStack {
+                            Text("Connection Log")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                        .padding()
+                    }
+                    Divider()
+                    NavigationLink {
+                        LogView(title: "Common Library Log") {
+                            EduVPNCommon.shared.getLog()
+                        }
+                    } label: {
+                        HStack {
+                            Text("Common Library Log")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                        .padding()
+                    }
 #endif
 #if os(macOS)
                     Divider()
@@ -139,12 +166,17 @@ struct SettingsView: View {
                     Spacer()
                     #endif
                 }
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
             }
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .principal) {
                     Text("Settings")
                         .font(.headline)
                 }
+                #endif
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") {
                         isSettingsShown.wrappedValue = false
@@ -155,6 +187,7 @@ struct SettingsView: View {
         .alert("Log is unavailable", isPresented: $isLogUnavailableAlertShown, actions: { })
     }
 
+    #if os(macOS)
     func showEduVPNCommonLog() {
         let log = EduVPNCommon.shared.getLog()
         showLog(log, tempFileName: "common.log")
@@ -168,7 +201,6 @@ struct SettingsView: View {
     }
 
     private func showLog(_ log: String?, tempFileName: String) {
-        #if os(macOS)
         let fileManager = FileManager.default
         guard let documentDir = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first else {
             isLogUnavailableAlertShown = true
@@ -187,8 +219,73 @@ struct SettingsView: View {
             NSLog("Error: \(error)")
         }
         NSWorkspace.shared.open(logPath)
-        #elseif os(iOS)
-        print("Unimplemented") // FIXME
-        #endif
+    }
+    #endif
+}
+
+#if os(iOS)
+struct LogView: View {
+    private var title: String
+    private var logLoader: () async -> String?
+
+    @State private var log: String = ""
+    @State private var isLoading: Bool = true
+
+    @Namespace var topId
+    @Namespace var bottomId
+    @Namespace var textId
+
+    init(title: String, logLoader: @escaping () async -> String?) {
+        self.title = title
+        self.logLoader = logLoader
+    }
+
+    var body: some View {
+        ZStack {
+            if isLoading {
+                ProgressView()
+                    .progressViewStyle(.circular)
+            } else {
+                VStack {
+                    ScrollViewReader { proxy in
+                        Button {
+                            proxy.scrollTo(textId, anchor: .top)
+                        } label: {
+                            Image(systemName: "arrow.up.square")
+                                .frame(height: 44)
+                        }
+                        .controlSize(.large)
+                        ScrollView {
+                                Text(self.log)
+                                    .multilineTextAlignment(.leading)
+                                    .lineLimit(nil)
+                                    .id(textId)
+                                    .textSelection(.enabled)
+                        }
+                        Button {
+                            proxy.scrollTo(textId, anchor: .bottom)
+                        } label: {
+                            Image(systemName: "arrow.down.square")
+                                .frame(height: 44)
+                        }
+                        .controlSize(.large)
+                    }
+                }
+            }
+        }
+        .onAppear {
+            isLoading = true
+            Task {
+                log = await self.logLoader() ?? "Empty log"
+                isLoading = false
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(title)
+            }
+        }
+        .interactiveDismissDisabled()
     }
 }
+#endif
