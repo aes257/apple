@@ -352,8 +352,13 @@ struct CountryPicker: View {
                     .onChange(of: viewModel.selectedSecureInternetCountryCode) { _ in
                         isCountryPickerSheetShown = false
                     }
+                    .navigationBarTitleDisplayMode(.inline)
                 }
                 .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text("Secure Internet")
+                            .font(.headline)
+                    }
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") {
                             isCountryPickerSheetShown = false
