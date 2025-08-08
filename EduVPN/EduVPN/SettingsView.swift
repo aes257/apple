@@ -135,6 +135,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading) {
                         HStack {
                             Text("Reset Application")
+                            #if os(macOS)
                             Button {
                                 isResetAppPopoverShown.toggle()
                             } label: {
@@ -146,12 +147,18 @@ struct SettingsView: View {
                                     .frame(width: 480)
                                     .padding()
                             }
+                            #endif
                             Spacer()
                             Button("Reset") {
                                 isSettingsShown.wrappedValue = false
                                 self.onResetClicked()
                             }
                         }
+                        #if os(iOS)
+                        Text("Resetting the app removes all user data and resets preferences.")
+                            .font(.caption)
+                        Divider()
+                        #endif
                     }
                     /*Divider()
                      .padding(.vertical, 5)
