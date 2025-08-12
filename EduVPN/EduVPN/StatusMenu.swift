@@ -39,10 +39,35 @@ struct StatusMenu: View {
             showWindow()
             isSettingsShown = true
         }
+        Button("About \(appName)") {
+            showAboutPanel()
+        }
         Divider()
         Button("Quit \(appName)") {
             NSApp.terminate(nil)
         }
+    }
+
+    func showAboutPanel() {
+        NSApp.activate(ignoringOtherApps: true)
+        var sourceRepositoryLink: String { "https://github.com/eduvpn/apple" }
+        var sourceRepositoryLinkMessage: NSAttributedString {
+            let url = URL(string: sourceRepositoryLink)! // swiftlint:disable:this force_unwrapping
+            let font = NSFont.systemFont(ofSize: 10, weight: .light)
+            let string = NSMutableAttributedString(
+                string: NSLocalizedString(
+                    "For source code and licenses, please see:\n",
+                    comment: "macOS about panel message"),
+                attributes: [.font: font])
+            let linkedString = NSAttributedString(
+                string: sourceRepositoryLink,
+                attributes: [.link: url, .font: font])
+            string.append(linkedString)
+            return string
+        }
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .credits: sourceRepositoryLinkMessage
+        ])
     }
 
     func showWindow() {
