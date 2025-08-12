@@ -1219,6 +1219,17 @@ extension EduVPNCommon {
             }
         }
 
+        public var uniqueId: String {
+            switch self {
+                case .instituteAccessServer(let serverData):
+                    "IA-\(serverData.identifier)"
+                case .secureInternetServer(let serverData):
+                    "SI-\(serverData.identifier)"
+                case .customServer(let serverData):
+                    "CS-\(serverData.identifier)"
+            }
+        }
+
         public static func rowId(_ serverType: EduVPNCommon.ServerType, _ serverId: String) -> String {
             "\(serverType.serverTypeId)-\(serverId)"
         }

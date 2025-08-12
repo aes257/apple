@@ -26,7 +26,7 @@ struct StatusMenu: View {
         }
         Divider()
         ForEach(menuBridge.servers) { server in
-            Toggle(server.displayName, isOn: MenuBridge.shared.binding(serverId: server.serverId))
+            Toggle(server.displayName, isOn: MenuBridge.shared.binding(uniqueId: server.uniqueId))
                 .disabled(menuBridge.activeServerState != .notStarted
                           && menuBridge.activeServerState != .notConnected
                           && menuBridge.activeServerState != .connected)
@@ -137,24 +137,24 @@ class MenuBridge: ObservableObject {
 
     static var shared = MenuBridge()
 
-    func binding(serverId: String) -> Binding<Bool> {
+    func binding(uniqueId: String) -> Binding<Bool> {
         Binding<Bool>(
             get: {
-                self.activeServerId == serverId
+                self.activeServerId == uniqueId
             },
             set: { newValue in
                 if newValue {
-                    if self.activeServerId != serverId {
+                    if self.activeServerId != uniqueId {
                         Task {
                             await self.activeServerDetailViewModel?.cancelConnection()
                             await MainActor.run {
                                 self.activeServerId = nil
-                                self.menuSelectedServerId = serverId
+                                self.menuSelectedServerId = uniqueId
                             }
                         }
                     }
                 } else {
-                    if self.activeServerId == serverId {
+                    if self.activeServerId == uniqueId {
                         Task {
                             await self.activeServerDetailViewModel?.cancelConnection()
                             await MainActor.run {

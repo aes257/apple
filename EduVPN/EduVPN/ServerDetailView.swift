@@ -161,7 +161,7 @@ struct ServerDetailView: View {
             }
             #if os(macOS)
             menuBridge.activeServerDetailViewModel = viewModel
-            menuBridge.activeServerId = viewModel.server.id
+            menuBridge.activeServerId = viewModel.server.uniqueId
             #endif
         }
         .onDisappear {

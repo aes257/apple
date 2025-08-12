@@ -190,7 +190,7 @@ struct MainView: View {
                             let servers: [EduVPNCommon.Server] = viewModel.sections
                                 .map { $0.servers }
                                 .flatMap { $0 }
-                            if let server = servers.first(where: { linkName == "server:\($0.serverId)" }) {
+                            if let server = servers.first(where: { linkName == "server:\($0.uniqueId)" }) {
                                 ServerDetailView(
                                     eduVPNCommon: self.eduVPNCommon,
                                     server: server,

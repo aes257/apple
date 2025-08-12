@@ -239,7 +239,7 @@ class ServerDetailViewModel: ObservableObject {
     func proceedToConnect(shouldPreferTCP: Bool = false) async {
 
        #if os(macOS)
-       MenuBridge.shared.activeServerId = server.serverId
+        MenuBridge.shared.activeServerId = server.uniqueId
        #endif
 
         do {
