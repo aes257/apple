@@ -53,6 +53,36 @@ struct StatusMenu: View {
     }
 }
 
+struct AppMenuCommands: Commands {
+    @ObservedObject var menuBridge = MenuBridge.shared
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openURL) private var openURL
+
+    let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "app"
+
+    @Binding var isSettingsShown: Bool
+
+    var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About \(appName)") {
+                MenuActions.showAboutPanel()
+            }
+        }
+        CommandGroup(after: .appInfo) {
+            Divider()
+            Button("Settings...") {
+                if NSApp.mainWindow == nil {
+                    openWindow(id: "mainWindow")
+                }
+                NSApp.mainWindow?.makeKeyAndOrderFront(nil)
+                NSApp.activate(ignoringOtherApps: true)
+                isSettingsShown = true
+            }
+            .keyboardShortcut(",", modifiers: [.command])
+        }
+    }
+}
+
 struct MenuActions {
     static func showAboutPanel() {
         NSApp.activate(ignoringOtherApps: true)

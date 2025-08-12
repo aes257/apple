@@ -28,6 +28,9 @@ struct EduVPNApp: App {
         }
         .defaultSize(width: 360, height: 480)
         .windowToolbarStyle(.unified(showsTitle: false))
+        .commands {
+            AppMenuCommands(isSettingsShown: $isSettingsShown)
+        }
         MenuBarExtra(
             isInserted: $showInStatusBar,
             content: {
