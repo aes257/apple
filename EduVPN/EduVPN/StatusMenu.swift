@@ -10,6 +10,7 @@ import SwiftUI
 struct StatusMenu: View {
     @ObservedObject var menuBridge = MenuBridge.shared
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openURL) private var openURL
 
     let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "app"
 
@@ -42,6 +43,9 @@ struct StatusMenu: View {
         Button("About \(appName)") {
             showAboutPanel()
         }
+        Button("Help") {
+            openHelpWebsite()
+        }
         Divider()
         Button("Quit \(appName)") {
             NSApp.terminate(nil)
@@ -68,6 +72,17 @@ struct StatusMenu: View {
         NSApp.orderFrontStandardAboutPanel(options: [
             .credits: sourceRepositoryLinkMessage
         ])
+    }
+
+    func openHelpWebsite() {
+        let clientId = EduVPNCommon.shared.clientId
+        if let urlString = ClientConfiguration.supportURLString[clientId],
+           let url = URL(string: urlString) {
+            NSLog("Opening app support URL: \(url.absoluteString)")
+            openURL(url)
+        } else {
+            NSLog("App support URL not found")
+        }
     }
 
     func showWindow() {
