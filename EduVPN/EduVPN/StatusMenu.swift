@@ -21,7 +21,7 @@ struct StatusMenu: View {
         if let displayName = menuBridge.activeServerDetailViewModel?.server.displayName {
             Divider()
             Button(displayName) {
-                self.showWindow()
+                MenuActions.showWindow(openWindow)
             }
         }
         Divider()
@@ -33,26 +33,28 @@ struct StatusMenu: View {
         }
         Divider()
         Button("Show \(appName) window") {
-            self.showWindow()
+            MenuActions.showWindow(openWindow)
         }
         Divider()
         Button("Settings...") {
-            showWindow()
+            MenuActions.showWindow(openWindow)
             isSettingsShown = true
         }
         Button("About \(appName)") {
-            showAboutPanel()
+            MenuActions.showAboutPanel()
         }
         Button("Help") {
-            openHelpWebsite()
+            MenuActions.openHelpWebsite(openURL)
         }
         Divider()
         Button("Quit \(appName)") {
             NSApp.terminate(nil)
         }
     }
+}
 
-    func showAboutPanel() {
+struct MenuActions {
+    static func showAboutPanel() {
         NSApp.activate(ignoringOtherApps: true)
         var sourceRepositoryLink: String { "https://github.com/eduvpn/apple" }
         var sourceRepositoryLinkMessage: NSAttributedString {
@@ -74,7 +76,7 @@ struct StatusMenu: View {
         ])
     }
 
-    func openHelpWebsite() {
+    @MainActor static func openHelpWebsite(_ openURL: OpenURLAction) {
         let clientId = EduVPNCommon.shared.clientId
         if let urlString = ClientConfiguration.supportURLString[clientId],
            let url = URL(string: urlString) {
@@ -85,7 +87,7 @@ struct StatusMenu: View {
         }
     }
 
-    func showWindow() {
+    static func showWindow(_ openWindow: OpenWindowAction) {
         if NSApp.mainWindow == nil {
             openWindow(id: "mainWindow")
         }
