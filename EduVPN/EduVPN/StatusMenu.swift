@@ -13,6 +13,8 @@ struct StatusMenu: View {
 
     let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "app"
 
+    @Binding var isSettingsShown: Bool
+
     var body: some View {
         Text(menuBridge.activeServerState.description)
         if let displayName = menuBridge.activeServerDetailViewModel?.server.displayName {
@@ -31,6 +33,11 @@ struct StatusMenu: View {
         Divider()
         Button("Show \(appName) window") {
             self.showWindow()
+        }
+        Divider()
+        Button("Settings...") {
+            showWindow()
+            isSettingsShown = true
         }
         Divider()
         Button("Quit \(appName)") {

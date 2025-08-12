@@ -20,20 +20,22 @@ struct MainView: View {
 
     @StateObject var viewModel: MainViewModel
 
+    @Binding var isSettingsShown: Bool
+
     @State private var isTunnelManagerInitialized = false
     @State private var path = NavigationPath()
-    @State private var isSettingsShown = false
     @State private var isResetConfirmationAlertShown = false
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
     #if os(macOS)
-    init(eduVPNCommon: EduVPNCommon, appDelegate: AppDelegate) {
+    init(eduVPNCommon: EduVPNCommon, appDelegate: AppDelegate, isSettingsShown: Binding<Bool>) {
         let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = viewModel
         eduVPNCommon.listUpdateDelegate = viewModel
         self._viewModel = StateObject(wrappedValue: viewModel)
+        self._isSettingsShown = isSettingsShown
 
         Task {
             await viewModel.initializeTunnelManager()
@@ -43,11 +45,12 @@ struct MainView: View {
     #endif
 
     #if os(iOS)
-    init(eduVPNCommon: EduVPNCommon) {
+    init(eduVPNCommon: EduVPNCommon, isSettingsShown: Binding<Bool>) {
         let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
         eduVPNCommon.delegate = viewModel
         eduVPNCommon.listUpdateDelegate = viewModel
         self._viewModel = StateObject(wrappedValue: viewModel)
+        self._isSettingsShown = isSettingsShown
 
         Task {
             await viewModel.initializeTunnelManager()
