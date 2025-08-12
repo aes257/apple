@@ -88,6 +88,10 @@ struct MainView: View {
                                         Text(server.isDelisted ? "Delisted" : "")
                                             .font(.custom("OpenSans-Bold", size: 14, relativeTo: .body))
                                             .foregroundColor(.secondary)
+                                        #if os(macOS)
+                                        Image(systemName: "chevron.right")
+                                            .padding(.leading)
+                                        #endif
                                     }
                                     .padding(10)
                                     .contextMenu {
