@@ -96,6 +96,7 @@ class DataMigration {
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
                 do {
                     try await eduVPNCommon.addServerNonInteractively(serverType: .secureInternet, serverId: oldSecureInternetServer.orgId)
+                    NSLog("Migrated Secure Internet server")
                 } catch {
                     NSLog("Error while migrating \(oldSecureInternetServer.apiBaseURLString) with orgId \(oldSecureInternetServer.orgId): \(error)")
                 }
@@ -110,6 +111,11 @@ class DataMigration {
                 NSLog("Error while migrating \(serverURLString): \(error)")
             }
         }
+
+        if !oldAppData.simpleServers.isEmpty {
+            NSLog("Migrated \(oldAppData.simpleServers.count) custom servers")
+        }
+
         deleteOldAppData()
     }
 }
