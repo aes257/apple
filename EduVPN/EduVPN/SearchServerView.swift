@@ -97,10 +97,23 @@ struct SearchServerView: View {
                     }
                 }
             VStack(spacing: 0) {
-                if case .searchInProgress = self.searchStatus {
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                        .controlSize(.small)
+                switch self.searchStatus {
+                    case .searchInProgress:
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .controlSize(.small)
+                    case .searchErrored:
+                        HStack {
+                            Text("Something went wrong.")
+                            Button("Retry") {
+                                Task {
+                                    await self.update()
+                                }
+                            }
+                        }
+                        .font(.custom("OpenSans-Regular", size: 14, relativeTo: .body))
+                    default:
+                        EmptyView()
                 }
             }
             .frame(height: 15)
