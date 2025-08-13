@@ -58,9 +58,6 @@ class MainViewModel: ObservableObject {
                 try await DataMigration.migrate()
             }
             await self.update()
-            if !self.hasServers {
-                self.shouldAutoPushAddServer = true
-            }
         }
     }
 
