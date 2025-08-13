@@ -52,8 +52,9 @@ class MainViewModel: ObservableObject {
     init(eduVPNCommon: EduVPNCommon) {
         self.eduVPNCommon = eduVPNCommon
         Task {
-            let servers = try await eduVPNCommon.listServers()
-            if servers.isEmpty {
+            let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
+            if !FileManager.default.fileExists(atPath: stateFilePath) {
+                NSLog("eduvpn-common state file does not exist. Atempting migration...")
                 try await DataMigration.migrate()
             }
             await self.update()

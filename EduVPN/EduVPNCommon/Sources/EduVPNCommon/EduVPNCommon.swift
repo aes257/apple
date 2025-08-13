@@ -280,6 +280,7 @@ public class EduVPNCommon {
 
     public let clientId: String
     public let eduVPNCommonConfigStoragePath: String
+    public let eduVPNCommonConfigStateFilePath: String
 
     @Published public private(set) var isAuthInProgress: Bool = false
 
@@ -524,7 +525,9 @@ public class EduVPNCommon {
         }
 
         self.clientId = clientId
-        self.eduVPNCommonConfigStoragePath = eduVPNCommonConfigStorageURL()?.path ?? ""
+        let storagePath = eduVPNCommonConfigStorageURL()?.path ?? ""
+        self.eduVPNCommonConfigStoragePath = storagePath
+        self.eduVPNCommonConfigStateFilePath = storagePath.appending("/state.json")
         self.isAuthInProgress = false
 
         self.register()
