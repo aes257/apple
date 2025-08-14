@@ -9,7 +9,7 @@ import SwiftUI
 struct SettingsView: View {
     private let isSettingsShown: Binding<Bool>
     private let tunnelManager: TunnelManager?
-    @ObservedObject var notificationManager: NotificationManager
+    let notificationManager: NotificationManager
     private let onResetClicked: () -> Void
 
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue) private var shouldNotify = false
@@ -32,6 +32,11 @@ struct SettingsView: View {
         self.tunnelManager = tunnelManager
         self.notificationManager = notificationManager
         self.onResetClicked = onResetClicked
+        if shouldNotify {
+            Task {
+                _ = await notificationManager.enableSessionExpiryNotifications()
+            }
+        }
     }
 
     var body: some View {
@@ -47,31 +52,30 @@ struct SettingsView: View {
                 VStack(alignment: .leading) {
                     Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
                         .onChange(of: shouldNotify) { shouldNotify in
+                            NSLog("shouldNotify changed to: \(shouldNotify)")
                             if shouldNotify {
                                 Task {
-                                    let isAuthorized = await notificationManager.enableSessionExpiryNotifications()
-                                    if isAuthorized {
-                                        notificationManager.shouldShowNotificationsDisabledMessage = false
-                                    } else {
-                                        self.shouldNotify = false
-                                    }
+                                    _ = await notificationManager.enableSessionExpiryNotifications()
                                 }
                             }
                         }
                     VStack {
-                        if notificationManager.shouldShowNotificationsDisabledMessage {
+                        if (notificationManager.shouldShowNotificationsDisabledMessage) {
                             Text("""
-                      Notifications for this app seem to be disabled in macOS Settings.
-                      Please enable notifications in 'System Preferences > Notifications > \(appName)' before enabling notifications here.
+                      Notifications for this app seem to be disabled in Settings.
+                      Please enable notifications in 'System Settings > Notifications > \(appName)' before enabling notifications here.
                       """)
+                            .foregroundStyle(.red)
                         } else {
+                            #if os(macOS)
                             Text("""
                       When enabling, if you see a notification about this app's notifications at the top-right of the screen, please click on \"Options > Allow\" in that notification to allow notifications from this app.
                       """)
+                            #endif
                         }
                     }
                     .font(.caption)
-                    .frame(minHeight: 60)
+                    .padding()
 #if os(macOS)
                     Divider()
                         .padding(.vertical, 5)

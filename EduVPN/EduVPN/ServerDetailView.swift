@@ -18,6 +18,8 @@ struct ServerDetailView: View {
     @State private var alertError: AlertError? = nil
 
     let eduVPNCommon: EduVPNCommon
+    @ObservedObject var notificationManager: NotificationManager
+    @State var shouldShowNotificationPleaseAllowAlert: Bool = false
 
     @Binding var isSettingsShown: Bool
     @Binding var path: NavigationPath
@@ -35,6 +37,7 @@ struct ServerDetailView: View {
         path: Binding<NavigationPath>
     ) {
         self.eduVPNCommon = eduVPNCommon
+        self.notificationManager = notificationManager
         self._viewModel = StateObject(
             wrappedValue:
                 ServerDetailViewModel(
@@ -220,63 +223,56 @@ struct ServerDetailView: View {
             self.alertError = alertError
             self.isAlertPresented = alertError?.shouldShowToUser ?? false
         }
-        .alert(isPresented: viewModel.notificationManager.$shouldShowNotificationPrePromptAlert) {
-            Alert(
-                title: Text("Would you like to be notified when the current session is about to expire?"),
-                message: Text("You can change this option later in Settings"),
-                primaryButton:
-                        .default(
-                            Text("Notify"),
-                            action: { viewModel.notificationManager.userWantsToBeNotifiedInPrePrompt() }
-                        ),
-                secondaryButton:
-                        .cancel(
-                            Text("Cancel"),
-                            action: {
-                                viewModel.notificationManager.userDoesntWantToBeNotifiedInPrePrompt()
-                            }
-                        )
+        .onChange(of: notificationManager.shouldShowNotificationPrePromptAlert) { shouldShow  in
+            NSLog("notificationManager.shouldShowNotificationPrePromptAlert changed to \(notificationManager.shouldShowNotificationPrePromptAlert)")
+        }
+        .alert("Want to be notified before this VPN session expires?", isPresented: $notificationManager.shouldShowNotificationPrePromptAlert) {
+            Button("Notify") {
+                notificationManager.userWantsToBeNotifiedInPrePrompt()
+                #if os(macOS)
+                shouldShowNotificationPleaseAllowAlert = true
+                #elseif os(iOS)
+                notificationManager.userWantsToBeNotifiedInPrePrompt()
+                scheduleNotifications()
+                #endif
+            }
+            Button("Cancel") {
+                notificationManager.userDoesntWantToBeNotifiedInPrePrompt()
+            }
+        } message: {
+            Text("You can change this option later in Settings")
+        }
+        #if os(macOS)
+        .alert("Please allow notifications", isPresented: $shouldShowNotificationPleaseAllowAlert) {
+            Button("Ok") {
+                scheduleNotifications()
+            }
+        } message: {
+            Text(
+                """
+                If you see a notification about “\(appName)” Notifications \
+                at the top-right of the screen, please click on "Options > Allow" \
+                in that notification to allow notifications from this app.
+                """
             )
         }
-        .alert(isPresented: viewModel.notificationManager.$shouldShowNotificationPleaseAllowAlert) {
-            Alert(
-                title: Text(
-                    NSLocalizedString(
-                        "Please Allow Notifications",
-                        comment: "Alert title asking user to see the macOS notification"
-                    )
-                ),
-                message: Text(
-                    NSLocalizedString(
-                        """
-                        If you see a notification about “\(appName)” Notifications \
-                        at the top-right of the screen, please click on "Options > Allow" \
-                        in that notification to allow notifications from this app.
-                        """,
-                        comment: "Alert text asking user to see the macOS notification"
-                    )
-                ),
-                dismissButton:
-                        .default(
-                            Text("OK"),
-                            action: {
-                                Task {
-                                    if let expiresAt = viewModel.sessionExpiresAt {
-                                        await viewModel.notificationManager.scheduleSessionExpiryNotifications(
-                                            expiresAt: expiresAt,
-                                            notificationsAt: viewModel.sessionNotificationsAt
-                                        )
-                                    }
-                                }
-                            }
-                        )
-            )
-        }
+        #endif
     }
 
     func beginConnectionFlow() {
         Task {
             await self.viewModel.proceedToConnect()
+        }
+    }
+
+    func scheduleNotifications() {
+        Task {
+            if let expiresAt = viewModel.sessionExpiresAt {
+                _ = await notificationManager.attemptSchedulingSessionExpiryNotifications(
+                    expiresAt: expiresAt,
+                    notificationsAt: viewModel.sessionNotificationsAt
+                )
+            }
         }
     }
 }

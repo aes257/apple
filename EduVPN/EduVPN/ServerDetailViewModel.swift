@@ -63,7 +63,7 @@ class ServerDetailViewModel: ObservableObject {
     @Published var server: EduVPNCommon.Server
     private let eduVPNCommon: EduVPNCommon
     private let tunnelManager: TunnelManager
-    let notificationManager: NotificationManager
+    @ObservedObject var notificationManager: NotificationManager
     private var connectionInfoHelper: ConnectionInfoHelper?
 
     @Published var isConnectionToggleOn = false

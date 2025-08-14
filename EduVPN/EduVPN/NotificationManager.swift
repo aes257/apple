@@ -45,19 +45,19 @@ class NotificationManager: NSObject, ObservableObject {
 
     @AppStorage(UserDefaultsKeys.hasAskedUserOnNotifyBeforeSessionExpiryKey.rawValue)
     private var hasAskedUserOnNotifyBeforeSessionExpiry: Bool = false
-    
+
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue)
     private var shouldNotifyBeforeSessionExpiry: Bool = false
 
-    @Binding var shouldShowNotificationPrePromptAlert: Bool
-    @Binding var shouldShowNotificationPleaseAllowAlert: Bool
+    @Published var shouldShowNotificationPrePromptAlert: Bool = false
     @Published var shouldShowNotificationsDisabledMessage: Bool = false
 
     override init() {
-        self._shouldShowNotificationPrePromptAlert = .constant(false)
-        self._shouldShowNotificationPleaseAllowAlert = .constant(false)
-
         super.init()
+
+        NSLog("NotificationManager.init: ")
+        NSLog("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
+        NSLog("  shouldNotifyBeforeSessionExpiry = \(shouldNotifyBeforeSessionExpiry)")
 
         Self.notificationCenter.delegate = self
 
@@ -76,31 +76,40 @@ class NotificationManager: NSObject, ObservableObject {
         }
     }
 
+    @MainActor
     func attemptSchedulingSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async -> Bool {
         // Called when the user connects to VPN
-        if !hasAskedUserOnNotifyBeforeSessionExpiry && !shouldNotifyBeforeSessionExpiry {
+        NSLog("NotificationManager.attemptSchedulingSessionExpiryNotifications()")
+        NSLog("  shouldNotifyBeforeSessionExpiry = \(shouldNotifyBeforeSessionExpiry)")
+        NSLog("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
+        if shouldNotifyBeforeSessionExpiry {
+            await scheduleSessionExpiryNotifications(expiresAt: expiresAt, notificationsAt: notificationsAt)
+            return true
+        } else if !hasAskedUserOnNotifyBeforeSessionExpiry {
             // We haven't shown the prompt, and user hasn't enabled
             // notifications in Preferences.
             // Ask the user with a prompt first, then if the user approves,
             // attempt to schedule notifications.
             shouldShowNotificationPrePromptAlert = true
-            hasAskedUserOnNotifyBeforeSessionExpiry = true
             return false
-        } else {
-            await scheduleSessionExpiryNotifications(expiresAt: expiresAt, notificationsAt: notificationsAt)
-            return true
         }
+        return false
     }
 
     func userWantsToBeNotifiedInPrePrompt() {
-        shouldShowNotificationPleaseAllowAlert = true
+        NSLog("NotificationManager.userWantsToBeNotifiedInPrePrompt()")
+        shouldNotifyBeforeSessionExpiry = true
+        hasAskedUserOnNotifyBeforeSessionExpiry = true
     }
 
     func userDoesntWantToBeNotifiedInPrePrompt() {
+        NSLog("NotificationManager.userDoesntWantToBeNotifiedInPrePrompt()")
         shouldNotifyBeforeSessionExpiry = false
+        hasAskedUserOnNotifyBeforeSessionExpiry = true
     }
 
     func scheduleSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async {
+        NSLog("NotificationManager.scheduleSessionExpiryNotifications()")
         let isAuthorized = await Self.requestAuthorization()
         if isAuthorized {
             await Self.scheduleSessionExpiryNotifications(
@@ -119,10 +128,10 @@ class NotificationManager: NSObject, ObservableObject {
         let isAuthorized = await Self.requestAuthorization()
         await MainActor.run {
             if isAuthorized {
-                shouldNotifyBeforeSessionExpiry = true
+                shouldShowNotificationsDisabledMessage = false
             } else {
-                shouldShowNotificationsDisabledMessage = true
                 shouldNotifyBeforeSessionExpiry = false
+                shouldShowNotificationsDisabledMessage = true
             }
         }
         return isAuthorized
@@ -148,7 +157,7 @@ class NotificationManager: NSObject, ObservableObject {
     }
 
     private static func requestAuthorization() async -> Bool {
-        NSLog("Requesting authorization for notifications")
+        NSLog("NotificationManager.requestAuthorization()")
         var granted = false
         do {
             granted = try await notificationCenter.requestAuthorization(options: authorizationOptions)
