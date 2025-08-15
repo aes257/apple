@@ -117,7 +117,11 @@ class ServerDetailViewModel: ObservableObject {
                 case .testingConnection:
                     self.isConnectionToggleEnabled = false
                 default:
-                    self.isConnectionToggleEnabled = true
+                    if self.isReconnectingWithTCP {
+                        self.isConnectionToggleEnabled = false
+                    } else {
+                        self.isConnectionToggleEnabled = true
+                    }
             }
             switch state {
                 case .connected:
@@ -169,6 +173,7 @@ class ServerDetailViewModel: ObservableObject {
     private var connectionToggleObserver: AnyCancellable?
     private var connectionStatusObserver: AnyCancellable?
     private var isChangingVPNToggleInCode = false
+    private var isReconnectingWithTCP = false
     private var showRenewButtonTimer: Timer?
     private var showValidityMessageTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
@@ -317,7 +322,10 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func reconnectWithTCP() async {
+        self.isReconnectingWithTCP = true
         await cancelConnection()
+        try? await Task.sleep(for: .milliseconds(500))
+        self.isReconnectingWithTCP = false
         await proceedToConnect(shouldPreferTCP: true)
     }
 
