@@ -268,6 +268,9 @@ struct MainView: View {
                     notificationManager: viewModel.notificationManager,
                     onResetClicked: {
                         isResetConfirmationAlertShown = true
+                    },
+                    onViewPrivacyStatementClicked: {
+                        print("show privacy statement")
                     }
                 )
                 .padding()

@@ -11,6 +11,7 @@ struct SettingsView: View {
     private let tunnelManager: TunnelManager?
     let notificationManager: NotificationManager
     private let onResetClicked: () -> Void
+    private let onViewPrivacyStatementClicked: () -> Void
 
     @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue) private var shouldNotify = false
 
@@ -24,14 +25,37 @@ struct SettingsView: View {
     @State private var isResetAppPopoverShown: Bool = false
     @State private var isLogUnavailableAlertShown: Bool = false
 
-    private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
+    #if os(macOS)
+    var textFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
+    var boldTextFont: Font = .custom("OpenSans-Bold", size: 13, relativeTo: .body)
+    var smallTextFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .caption)
+    #elseif os(iOS)
+    var textFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
+    var boldTextFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
+    var smallTextFont: Font = .custom("OpenSans-Regular", size: 14, relativeTo: .caption)
+    #endif
 
-    init(isSettingsShown: Binding<Bool>, tunnelManager: TunnelManager?,
-         notificationManager: NotificationManager, onResetClicked: @escaping () -> Void) {
+    private let appName: String
+    private let appVersionString: String
+
+    init(isSettingsShown: Binding<Bool>,
+         tunnelManager: TunnelManager?,
+         notificationManager: NotificationManager,
+         onResetClicked: @escaping () -> Void,
+         onViewPrivacyStatementClicked: @escaping () -> Void
+    ) {
         self.isSettingsShown = isSettingsShown
         self.tunnelManager = tunnelManager
         self.notificationManager = notificationManager
         self.onResetClicked = onResetClicked
+        self.onViewPrivacyStatementClicked = onViewPrivacyStatementClicked
+
+        self.appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
+
+        let shortVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
+        let bundleVersion = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? ""
+        self.appVersionString = "\(shortVersion) (\(bundleVersion))"
+
         if shouldNotify {
             Task {
                 _ = await notificationManager.enableSessionExpiryNotifications()
@@ -39,18 +63,19 @@ struct SettingsView: View {
         }
     }
 
+    #if os(macOS)
     var body: some View {
         NavigationStack {
             VStack {
-                #if os(macOS)
                 Text("Settings")
-                    .font(.headline)
-                #endif
+                    .font(boldTextFont)
                 Divider()
                     .padding(.top)
                     .padding(.bottom, 5)
                 VStack(alignment: .leading) {
                     Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
+                        .font(textFont)
+                        .padding(.horizontal)
                         .onChange(of: shouldNotify) { shouldNotify in
                             NSLog("shouldNotify changed to: \(shouldNotify)")
                             if shouldNotify {
@@ -60,27 +85,27 @@ struct SettingsView: View {
                             }
                         }
                     VStack {
-                        if (notificationManager.shouldShowNotificationsDisabledMessage) {
-                            Text("""
-                      Notifications for this app seem to be disabled in Settings.
-                      Please enable notifications in 'System Settings > Notifications > \(appName)' before enabling notifications here.
-                      """)
-                            .foregroundStyle(.red)
-                        } else {
-                            #if os(macOS)
-                            Text("""
-                      When enabling, if you see a notification about this app's notifications at the top-right of the screen, please click on \"Options > Allow\" in that notification to allow notifications from this app.
-                      """)
-                            #endif
-                        }
+                        Text(notificationManager.shouldShowNotificationsDisabledMessage ?
+                            """
+                            Notifications for this app seem to be disabled in Settings.
+                            Please enable notifications in 'System Settings > Notifications > \(appName)'
+                            before enabling notifications here.
+                            """
+                             :
+                            """
+                            When enabling, if you see a notification about this app's notifications at
+                            the top-right of the screen, please click on \"Options > Allow\" in that
+                            notification to allow notifications from this app.
+                            """
+                        )
+                        .font(smallTextFont)
+                        .padding()
                     }
-                    .font(.caption)
-                    .padding()
-#if os(macOS)
                     Divider()
                         .padding(.vertical, 5)
                     HStack {
                         Text("Connection Log")
+                            .font(textFont)
                         Spacer()
                         Button("View Log") {
                             showTunnelLog()
@@ -88,106 +113,60 @@ struct SettingsView: View {
                     }
                     HStack {
                         Text("Common Library Log")
+                            .font(textFont)
                         Spacer()
                         Button("View Log") {
                             showEduVPNCommonLog()
                         }
                     }
-#elseif os(iOS)
-                    Divider()
-                    NavigationLink {
-                        LogView(title: "Connection Log") {
-                            await tunnelManager?.getConnectionLog()
-                        }
-                    } label: {
-                        HStack {
-                            Text("Connection Log")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                        }
-                        .padding()
-                    }
-                    Divider()
-                    NavigationLink {
-                        LogView(title: "Common Library Log") {
-                            EduVPNCommon.shared.getLog()
-                        }
-                    } label: {
-                        HStack {
-                            Text("Common Library Log")
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                        }
-                        .padding()
-                    }
-#endif
-#if os(macOS)
                     Divider()
                         .padding(.vertical, 5)
                     HStack {
                         Toggle("Show in status bar", isOn: $showInStatusBar)
+                            .font(textFont)
                         Picker("", selection: $isStatusItemInColor) {
                             Text("in grayscale").tag(false)
                             Text("in color").tag(true)
                         }
                     }
                     Toggle("Show in dock", isOn: $showInDock)
+                        .font(textFont)
                     // Toggle("Launch at login", isOn: $launchAtLogin)
-#endif
                     Divider()
                         .padding(.vertical, 5)
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text("Reset Application")
-                            #if os(macOS)
-                            Button {
-                                isResetAppPopoverShown.toggle()
-                            } label: {
-                                Image(systemName: "info.circle.fill")
-                            }
-                            .buttonStyle(.borderless)
-                            .popover(isPresented: $isResetAppPopoverShown) {
-                                Text("Resetting the app removes all user data and resets preferences.")
-                                    .frame(width: 480)
-                                    .padding()
-                            }
-                            #endif
-                            Spacer()
-                            Button("Reset") {
-                                isSettingsShown.wrappedValue = false
-                                self.onResetClicked()
-                            }
+                    HStack {
+                        Text("Reset Application")
+                            .font(textFont)
+                        Button {
+                            isResetAppPopoverShown.toggle()
+                        } label: {
+                            Image(systemName: "info.circle.fill")
                         }
-                        #if os(iOS)
-                        Text("Resetting the app removes all user data and resets preferences.")
-                            .font(.caption)
-                        Divider()
-                        #endif
+                        .buttonStyle(.borderless)
+                        .popover(isPresented: $isResetAppPopoverShown) {
+                            Text("Resetting the app removes all user data and resets preferences.")
+                                .frame(width: 480)
+                                    .padding()
+                        }
+                        Spacer()
+                        Button("Reset") {
+                            isSettingsShown.wrappedValue = false
+                            self.onResetClicked()
+                        }
                     }
-                    /*Divider()
-                     .padding(.vertical, 5)
-                     HStack {
-                     Text("Privacy Statement")
-                     Spacer()
-                     Button("View") {
-                     print("view privacy statement clicked")
-                     }
-                     }*/
-                    #if os(iOS)
-                    Spacer()
-                    #endif
+                    Divider()
+                        .padding(.vertical, 5)
+                    HStack {
+                        Text("Privacy Statement")
+                        Spacer()
+                        Button("View") {
+                            isSettingsShown.wrappedValue = false
+                            self.onViewPrivacyStatementClicked()
+                        }
+                    }
                 }
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
             }
             .toolbar {
-                #if os(iOS)
-                ToolbarItem(placement: .principal) {
-                    Text("Settings")
-                        .font(.headline)
-                }
-                #endif
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") {
                         isSettingsShown.wrappedValue = false
@@ -197,6 +176,123 @@ struct SettingsView: View {
         }
         .alert("Log is unavailable", isPresented: $isLogUnavailableAlertShown, actions: { })
     }
+    #endif
+
+    #if os(iOS)
+    var body: some View {
+        NavigationStack {
+            List {
+
+                Section("Notifications") {
+                    Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
+                        .font(textFont)
+                        .onChange(of: shouldNotify) { shouldNotify in
+                            NSLog("shouldNotify changed to: \(shouldNotify)")
+                            if shouldNotify {
+                                Task {
+                                    _ = await notificationManager.enableSessionExpiryNotifications()
+                                }
+                            }
+                        }
+                    Text(
+                        notificationManager.shouldShowNotificationsDisabledMessage ?
+                            """
+                            Please enable notifications
+                             in 'System Settings > Notifications > \(appName)' before enabling notifications here.
+                            """
+                        :
+                            """
+                            When enabling, you may see a system prompt asking you to enable notifications for this app.
+                            """
+                    )
+                    .font(smallTextFont)
+                }
+
+                Section("Logs") {
+                    NavigationLink {
+                        LogView(title: "Connection Log") {
+                            await tunnelManager?.getConnectionLog()
+                        }
+                    } label: {
+                        Text("Connection Log")
+                            .font(textFont)
+                    }
+                    NavigationLink {
+                        LogView(title: "Common Library Log") {
+                            EduVPNCommon.shared.getLog()
+                        }
+                    } label: {
+                        Text("Common Library Log")
+                            .font(textFont)
+                    }
+                }
+
+                Section("About") {
+                    HStack {
+                        Text(self.appName)
+                            .font(textFont)
+                        Spacer()
+                        Text(self.appVersionString)
+                            .font(textFont)
+                            .foregroundColor(.secondary)
+                    }
+                }
+
+                Section("Legal") {
+                    Button {
+                        isSettingsShown.wrappedValue = false
+                        self.onViewPrivacyStatementClicked()
+                    } label: {
+                        HStack {
+                            Spacer()
+                            Text("View Privacy Statement")
+                                .font(textFont)
+                            Spacer()
+                        }
+                    }
+                    Text(
+                    """
+                    For license information, please see the source code at:
+                    """
+                    )
+                    .font(smallTextFont)
+                    Text("https://codeberg.org/eduVPN/apple/")
+                        .font(smallTextFont)
+                }
+
+                Section("Reset") {
+                    Button {
+                        isSettingsShown.wrappedValue = false
+                        self.onResetClicked()
+                    } label: {
+                        HStack {
+                            Spacer()
+                            Text("Reset Application")
+                                .font(textFont)
+                                .foregroundColor(.red)
+                            Spacer()
+                        }
+                    }
+                    Text("Resetting the app removes all user data and resets preferences.")
+                        .font(smallTextFont)
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Settings")
+                        .font(.headline)
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        isSettingsShown.wrappedValue = false
+                    }
+                }
+            }
+
+        }
+    }
+    #endif
 
     #if os(macOS)
     func showEduVPNCommonLog() {
