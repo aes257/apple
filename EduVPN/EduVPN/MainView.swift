@@ -25,9 +25,12 @@ struct MainView: View {
     @State private var isTunnelManagerInitialized = false
     @State private var path = NavigationPath()
     @State private var isResetConfirmationAlertShown = false
+    @State private var isPrivacyPolicyShown = false
 
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
+
+    @AppStorage(UserDefaultsKeys.isPrivacyDisclaimerAcceptedKey.rawValue) private var isPrivacyDisclaimerAccepted: Bool = false
 
     #if os(macOS)
     init(eduVPNCommon: EduVPNCommon, appDelegate: AppDelegate, isSettingsShown: Binding<Bool>) {
@@ -261,6 +264,11 @@ struct MainView: View {
             #endif
             .opacity(eduVPNCommon.isAuthInProgress ? 0 : 1)
             .disabled(eduVPNCommon.isAuthInProgress)
+            .onAppear {
+                if isPrivacyDisclaimerAccepted == false {
+                    isPrivacyPolicyShown = true
+                }
+            }
             .sheet(isPresented: $isSettingsShown) {
                 SettingsView(
                     isSettingsShown: $isSettingsShown,
@@ -270,10 +278,18 @@ struct MainView: View {
                         isResetConfirmationAlertShown = true
                     },
                     onViewPrivacyStatementClicked: {
-                        print("show privacy statement")
+                        isPrivacyPolicyShown = true
                     }
                 )
                 .padding()
+            }
+            .sheet(isPresented: $isPrivacyPolicyShown) {
+                PrivacyStatementView(
+                    buttonAction: {
+                        isPrivacyDisclaimerAccepted = true
+                        isPrivacyPolicyShown = false
+                    }
+                )
             }
             .alert(
                 "Are you sure you want to reset the app?",
@@ -378,6 +394,47 @@ struct CountryPicker: View {
             }
         }
         #endif
+    }
+}
+
+@MainActor
+struct PrivacyStatementView: View {
+    private let buttonAction: () -> Void
+    private let appName: String
+    private let statement: String
+
+    init(buttonAction: @escaping () -> Void) {
+        self.buttonAction = buttonAction
+        (self.appName, self.statement) = ClientConfiguration.appNameAndPrivacyStatement()
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack {
+                    Text("Privacy Statement")
+                        .font(.headline)
+                        .padding([.top], 10)
+                    Text(appName)
+                        .font(.subheadline)
+                        .padding(.vertical, 5)
+                    Divider()
+                    Text(.init(statement))
+                        .padding()
+                }
+            }
+            #if os(iOS)
+            .navigationBarTitle("", displayMode: .inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("OK") {
+                        buttonAction()
+                    }
+                }
+            }
+        }
+        .interactiveDismissDisabled()
     }
 }
 
