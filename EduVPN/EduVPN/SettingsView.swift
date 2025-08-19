@@ -236,9 +236,13 @@ struct SettingsView: View {
                             .font(textFont)
                             .foregroundColor(.secondary)
                     }
-                }
-
-                Section("Legal") {
+                    Text(
+                    """
+                    For license information, please see the source code at:\n
+                    https://codeberg.org/eduVPN/apple/
+                    """
+                    )
+                    .font(smallTextFont)
                     Button {
                         isSettingsShown.wrappedValue = false
                         self.onViewPrivacyStatementClicked()
@@ -250,14 +254,6 @@ struct SettingsView: View {
                             Spacer()
                         }
                     }
-                    Text(
-                    """
-                    For license information, please see the source code at:
-                    """
-                    )
-                    .font(smallTextFont)
-                    Text("https://codeberg.org/eduVPN/apple/")
-                        .font(smallTextFont)
                 }
 
                 Section("Reset") {
