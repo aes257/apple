@@ -298,12 +298,17 @@ struct MainView: View {
                 actions: {
                     Button("Reset App") {
                         Task {
+                            NSLog("Resetting app...")
                             do {
                                 if let tunnelManager = viewModel.tunnelManager {
                                     try await tunnelManager.disableVPN()
                                     try await TunnelManager.destroyTunnelManager(tunnelManager)
                                     await viewModel.initializeTunnelManager()
                                 }
+                            } catch {
+                                NSLog("Error while removing tunnel: \(error)")
+                            }
+                            do {
                                 if path.count > 0 {
                                     path.removeLast()
                                 }
@@ -314,6 +319,7 @@ struct MainView: View {
                             } catch {
                                 NSLog("Error resetting app: \(error)")
                             }
+                            NSLog("Resetting app completed")
                         }
                     }
                     Button("Cancel") {
