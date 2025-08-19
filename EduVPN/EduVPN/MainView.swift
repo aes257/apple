@@ -185,7 +185,9 @@ struct MainView: View {
                                     isAnyServerAdded: viewModel.hasServers,
                                     isSettingsShown: $isSettingsShown,
                                     path: $path,
+                                    shouldAutoFocusURLField: !viewModel.shouldAutoPushAddServer,
                                     dismissWith: {
+                                        viewModel.shouldAutoPushAddServer = false
                                         path.removeLast()
                                         Task {
                                             await self.viewModel.update()
@@ -241,7 +243,6 @@ struct MainView: View {
             .onChange(of: viewModel.shouldAutoPushAddServer) { value in
                 if value {
                     path.append("add")
-                    viewModel.shouldAutoPushAddServer = false
                 }
             }
             .onChange(of: viewModel.selectedSecureInternetCountryCode) { value in

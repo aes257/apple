@@ -18,6 +18,7 @@ struct AddServerView: View {
 
     let eduVPNCommon: EduVPNCommon
     private let isAnyServerAdded: Bool
+    private let shouldAutoFocusURLField: Bool
     let dismissWith: () -> ()
 
     @FocusState private var focusedField: FocusableField?
@@ -32,9 +33,11 @@ struct AddServerView: View {
          isAnyServerAdded: Bool,
          isSettingsShown: Binding<Bool>,
          path: Binding<NavigationPath>,
+         shouldAutoFocusURLField: Bool,
          dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
         self.isAnyServerAdded = isAnyServerAdded
+        self.shouldAutoFocusURLField = shouldAutoFocusURLField
         self._isSettingsShown = isSettingsShown
         self._path = path
         self.dismissWith = dismissWith
@@ -72,7 +75,9 @@ struct AddServerView: View {
         }
         .navigationBarBackButtonHidden(!isAnyServerAdded)
         .onAppear {
-            focusedField = .serverURLString
+            if shouldAutoFocusURLField {
+                focusedField = .serverURLString
+            }
         }
         .onChange(of: serverURL) { value in
             self.isServerURLValid = (serverURL.count(where: { $0 == "."}) >= 2)
