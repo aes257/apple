@@ -76,6 +76,7 @@ struct SettingsView: View {
                     Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
                         .font(textFont)
                         .padding(.horizontal)
+                        .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
                         .onChange(of: shouldNotify) { shouldNotify in
                             NSLog("shouldNotify changed to: \(shouldNotify)")
                             if shouldNotify {
@@ -186,6 +187,7 @@ struct SettingsView: View {
                 Section("Notifications") {
                     Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
                         .font(textFont)
+                        .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
                         .onChange(of: shouldNotify) { shouldNotify in
                             NSLog("shouldNotify changed to: \(shouldNotify)")
                             if shouldNotify {
