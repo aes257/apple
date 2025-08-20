@@ -272,12 +272,14 @@ struct SearchResultListRow: View {
             Task {
                 isAddingServer.wrappedValue = true
                 do {
-                    try await eduVPNCommon.addServer(
+                    let isAdded = try await eduVPNCommon.addServer(
                         serverType: self.serverType,
                         serverId: self.serverId
                     )
                     isAddingServer.wrappedValue = false
-                    dismissWith(self.serverType, self.serverId)
+                    if isAdded {
+                        dismissWith(self.serverType, self.serverId)
+                    }
                 } catch {
                     isAddingServer.wrappedValue = false
                     let alertError = AlertError(error)

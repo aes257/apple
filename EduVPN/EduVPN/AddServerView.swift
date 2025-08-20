@@ -89,11 +89,11 @@ struct AddServerView: View {
         self.isAddingServer = true
         Task {
             do {
-                try await eduVPNCommon.addServer(serverType: .custom, serverId: serverURL)
-                dismissWith()
-                self.isAddingServer = false
+                let isAdded = try await eduVPNCommon.addServer(serverType: .custom, serverId: serverURL)
+                if isAdded {
+                    dismissWith()
+                }
             } catch {
-                self.isAddingServer = false
                 if let error = error as? EduVPNCommonError {
                     NSLog("Error: EduVPNCommonError: \(error.localizedDescription)")
                     alertError = .eduVPNCommonError(error)
@@ -102,6 +102,7 @@ struct AddServerView: View {
                     NSLog("Error: Unexpected error: \(error)")
                 }
             }
+            self.isAddingServer = false
         }
     }
 }

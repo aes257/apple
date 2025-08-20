@@ -57,7 +57,7 @@ private func parseJSON<T: Decodable>(_ jsonString: String?, as: T.Type) -> EduVP
     return .error(EduVPNCommonError.stringIsNotUTF8Encoded(string))
 }
 
-private func processCallResult(errorCStr: UnsafePointer<CChar>?) -> EduVPNCommonCallResult<Void> {
+private func processCallResult(errorCStr: UnsafePointer<CChar>?, ignoreIgnorableError: Bool = true) -> EduVPNCommonCallResult<Void> {
     defer {
         FreeStringShim(errorCStr)
     }
@@ -68,7 +68,11 @@ private func processCallResult(errorCStr: UnsafePointer<CChar>?) -> EduVPNCommon
             switch parseResult {
                 case .success(let error):
                     if error.isMiscellaneous {
-                        return .success(())
+                        if ignoreIgnorableError {
+                            return .success(())
+                        } else {
+                            return .error(.libeduvpncommonError(error))
+                        }
                     }
                     return .error(.libeduvpncommonError(error))
                 case .error(let error):
@@ -578,7 +582,7 @@ public class EduVPNCommon {
         }
     }
 
-    public func addServer(serverType: ServerType, serverId: String) async throws {
+    public func addServer(serverType: ServerType, serverId: String) async throws -> Bool {
         let cookie = CookieNew()
         let interfaceServerType = serverType.interfaceServerType
         self.currentOperationCookie = cookie
@@ -587,10 +591,15 @@ public class EduVPNCommon {
             backgroundQueue.async {
                 serverId.withCString { serverIdCStr in
                     let errorCStr = AddServerShim(cookie, Int32(interfaceServerType.rawValue), serverIdCStr)
-                    let result = processCallResult(errorCStr: errorCStr)
+                    let result = processCallResult(errorCStr: errorCStr, ignoreIgnorableError: false)
                     switch result {
-                        case .success(_): continuation.resume(returning: ())
-                        case .error(let error): continuation.resume(throwing: error)
+                        case .success(_): continuation.resume(returning: true)
+                        case .error(let error):
+                            if error.isIgnorable {
+                                continuation.resume(returning: false)
+                            } else {
+                                continuation.resume(throwing: error)
+                            }
                     }
                     Task {
                         await MainActor.run {
