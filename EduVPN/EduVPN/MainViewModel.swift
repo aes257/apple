@@ -205,7 +205,8 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
         NSLog("Opening URL \(url) in a web auth session")
         return try? await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
-                let webAuthSession = ASWebAuthenticationSession(url: url, callbackURLScheme: "org.eduvpn.app.ios") { url, error in
+                let callbackURLScheme = self.clientId
+                let webAuthSession = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackURLScheme) { url, error in
                     NSLog("ASWebAuthenticationSession completed. URL: \(String(describing: url)), Error: \(String(describing: error))")
                     if let error = error {
                         continuation.resume(throwing: error)
