@@ -64,6 +64,7 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
+                #if os(macOS)
                 Text("Authorization Required")
                     .font(.custom("OpenSans-Bold", size: 18, relativeTo: .body))
                     .foregroundColor(Color("BoldUITextColor", bundle: .main))
@@ -72,6 +73,12 @@ struct MainView: View {
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
                     .multilineTextAlignment(.center)
                     .padding(20)
+                #elseif os(iOS)
+                Text("Authorizing...")
+                    .font(.custom("OpenSans-Bold", size: 18, relativeTo: .body))
+                    .foregroundColor(Color("BoldUITextColor", bundle: .main))
+                    .padding()
+                #endif
                 Button("Cancel") {
                     viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                 }
