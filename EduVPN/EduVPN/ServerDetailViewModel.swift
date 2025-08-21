@@ -229,11 +229,15 @@ class ServerDetailViewModel: ObservableObject {
             }
             if newValue {
                 Task {
-                    await self.proceedToConnect()
+                    if !self.isVPNOn() {
+                        await self.proceedToConnect()
+                    }
                 }
             } else {
                 Task {
-                    await self.cancelConnection()
+                    if self.isVPNOn() {
+                        await self.cancelConnection()
+                    }
                 }
             }
         }

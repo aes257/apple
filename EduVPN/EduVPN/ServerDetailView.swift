@@ -163,7 +163,8 @@ struct ServerDetailView: View {
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {
-            if !viewModel.isVPNOn() {
+            let isVPNOn = viewModel.isVPNOn()
+            if !isVPNOn {
                 beginConnectionFlow()
             }
             #if os(macOS)
