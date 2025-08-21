@@ -88,7 +88,7 @@ class ServerDetailViewModel: ObservableObject {
 
     @Published var state: State = .notStarted {
         didSet(oldValue) {
-            NSLog("State changed to \(state.description) (from \(oldValue.description))")
+            logger.log("State changed to \(state.description) (from \(oldValue.description))")
             self.isChangingVPNToggleInCode = true
             switch state {
                 case .proceedingToConnect, .configuring:
@@ -191,6 +191,8 @@ class ServerDetailViewModel: ObservableObject {
         eduVPNCommon.serverDelegate = self
         notificationManager.delegate = self
 
+        logger.log("ServerDetailViewModel.init: Server: \(server.serverId), Connection status: \(tunnelManager.connectionStatusString)")
+
         self.connectionStatus = tunnelManager.connectionStatus
         self.connectionStatusObserver = tunnelManager.$connectionStatus.sink { status in
             self.connectionStatus = status
@@ -219,7 +221,7 @@ class ServerDetailViewModel: ObservableObject {
             do {
                 try updateControlsWhenVPNTurnsOn()
             } catch {
-                self.alertError = AlertError(error)
+                self.alertError = logged(#function, AlertError(error))
             }
         }
 
@@ -243,6 +245,15 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
+    func logged(_ functionName: String, _ alertError: AlertError) -> AlertError {
+        if alertError.shouldShowToUser {
+            logger.log("Error: ServerDetailViewModel: \(functionName): \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+        } else {
+            logger.log("Error: ServerDetailViewModel: \(functionName): (not shown to the user) \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+        }
+        return alertError
+    }
+
     func isVPNOn() -> Bool {
         tunnelManager.isVPNOn()
     }
@@ -253,6 +264,7 @@ class ServerDetailViewModel: ObservableObject {
         MenuBridge.shared.activeServerId = server.uniqueId
        #endif
 
+        logger.log("\(#function): shouldPreferTCP = \(shouldPreferTCP), state = \(state)")
         do {
             switch state {
                 case .notStarted, .notConnected:
@@ -290,11 +302,12 @@ class ServerDetailViewModel: ObservableObject {
             } else {
                 self.state = .notConnected
             }
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
     func performFailover(wgQuickConfig: String) async {
+        logger.log("ServerDetailViewModel: \(#function)")
         do {
             if let wqQuickConfigData = WqQuickConfigDataExtractor.extractData(fromWgQuickConfig: wgQuickConfig) {
                 if !wqQuickConfigData.interfaceAddresses.isEmpty {
@@ -315,19 +328,22 @@ class ServerDetailViewModel: ObservableObject {
                 }
             }
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
     func doWeHaveConnectivityOverVPN(interfaceAddresses: [String], mtu: Int?, readRxBytes: @convention(c) () -> Int64) async throws -> Bool {
         if let interfaceAddress = interfaceAddresses.first {
             let shouldFailover = try await self.eduVPNCommon.startFailover(interfaceAddress: interfaceAddress, mtu: mtu ?? 1392, readRxBytes: readRxBytes)
+            logger.log("\(#function) shouldFailover = \(shouldFailover). Returning \((!shouldFailover))")
             return (!shouldFailover)
         }
+        logger.log("\(#function): No interfaceAddress. Returning false.")
         return false
     }
 
     func reconnectWithTCP() async {
+        logger.log("ServerDetailViewModel: \(#function)")
         self.isReconnectingWithTCP = true
         await cancelConnection()
         try? await Task.sleep(for: .milliseconds(500))
@@ -390,6 +406,7 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func cancelConnection() async {
+        logger.log("ServerDetailViewModel: \(#function)")
         do {
             switch state {
                 case .proceedingToConnect:
@@ -425,14 +442,16 @@ class ServerDetailViewModel: ObservableObject {
                         try await self.eduVPNCommon.cleanup()
                     }
                 default:
+                    logger.log("ServerDetailViewModel: \(#function): Nothing to do")
                     break
             }
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
     private func resumeConnection() async throws {
+        logger.log("ServerDetailViewModel: \(#function)")
         guard case .connected = state else {
             return
         }
@@ -486,12 +505,13 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func renewSession() async {
+        logger.log("ServerDetailViewModel: \(#function)")
         do {
             await self.cancelConnection()
             try await self.eduVPNCommon.renewSession()
             await self.proceedToConnect()
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
@@ -505,6 +525,7 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     func commitSelectedProfileId() async {
+        logger.log("ServerDetailViewModel: \(#function)")
         do {
             if state == .connected || state == .connecting {
                 await self.cancelConnection()
@@ -512,11 +533,12 @@ class ServerDetailViewModel: ObservableObject {
             try self.eduVPNCommon.setProfileId(self.selectedProfileId)
             await self.proceedToConnect()
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
     func continueFlowAfterLocationSelection(countryCode: String) throws {
+        logger.log("ServerDetailViewModel: \(#function)")
         guard self.server.serverType == .secureInternet else {
             return
         }
@@ -525,13 +547,14 @@ class ServerDetailViewModel: ObservableObject {
             let server = try eduVPNCommon.getCurrentServer()
             self.server = server
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 }
 
 extension ServerDetailViewModel: EduVPNCommonServerDelegate {
     func errorWhenHandlingStateTransition(error: EduVPNCommonError) {
+        logger.log("Error: ServerDetailViewModel(EduVPNCommonServerDelegate): \(#function): \(error)")
         self.alertError = .eduVPNCommonError(error)
     }
 

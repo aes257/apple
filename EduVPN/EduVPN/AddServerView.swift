@@ -99,11 +99,11 @@ struct AddServerView: View {
                 }
             } catch {
                 if let error = error as? EduVPNCommonError {
-                    NSLog("Error: EduVPNCommonError: \(error.localizedDescription)")
+                    logger.log("Error: \(#function): EduVPNCommonError: \(error.localizedDescription)")
                     alertError = .eduVPNCommonError(error)
                     isAlertPresented = alertError?.shouldShowToUser ?? false
                 } else {
-                    NSLog("Error: Unexpected error: \(error)")
+                    logger.log("Error: \(#function): Unexpected error: \(error)")
                 }
             }
             self.isAddingServer = false

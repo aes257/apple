@@ -52,12 +52,15 @@ class NotificationManager: NSObject, ObservableObject {
     @Published var shouldShowNotificationPrePromptAlert: Bool = false
     @Published var shouldShowNotificationsDisabledMessage: Bool = false
 
-    override init() {
+    private let logger: Logger
+
+    init(logger: Logger) {
+        self.logger = logger
         super.init()
 
-        NSLog("NotificationManager.init: ")
-        NSLog("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
-        NSLog("  shouldNotifyBeforeSessionExpiry = \(shouldNotifyBeforeSessionExpiry)")
+        logger.log("NotificationManager.init: ")
+        logger.log("  shouldNotifyBeforeSessionExpiry = \(shouldNotifyBeforeSessionExpiry)")
+        logger.log("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
 
         Self.notificationCenter.delegate = self
 
@@ -66,7 +69,7 @@ class NotificationManager: NSObject, ObservableObject {
             // Make sure we have permissions to show notifications.
             // Ideally, this shouldn't trigger the OS prompt.
             Task {
-                let isAuthorized = await Self.requestAuthorization()
+                let isAuthorized = await Self.requestAuthorization(logger: logger)
                 if !isAuthorized {
                     await MainActor.run {
                         shouldNotifyBeforeSessionExpiry = false
@@ -79,9 +82,9 @@ class NotificationManager: NSObject, ObservableObject {
     @MainActor
     func attemptSchedulingSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async -> Bool {
         // Called when the user connects to VPN
-        NSLog("NotificationManager.attemptSchedulingSessionExpiryNotifications()")
-        NSLog("  shouldNotifyBeforeSessionExpiry = \(shouldNotifyBeforeSessionExpiry)")
-        NSLog("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
+        logger.log("NotificationManager.attemptSchedulingSessionExpiryNotifications()")
+        logger.log("  shouldNotifyBeforeSessionExpiry = \(shouldNotifyBeforeSessionExpiry)")
+        logger.log("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
         if shouldNotifyBeforeSessionExpiry {
             await scheduleSessionExpiryNotifications(expiresAt: expiresAt, notificationsAt: notificationsAt)
             return true
@@ -90,30 +93,32 @@ class NotificationManager: NSObject, ObservableObject {
             // notifications in Preferences.
             // Ask the user with a prompt first, then if the user approves,
             // attempt to schedule notifications.
+            logger.log("  Showing notifications pre-prompt")
             shouldShowNotificationPrePromptAlert = true
             return false
         }
+        logger.log("  Not scheduling notifications")
         return false
     }
 
     func userWantsToBeNotifiedInPrePrompt() {
-        NSLog("NotificationManager.userWantsToBeNotifiedInPrePrompt()")
+        logger.log("NotificationManager.userWantsToBeNotifiedInPrePrompt()")
         shouldNotifyBeforeSessionExpiry = true
         hasAskedUserOnNotifyBeforeSessionExpiry = true
     }
 
     func userDoesntWantToBeNotifiedInPrePrompt() {
-        NSLog("NotificationManager.userDoesntWantToBeNotifiedInPrePrompt()")
+        logger.log("NotificationManager.userDoesntWantToBeNotifiedInPrePrompt()")
         shouldNotifyBeforeSessionExpiry = false
         hasAskedUserOnNotifyBeforeSessionExpiry = true
     }
 
     func scheduleSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async {
-        NSLog("NotificationManager.scheduleSessionExpiryNotifications()")
-        let isAuthorized = await Self.requestAuthorization()
+        logger.log("NotificationManager.scheduleSessionExpiryNotifications()")
+        let isAuthorized = await Self.requestAuthorization(logger: logger)
         if isAuthorized {
             await Self.scheduleSessionExpiryNotifications(
-                expiresAt: expiresAt, notificationsAt: notificationsAt)
+                expiresAt: expiresAt, notificationsAt: notificationsAt, logger: logger)
         } else {
             shouldNotifyBeforeSessionExpiry = false
         }
@@ -121,11 +126,11 @@ class NotificationManager: NSObject, ObservableObject {
 
     func descheduleSessionExpiryNotifications() {
         Self.notificationCenter.removeAllPendingNotificationRequests()
-        NSLog("Certificate expiry notifications descheduled")
+        logger.log("Certificate expiry notifications descheduled")
     }
 
     func enableSessionExpiryNotifications() async -> Bool {
-        let isAuthorized = await Self.requestAuthorization()
+        let isAuthorized = await Self.requestAuthorization(logger: logger)
         await MainActor.run {
             if isAuthorized {
                 shouldShowNotificationsDisabledMessage = false
@@ -156,40 +161,42 @@ class NotificationManager: NSObject, ObservableObject {
         Self.notificationCenter.setNotificationCategories([certificateExpiryCategory])
     }
 
-    private static func requestAuthorization() async -> Bool {
-        NSLog("NotificationManager.requestAuthorization()")
+    private static func requestAuthorization(logger: Logger) async -> Bool {
+        logger.log("NotificationManager.requestAuthorization()")
         var granted = false
         do {
             granted = try await notificationCenter.requestAuthorization(options: authorizationOptions)
             if granted {
-                NSLog("Notifications authorized")
+                logger.log("Notifications authorized")
             } else {
-                NSLog("Notifications not authorized")
+                logger.log("Notifications not authorized")
             }
         } catch {
-            NSLog("Error when requesting authorization for notifications: \(error)")
+            logger.log("Error when requesting authorization for notifications: \(error)")
         }
         return granted
     }
 
-    private static func scheduleSessionExpiryNotifications(expiresAt expiryDate: Date, notificationsAt: [Date]) async {
+    private static func scheduleSessionExpiryNotifications(expiresAt expiryDate: Date, notificationsAt: [Date], logger: Logger) async {
         for (index, notificationAt) in notificationsAt.enumerated() {
             if notificationAt < expiryDate {
                 await self.addSessionAboutToExpireNotificationRequest(
                     index: index,
                     expiryDate: expiryDate,
-                    timeIntervalToNotification: notificationAt.timeIntervalSinceNow)
+                    timeIntervalToNotification: notificationAt.timeIntervalSinceNow,
+                    logger: logger
+                )
             } else {
                 await self.addSessionHasExpiredNotificationRequest(
                     index: index,
                     expiryDate: expiryDate,
-                    timeIntervalToNotification: notificationAt.timeIntervalSinceNow)
+                    timeIntervalToNotification: notificationAt.timeIntervalSinceNow, logger: logger)
             }
         }
     }
 
     private static func addSessionAboutToExpireNotificationRequest(
-        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval) async {
+        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval, logger: Logger) async {
 
         guard timeIntervalToNotification > 0 else { return }
 
@@ -221,14 +228,13 @@ class NotificationManager: NSObject, ObservableObject {
 
         do {
             try await notificationCenter.add(request)
-            NSLog("Scheduled 'Session about to expire' notification to fire in \(timeIntervalToNotification) seconds")
         } catch {
-            NSLog("Error scheduling 'Session about to expire' notification: \(error.localizedDescription)")
+            logger.log("Error scheduling 'Session about to expire' notification: \(error.localizedDescription)")
         }
     }
 
     private static func addSessionHasExpiredNotificationRequest(
-        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval) async {
+        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval, logger: Logger) async {
 
         guard timeIntervalToNotification > 0 else { return }
 
@@ -260,9 +266,8 @@ class NotificationManager: NSObject, ObservableObject {
 
         do {
             try await notificationCenter.add(request)
-            NSLog("Scheduled 'Session has expired' notification to fire in \(timeIntervalToNotification) seconds")
         } catch {
-            NSLog("Error scheduling 'Session has expired' notification: \(error.localizedDescription)")
+            logger.log("Error scheduling 'Session has expired' notification: \(error.localizedDescription)")
         }
     }
 }
@@ -288,7 +293,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
             if actionId == SessionExpiryNotificationAction.renewSession.rawValue ||
                 // User clicked on the notification itself
                 actionId == UNNotificationDefaultActionIdentifier {
-                NSLog("Calling notificationManagerDidReceiveRenewSessionRequest on delegate")
+                logger.log("Calling notificationManagerDidReceiveRenewSessionRequest on delegate")
                 self.delegate?.notificationManagerDidReceiveRenewSessionRequest(self)
             }
         }
@@ -296,7 +301,7 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        NSLog("Received notification while app is in foreground")
+        logger.log("Received notification while app is in foreground")
         if notification.request.identifier.starts(with: Self.sessionAboutToExpireNotificationId) {
             completionHandler([.list, .banner])
         } else {

@@ -137,7 +137,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
         adapterInterface?.stop { error in
             if let error = error {
-                NSLog("Failed to stop adapter: \(error.localizedDescription)")
+                self.logger?.log("Failed to stop adapter: \(error.localizedDescription)")
             }
             self.logger?.flush()
             completionHandler()

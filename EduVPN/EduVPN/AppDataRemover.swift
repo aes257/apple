@@ -47,8 +47,6 @@ class AppDataRemover {
         while let url = enumerator?.nextObject() as? URL {
             if condition(url) {
                 try? fileManager.removeItem(at: url)
-            } else {
-                NSLog("Not removing \(url)")
             }
         }
     }

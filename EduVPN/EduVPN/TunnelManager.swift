@@ -49,6 +49,24 @@ protocol TunnelManagerProtocol: ObservableObject {
 final class TunnelManager: TunnelManagerProtocol {
     @Published var connectionStatus: NEVPNStatus = .invalid
 
+    var connectionStatusString: String {
+        switch connectionStatus {
+            case .connected:
+                return "Connected"
+            case .disconnected:
+                return "Disconnected"
+            case .invalid:
+                return "Invalid"
+            case .reasserting:
+                return "Reasserting"
+            case .connecting:
+                return "Connecting"
+            case .disconnecting:
+                return "Disconnecting"
+            @unknown default:
+                return "Unknown"
+        }
+    }
     private var tunnelProviderManager: NETunnelProviderManager
     private var statusObservationToken: AnyObject?
     private var startTunnelContinuation: CheckedContinuation<Void, Error>?
@@ -203,6 +221,25 @@ final class TunnelManager: TunnelManagerProtocol {
     private var providerProtocolConfiguration: NETunnelProviderProtocol? = nil
     private var _isOnDemandEnabled: Bool = false
     private var waitUntilConnectedOrDisconnectedContinuation: CheckedContinuation<Void, Never>? = nil
+
+    var connectionStatusString: String {
+        switch connectionStatus {
+            case .connected:
+                return "Connected"
+            case .disconnected:
+                return "Disconnected"
+            case .invalid:
+                return "Invalid"
+            case .reasserting:
+                return "Reasserting"
+            case .connecting:
+                return "Connecting"
+            case .disconnecting:
+                return "Disconnecting"
+            @unknown default:
+                return "Unknown"
+        }
+    }
 
     static func create() async throws -> TunnelManager {
         return TunnelManager()

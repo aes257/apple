@@ -83,12 +83,16 @@ class DataMigration {
         return nil
     }
 
-    fileprivate static func deleteOldAppData() {
+    fileprivate static func deleteOldAppData(logger: Logger) {
         guard let storeDirURL = addedServersDirURL() else { return }
-        try? FileManager.default.removeItem(at: storeDirURL)
+        do {
+            try FileManager.default.removeItem(at: storeDirURL)
+        } catch {
+            logger.log("Error: \(#function): While deleting old app data directory \(storeDirURL): \(error)")
+        }
     }
 
-    static func migrate() async throws {
+    static func migrate(logger: Logger) async throws {
         guard let oldAppData = readOldAppData() else { return }
         let eduVPNCommon = await EduVPNCommon.shared
 
@@ -96,9 +100,9 @@ class DataMigration {
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
                 do {
                     try await eduVPNCommon.addServerNonInteractively(serverType: .secureInternet, serverId: oldSecureInternetServer.orgId)
-                    NSLog("Migrated Secure Internet server")
+                    logger.log("\(#function): Migrated Secure Internet server")
                 } catch {
-                    NSLog("Error while migrating \(oldSecureInternetServer.apiBaseURLString) with orgId \(oldSecureInternetServer.orgId): \(error)")
+                    logger.log("Error: \(#function): While migrating Secure Internet server (baseURL: \(oldSecureInternetServer.apiBaseURLString), orgId \(oldSecureInternetServer.orgId)): \(error)")
                 }
             }
         }
@@ -108,15 +112,15 @@ class DataMigration {
             do {
                 try await eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
             } catch {
-                NSLog("Error while migrating \(serverURLString): \(error)")
+                logger.log("Error: \(#function): While migrating custom server (baseURL: \(serverURLString)): \(error)")
             }
         }
 
         if !oldAppData.simpleServers.isEmpty {
-            NSLog("Migrated \(oldAppData.simpleServers.count) custom servers")
+            logger.log("\(#function): Migrated \(oldAppData.simpleServers.count) custom servers")
         }
 
-        deleteOldAppData()
+        deleteOldAppData(logger: logger)
     }
 }
 

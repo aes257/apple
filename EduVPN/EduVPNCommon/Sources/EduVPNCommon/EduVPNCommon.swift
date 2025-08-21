@@ -12,7 +12,7 @@ public enum EduVPNCommonError: Error, Equatable {
     case stringIsNotUTF8Encoded(String)
     case unknownServerType(UInt32)
 
-    public var localizedDescription: String {
+    public var localizedErrorMessage: String {
         switch self {
             case .libeduvpncommonError(let error):
                 return error.message.stringForCurrentLanguage()

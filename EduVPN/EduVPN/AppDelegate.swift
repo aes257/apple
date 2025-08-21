@@ -17,6 +17,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
 
     var tunnelManager: TunnelManager? = nil
+    var logger: Logger? = nil
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         if showInDock {
@@ -50,7 +51,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         do {
             try EduVPNCommon.shared.deregister()
         } catch {
-            NSLog("Error while deregistering: \(error.localizedDescription)")
+            logger?.log("Error while deregistering: \(#function): \(error.localizedDescription)")
         }
     }
 }
@@ -99,7 +100,7 @@ extension AppDelegate {
                                 try await tunnelManager.disableVPN()
                                 NSApp.reply(toApplicationShouldTerminate: true)
                             } catch {
-                                NSLog("Error turning off VPN: \(error)")
+                                logger?.log("Error turning off VPN: \(#function): \(error)")
                             }
                         }
                     } else {
@@ -129,7 +130,7 @@ extension AppDelegate {
                     try await tunnelManager.disableVPN()
                     NSApp.reply(toApplicationShouldTerminate: true)
                 } catch {
-                    NSLog("Error turning off VPN: \(error)")
+                    logger?.log("Error turning off VPN: \(#function): \(error)")
                 }
             }
             return .terminateLater

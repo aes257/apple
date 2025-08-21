@@ -43,7 +43,7 @@ class MainViewModel: ObservableObject {
 
     let eduVPNCommon: EduVPNCommon
     var tunnelManager: TunnelManager? = nil
-    @ObservedObject var notificationManager = NotificationManager()
+    @ObservedObject var notificationManager: NotificationManager
 
     var clientId: String {
         self.eduVPNCommon.clientId
@@ -54,14 +54,24 @@ class MainViewModel: ObservableObject {
     init(eduVPNCommon: EduVPNCommon, logger: Logger) {
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
+        self._notificationManager = ObservedObject(wrappedValue: NotificationManager(logger: logger))
         Task {
             let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
             if !FileManager.default.fileExists(atPath: stateFilePath) {
-                NSLog("eduvpn-common state file does not exist. Atempting migration...")
-                try await DataMigration.migrate()
+                logger.log("\(#function): eduvpn-common state file does not exist. Atempting migration...")
+                try await DataMigration.migrate(logger: logger)
             }
             await self.update()
         }
+    }
+
+    func logged(_ functionName: String, _ alertError: AlertError) -> AlertError {
+        if alertError.shouldShowToUser {
+            logger.log("Error: MainViewModel: \(functionName): \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+        } else {
+            logger.log("Error: MainViewModel: \(functionName): (not shown to the user) \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+        }
+        return alertError
     }
 
     func initializeTunnelManager() async {
@@ -89,7 +99,7 @@ class MainViewModel: ObservableObject {
                 }
             }
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
@@ -155,7 +165,7 @@ class MainViewModel: ObservableObject {
                 self.shouldAutoPushAddServer = true
             }
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 
@@ -168,7 +178,7 @@ class MainViewModel: ObservableObject {
                         try eduVPNCommon.setSecureInternetLocation(location: selectedCountryCode, orgId: savedOrgId)
                         self.savedSecureInternetCountryCode = selectedCountryCode
                     } catch {
-                        self.alertError = AlertError(error)
+                        self.alertError = logged(#function, AlertError(error))
                     }
                 }
             }
@@ -182,7 +192,7 @@ class MainViewModel: ObservableObject {
                 await update()
             }
         } catch {
-            self.alertError = AlertError(error)
+            self.alertError = logged(#function, AlertError(error))
         }
     }
 }
@@ -208,18 +218,26 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
 
     #if os(iOS)
     nonisolated func openOAuthURL(_ url: URL) async -> URL? {
-        NSLog("Opening URL \(url) in a web auth session")
         return try? await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
                 let callbackURLScheme = self.clientId
                 let webAuthSession = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackURLScheme) { url, error in
-                    NSLog("ASWebAuthenticationSession completed. URL: \(String(describing: url)), Error: \(String(describing: error))")
                     if let error = error {
+                        Task {
+                            await MainActor.run {
+                                self.logger.log("Error: \(#function): While authenticating: \(error)")
+                            }
+                        }
                         continuation.resume(throwing: error)
                     } else {
                         if let url = url {
                             continuation.resume(returning: url)
                         } else {
+                            Task {
+                                await MainActor.run {
+                                    self.logger.log("Error: \(#function): Empty URL received from ASWebAuthenticationSession")
+                                }
+                            }
                             fatalError("Empty URL from ASWebAuthenticationSession") // FIXME
                         }
                     }
@@ -251,6 +269,7 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
     nonisolated func errorWhenHandlingStateTransition(error: EduVPNCommonError) {
         Task {
             await MainActor.run {
+                logger.log("Error: MainViewModel: \(#function): \(error)")
                 self.alertError = .eduVPNCommonError(error)
             }
         }
@@ -264,10 +283,8 @@ class ASWebAuthenticationPresentationContextProvider: NSObject, ASWebAuthenticat
            let windowSceneDelegate = scene.delegate as? UIWindowSceneDelegate,
            let window = windowSceneDelegate.window,
            let window = window {
-            NSLog("Returning presentation anchor as scene's window: \(window)")
             return window
         }
-        NSLog("Returning presentation anchor as UIWindow()")
         return UIWindow()
     }
 }

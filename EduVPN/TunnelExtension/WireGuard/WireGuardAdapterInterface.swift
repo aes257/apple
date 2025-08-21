@@ -72,11 +72,19 @@ class WireGuardAdapterInterface: TunnelAdapterInterface {
                     let transferredByteCount = TransferredByteCount(inbound: rxBytesTotal, outbound: txBytesTotal)
                     completionHandler(transferredByteCount)
                 } catch {
-                    NSLog("Error parsing wg runtime config: \(error)")
+                    Task {
+                        await MainActor.run {
+                            self.logger.log("Error: \(#function): While parsing wg runtime config: \(error)")
+                        }
+                    }
                     completionHandler(nil)
                 }
             } else {
-                NSLog("Failed to get wg runtime configuration")
+                Task {
+                    await MainActor.run {
+                        self.logger.log("Error: \(#function): Failed to get wg runtime configuration")
+                    }
+                }
                 completionHandler(nil)
             }
         }

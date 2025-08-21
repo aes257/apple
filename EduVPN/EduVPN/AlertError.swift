@@ -37,7 +37,7 @@ enum AlertError: LocalizedError, Equatable {
             case .appError(let reason):
                 return reason
             case .eduVPNCommonError(let error):
-                return error.localizedDescription
+                return error.localizedErrorMessage
         }
     }
 

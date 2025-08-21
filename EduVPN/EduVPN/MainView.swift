@@ -42,6 +42,7 @@ struct MainView: View {
         self._viewModel = StateObject(wrappedValue: viewModel)
         self._isSettingsShown = isSettingsShown
         self.logger = logger
+        appDelegate.logger = logger
 
         Task {
             await viewModel.initializeTunnelManager()
@@ -314,7 +315,7 @@ struct MainView: View {
                 actions: {
                     Button("Reset App") {
                         Task {
-                            NSLog("Resetting app...")
+                            logger.log("Resetting app...")
                             do {
                                 if let tunnelManager = viewModel.tunnelManager {
                                     try await tunnelManager.disableVPN()
@@ -322,7 +323,7 @@ struct MainView: View {
                                     await viewModel.initializeTunnelManager()
                                 }
                             } catch {
-                                NSLog("Error while removing tunnel: \(error)")
+                                logger.log("Error while resetting app: While removing tunnel: \(error)")
                             }
                             do {
                                 if path.count > 0 {
@@ -333,13 +334,13 @@ struct MainView: View {
                                 eduVPNCommon.register()
                                 await viewModel.update()
                             } catch {
-                                NSLog("Error resetting app: \(error)")
+                                logger.log("Error while resetting app: \(error)")
                             }
-                            NSLog("Resetting app completed")
+                            logger.log("Resetting app completed")
                         }
                     }
                     Button("Cancel") {
-                        print("cancel")
+                        logger.log("Reset app was cancelled by the user")
                     }
                 },
                 message: {

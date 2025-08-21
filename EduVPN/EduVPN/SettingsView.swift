@@ -81,7 +81,6 @@ struct SettingsView: View {
                         .padding(.horizontal)
                         .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
                         .onChange(of: shouldNotify) { shouldNotify in
-                            NSLog("shouldNotify changed to: \(shouldNotify)")
                             if shouldNotify {
                                 Task {
                                     _ = await notificationManager.enableSessionExpiryNotifications()
@@ -200,7 +199,6 @@ struct SettingsView: View {
                         .font(textFont)
                         .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
                         .onChange(of: shouldNotify) { shouldNotify in
-                            NSLog("shouldNotify changed to: \(shouldNotify)")
                             if shouldNotify {
                                 Task {
                                     _ = await notificationManager.enableSessionExpiryNotifications()
@@ -352,7 +350,7 @@ struct SettingsView: View {
             try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
             try data.write(to: logPath, options: [.atomic])
         } catch {
-            NSLog("Error: \(error)")
+            logger.log("Error: \(#function): \(error)")
         }
         NSWorkspace.shared.open(logPath)
     }

@@ -36,7 +36,6 @@ struct MainToolBarContent: ToolbarContent {
             Button {
                 if let urlString = ClientConfiguration.supportURLString[clientId],
                    let url = URL(string: urlString) {
-                    NSLog("Opening app support URL: \(url.absoluteString)")
                     openURL(url)
                 } else {
                     NSLog("App support URL not found")

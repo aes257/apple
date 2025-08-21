@@ -205,7 +205,7 @@ struct ServerDetailView: View {
                                 try viewModel.continueFlowAfterLocationSelection(countryCode: countryCode)
                                 viewModel.shouldShowCountryPicker = false
                             } catch {
-                                NSLog("Error continuing after cancelling select location by setting country code as \(countryCode): \(error)")
+                                logger.log("Error continuing after cancelling select location by setting country code as \(countryCode): \(error)")
                                 self.alertError = AlertError(error)
                             }
                         }
@@ -219,7 +219,7 @@ struct ServerDetailView: View {
                     try viewModel.continueFlowAfterLocationSelection(countryCode: countryCode)
                     self.viewModel.shouldShowCountryPicker = false
                 } catch {
-                    NSLog("Error continuing after selecting location as \(countryCode): \(error)")
+                    logger.log("Error continuing after selecting location as \(countryCode): \(error)")
                     self.alertError = AlertError(error)
                 }
             }
@@ -227,9 +227,6 @@ struct ServerDetailView: View {
         .onChange(of: viewModel.alertError) { alertError in
             self.alertError = alertError
             self.isAlertPresented = alertError?.shouldShowToUser ?? false
-        }
-        .onChange(of: notificationManager.shouldShowNotificationPrePromptAlert) { shouldShow  in
-            NSLog("notificationManager.shouldShowNotificationPrePromptAlert changed to \(notificationManager.shouldShowNotificationPrePromptAlert)")
         }
         .alert("Want to be notified before this VPN session expires?", isPresented: $notificationManager.shouldShowNotificationPrePromptAlert) {
             Button("Notify") {
@@ -265,6 +262,7 @@ struct ServerDetailView: View {
     }
 
     func beginConnectionFlow() {
+        logger.log("ServerDetailView: \(#function)")
         Task {
             await self.viewModel.proceedToConnect()
         }
