@@ -65,6 +65,9 @@ class MainViewModel: ObservableObject {
     }
 
     func initializeTunnelManager() async {
+        if self.isTunnelManagerInitialized {
+            return
+        }
         do {
             let tunnelManager = try await TunnelManager.create()
             self.tunnelManager = tunnelManager
