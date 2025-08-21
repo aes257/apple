@@ -6,7 +6,8 @@
 
 import Foundation
 import os.log
-class Logger {
+
+class Logger: ObservableObject {
 
     enum AppComponent: String {
         case containerApp = "APP"
@@ -16,7 +17,7 @@ class Logger {
     static let logSeparator = "--- EOF ---"
     static let endOfAppLogMarker = "End of app log"
 
-    private let logFileURL: URL?
+    public let logFileURL: URL?
     private var logFileHandle: UnsafeMutablePointer<FILE>?
     private let dateFormatter: DateFormatter
     private let osLog: OSLog
@@ -25,7 +26,7 @@ class Logger {
     private var fileQueue: DispatchQueue
     private var shouldWriteLogSeparatorBeforeNextLogEntry = false
 
-    init(appComponent: Logger.AppComponent, logFileURL: URL, tempFileURL: URL, shouldTruncateTillLogSeparator: Bool, canAppendLogSeparatorOnInit: Bool) {
+    init(appComponent: Logger.AppComponent, logFileURL: URL?, tempFileURL: URL?, shouldTruncateTillLogSeparator: Bool, canAppendLogSeparatorOnInit: Bool) {
         self.logFileURL = logFileURL
 
         let appId = Bundle.main.bundleIdentifier ?? ""
@@ -38,7 +39,7 @@ class Logger {
                                        canAppendLogSeparatorOnInit: canAppendLogSeparatorOnInit) {
             self.logFileHandle = fileHandle
             self.shouldWriteLogSeparatorBeforeNextLogEntry = shouldAddLogSeparator
-            os_log("Writing log to file: %{public}@", log: osLog, logFileURL.path)
+            os_log("Writing log to file: %{public}@", log: osLog, logFileURL?.path ?? "Unknown")
         } else {
             self.logFileHandle = nil
             os_log("Not writing log to file")
@@ -127,12 +128,15 @@ class Logger {
 }
 
 private extension Logger {
-    static func setup(osLog: OSLog, fileQueue: DispatchQueue, logFileURL: URL, tempFileURL: URL,
+    static func setup(osLog: OSLog, fileQueue: DispatchQueue, logFileURL: URL?, tempFileURL: URL?,
                       shouldTruncateTillLogSeparator: Bool,
                       canAppendLogSeparatorOnInit: Bool) -> (UnsafeMutablePointer<FILE>, Bool)? {
         var hasPreExistingLogEntries = false
         var lastTwoLines: [String] = []
         let fileManager = FileManager.default
+        guard let logFileURL = logFileURL, let tempFileURL = tempFileURL else {
+            return nil
+        }
         if fileManager.fileExists(atPath: logFileURL.path) {
             if shouldTruncateTillLogSeparator {
                 (hasPreExistingLogEntries, lastTwoLines) = Self.truncateEarlyLogEntries(logFileURL: logFileURL, tempFileURL: tempFileURL, osLog: osLog)

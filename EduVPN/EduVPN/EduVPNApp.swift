@@ -17,11 +17,12 @@ struct EduVPNApp: App {
     #endif
 
     @State private var isSettingsShown = false
+    @StateObject private var logger = Self.createLogger()
 
     var body: some Scene {
         #if os(macOS)
         Window(Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "EduVPN", id: "mainWindow") {
-            MainView(eduVPNCommon: EduVPNCommon.shared, appDelegate: appDelegate, isSettingsShown: $isSettingsShown)
+            MainView(eduVPNCommon: EduVPNCommon.shared, logger: logger, appDelegate: appDelegate, isSettingsShown: $isSettingsShown)
                 .onChange(of: showInDock) { showInDock in
                     appDelegate.setShowInDock(enabled: showInDock)
                 }
@@ -44,9 +45,29 @@ struct EduVPNApp: App {
 
         #if os(iOS)
         WindowGroup {
-            MainView(eduVPNCommon: EduVPNCommon.shared, isSettingsShown: $isSettingsShown)
+            MainView(eduVPNCommon: EduVPNCommon.shared, logger: logger, isSettingsShown: $isSettingsShown)
         }
         #endif
+    }
+
+    static func createLogger() -> Logger {
+        let appBundleId: String = Bundle.main.bundleIdentifier ?? ""
+        var parentURL = try? FileManager.default.url(for: .applicationSupportDirectory,
+                                                     in: .userDomainMask,
+                                                     appropriateFor: nil, create: true)
+        #if os(macOS)
+        parentURL?.appendPathComponent(appBundleId)
+        #endif
+
+        let logFileURL = parentURL?.appendingPathComponent("application.log")
+        let tempLogFileURL = parentURL?.appendingPathComponent("temp.log")
+        let logger = Logger(appComponent: .containerApp,
+                            logFileURL: logFileURL,
+                            tempFileURL: tempLogFileURL,
+                            shouldTruncateTillLogSeparator: true,
+                            canAppendLogSeparatorOnInit: true)
+        logger.logAppVersion()
+        return logger
     }
 }
 

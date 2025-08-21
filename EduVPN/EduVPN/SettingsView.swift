@@ -37,16 +37,19 @@ struct SettingsView: View {
 
     private let appName: String
     private let appVersionString: String
+    private let logger: Logger
 
     init(isSettingsShown: Binding<Bool>,
          tunnelManager: TunnelManager?,
          notificationManager: NotificationManager,
+         logger: Logger,
          onResetClicked: @escaping () -> Void,
          onViewPrivacyStatementClicked: @escaping () -> Void
     ) {
         self.isSettingsShown = isSettingsShown
         self.tunnelManager = tunnelManager
         self.notificationManager = notificationManager
+        self.logger = logger
         self.onResetClicked = onResetClicked
         self.onViewPrivacyStatementClicked = onViewPrivacyStatementClicked
 
@@ -105,11 +108,11 @@ struct SettingsView: View {
                     Divider()
                         .padding(.vertical, 5)
                     HStack {
-                        Text("Connection Log")
+                        Text("Application Log")
                             .font(textFont)
                         Spacer()
                         Button("View Log") {
-                            showTunnelLog()
+                            showAppLog()
                         }
                     }
                     HStack {
@@ -118,6 +121,14 @@ struct SettingsView: View {
                         Spacer()
                         Button("View Log") {
                             showEduVPNCommonLog()
+                        }
+                    }
+                    HStack {
+                        Text("Connection Log")
+                            .font(textFont)
+                        Spacer()
+                        Button("View Log") {
+                            showTunnelLog()
                         }
                     }
                     Divider()
@@ -212,11 +223,11 @@ struct SettingsView: View {
 
                 Section("Logs") {
                     NavigationLink {
-                        LogView(title: "Connection Log") {
-                            await tunnelManager?.getConnectionLog()
+                        LogView(title: "Application Log") {
+                            getAppLog()
                         }
                     } label: {
-                        Text("Connection Log")
+                        Text("Application Log")
                             .font(textFont)
                     }
                     NavigationLink {
@@ -225,6 +236,14 @@ struct SettingsView: View {
                         }
                     } label: {
                         Text("Common Library Log")
+                            .font(textFont)
+                    }
+                    NavigationLink {
+                        LogView(title: "Connection Log") {
+                            await tunnelManager?.getConnectionLog()
+                        }
+                    } label: {
+                        Text("Connection Log")
                             .font(textFont)
                     }
                 }
@@ -292,6 +311,13 @@ struct SettingsView: View {
     }
     #endif
 
+    func getAppLog() -> String? {
+        if let appLogURL = self.logger.logFileURL {
+            return (try? String(contentsOf: appLogURL)) ?? ""
+        }
+        return nil
+    }
+
     #if os(macOS)
     func showEduVPNCommonLog() {
         let log = EduVPNCommon.shared.getLog()
@@ -303,6 +329,11 @@ struct SettingsView: View {
             let log = await tunnelManager?.getConnectionLog()
             showLog(log, tempFileName: "connection.log")
         }
+    }
+
+    func showAppLog() {
+        let log = getAppLog()
+        showLog(log, tempFileName: "application.log")
     }
 
     private func showLog(_ log: String?, tempFileName: String) {

@@ -35,14 +35,17 @@ struct SearchServerView: View {
 
     private let isAnyServerAdded: Bool
     private let isSecureInternetServerAdded: Bool
+    private let logger: Logger
 
     init(eduVPNCommon: EduVPNCommon,
+         logger: Logger,
          isAnyServerAdded: Bool,
          isSecureInternetServerAdded: Bool,
          isSettingsShown: Binding<Bool>,
          path: Binding<NavigationPath>,
          dismissWith: @escaping (EduVPNCommon.ServerType, String) -> Void) {
         self.eduVPNCommon = eduVPNCommon
+        self.logger = logger
         self.dismissWith = dismissWith
         self.isAnyServerAdded = isAnyServerAdded
         self.isSecureInternetServerAdded = isSecureInternetServerAdded

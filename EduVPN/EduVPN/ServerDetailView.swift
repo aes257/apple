@@ -27,9 +27,11 @@ struct ServerDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
+    private let logger: Logger
 
     init(
         eduVPNCommon: EduVPNCommon,
+        logger: Logger,
         server: EduVPNCommon.Server,
         tunnelManager: TunnelManager,
         notificationManager: NotificationManager,
@@ -37,12 +39,14 @@ struct ServerDetailView: View {
         path: Binding<NavigationPath>
     ) {
         self.eduVPNCommon = eduVPNCommon
+        self.logger = logger
         self.notificationManager = notificationManager
         self._viewModel = StateObject(
             wrappedValue:
                 ServerDetailViewModel(
                     server: server,
                     eduVPNCommon: eduVPNCommon,
+                    logger: logger,
                     tunnelManager: tunnelManager,
                     notificationManager: notificationManager
                 )

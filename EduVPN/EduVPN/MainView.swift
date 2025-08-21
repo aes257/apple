@@ -30,15 +30,18 @@ struct MainView: View {
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
+    private let logger: Logger
+
     @AppStorage(UserDefaultsKeys.isPrivacyDisclaimerAcceptedKey.rawValue) private var isPrivacyDisclaimerAccepted: Bool = false
 
     #if os(macOS)
-    init(eduVPNCommon: EduVPNCommon, appDelegate: AppDelegate, isSettingsShown: Binding<Bool>) {
-        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
+    init(eduVPNCommon: EduVPNCommon, logger: Logger, appDelegate: AppDelegate, isSettingsShown: Binding<Bool>) {
+        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon, logger: logger)
         eduVPNCommon.delegate = viewModel
         eduVPNCommon.listUpdateDelegate = viewModel
         self._viewModel = StateObject(wrappedValue: viewModel)
         self._isSettingsShown = isSettingsShown
+        self.logger = logger
 
         Task {
             await viewModel.initializeTunnelManager()
@@ -48,12 +51,13 @@ struct MainView: View {
     #endif
 
     #if os(iOS)
-    init(eduVPNCommon: EduVPNCommon, isSettingsShown: Binding<Bool>) {
-        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon)
+    init(eduVPNCommon: EduVPNCommon, logger: Logger, isSettingsShown: Binding<Bool>) {
+        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon, logger: logger)
         eduVPNCommon.delegate = viewModel
         eduVPNCommon.listUpdateDelegate = viewModel
         self._viewModel = StateObject(wrappedValue: viewModel)
         self._isSettingsShown = isSettingsShown
+        self.logger = logger
 
         Task {
             await viewModel.initializeTunnelManager()
@@ -159,6 +163,7 @@ struct MainView: View {
                         }
                         return ServerDetailView(
                             eduVPNCommon: self.eduVPNCommon,
+                            logger: self.logger,
                             server: server,
                             tunnelManager: self.viewModel.tunnelManager!,
                             notificationManager: self.viewModel.notificationManager,
@@ -171,6 +176,7 @@ struct MainView: View {
                             if ClientConfiguration.isDiscoveryEnabled() {
                                 SearchServerView(
                                     eduVPNCommon: self.eduVPNCommon,
+                                    logger: self.logger,
                                     isAnyServerAdded: self.viewModel.hasServers,
                                     isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
                                     isSettingsShown: $isSettingsShown,
@@ -189,6 +195,7 @@ struct MainView: View {
                             } else {
                                 AddServerView(
                                     eduVPNCommon: self.eduVPNCommon,
+                                    logger: self.logger,
                                     isAnyServerAdded: viewModel.hasServers,
                                     isSettingsShown: $isSettingsShown,
                                     path: $path,
@@ -209,6 +216,7 @@ struct MainView: View {
                             if let server = servers.first(where: { linkName == "server:\($0.uniqueId)" }) {
                                 ServerDetailView(
                                     eduVPNCommon: self.eduVPNCommon,
+                                    logger: self.logger,
                                     server: server,
                                     tunnelManager: self.viewModel.tunnelManager!,
                                     notificationManager: self.viewModel.notificationManager,
@@ -282,6 +290,7 @@ struct MainView: View {
                     isSettingsShown: $isSettingsShown,
                     tunnelManager: viewModel.tunnelManager,
                     notificationManager: viewModel.notificationManager,
+                    logger: self.logger,
                     onResetClicked: {
                         isResetConfirmationAlertShown = true
                     },

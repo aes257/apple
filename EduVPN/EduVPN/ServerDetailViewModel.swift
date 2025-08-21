@@ -177,11 +177,13 @@ class ServerDetailViewModel: ObservableObject {
     private var showRenewButtonTimer: Timer?
     private var showValidityMessageTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
+    private let logger: Logger
 
-    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon,
+    init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, logger: Logger,
          tunnelManager: TunnelManager, notificationManager: NotificationManager) {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
+        self.logger = logger
         self.tunnelManager = tunnelManager
         self.notificationManager = notificationManager
         self.connectionInfoHelper = nil

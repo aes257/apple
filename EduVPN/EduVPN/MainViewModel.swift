@@ -49,8 +49,11 @@ class MainViewModel: ObservableObject {
         self.eduVPNCommon.clientId
     }
 
-    init(eduVPNCommon: EduVPNCommon) {
+    private let logger: Logger
+
+    init(eduVPNCommon: EduVPNCommon, logger: Logger) {
         self.eduVPNCommon = eduVPNCommon
+        self.logger = logger
         Task {
             let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
             if !FileManager.default.fileExists(atPath: stateFilePath) {

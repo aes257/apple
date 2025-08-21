@@ -29,13 +29,17 @@ struct AddServerView: View {
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
+    private let logger: Logger
+
     init(eduVPNCommon: EduVPNCommon,
+         logger: Logger,
          isAnyServerAdded: Bool,
          isSettingsShown: Binding<Bool>,
          path: Binding<NavigationPath>,
          shouldAutoFocusURLField: Bool,
          dismissWith: @escaping () -> ()) {
         self.eduVPNCommon = eduVPNCommon
+        self.logger = logger
         self.isAnyServerAdded = isAnyServerAdded
         self.shouldAutoFocusURLField = shouldAutoFocusURLField
         self._isSettingsShown = isSettingsShown
