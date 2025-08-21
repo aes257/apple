@@ -83,7 +83,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                             logFileURL: logFileURL,
                             tempFileURL: tempLogFileURL,
                             shouldTruncateTillLogSeparator: true,
-                            canAppendLogSeparatorOnInit: !startTunnelOptions.isStartedByApp)
+                            canAppendLogSeparatorOnInit: true)
         logger.logAppVersion()
         self.logger = logger
 
