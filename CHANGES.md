@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0
+
+- Rewritten using eduvpn-common library and SwiftUI
+
 ## 3.0.8
 
 - Fix tunnel crash that sometimes occurs when OpenVPN tunnel shuts down
