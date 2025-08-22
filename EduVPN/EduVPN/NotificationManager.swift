@@ -55,6 +55,7 @@ class NotificationManager: NSObject, ObservableObject {
     @Published var shouldShowNotificationsDisabledMessage: Bool = false
     @Published var isOSPromptingToEnableNotifications: Bool = false
     @Published var isAuthorizedForNotifications: Bool = false
+    @Published var isShouldNotifyToggleEnabled: Bool = true
 
     private let logger: Logger
 
@@ -106,9 +107,23 @@ class NotificationManager: NSObject, ObservableObject {
                         }
                     }
                 }
+
+                if self.isShouldNotifyToggleEnabled {
+                    await MainActor.run {
+                        self.isShouldNotifyToggleEnabled = false
+                    }
+                }
+                Task {
+                    try await Task.sleep(for: .seconds(0.5))
+                    await MainActor.run {
+                        self.isShouldNotifyToggleEnabled = true
+                    }
+                }
+
                 await MainActor.run {
                     self.shouldNotifySavedValue = newValue
                 }
+
             }
         }
     }
