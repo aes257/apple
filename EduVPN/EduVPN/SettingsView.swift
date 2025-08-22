@@ -9,11 +9,9 @@ import SwiftUI
 struct SettingsView: View {
     private let isSettingsShown: Binding<Bool>
     private let tunnelManager: TunnelManager?
-    let notificationManager: NotificationManager
+    @ObservedObject private var notificationManager: NotificationManager
     private let onResetClicked: () -> Void
     private let onViewPrivacyStatementClicked: () -> Void
-
-    @AppStorage(UserDefaultsKeys.shouldNotifyBeforeSessionExpiryKey.rawValue) private var shouldNotify = false
 
     #if os(macOS)
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
@@ -48,7 +46,7 @@ struct SettingsView: View {
     ) {
         self.isSettingsShown = isSettingsShown
         self.tunnelManager = tunnelManager
-        self.notificationManager = notificationManager
+        self._notificationManager = ObservedObject(wrappedValue: notificationManager)
         self.logger = logger
         self.onResetClicked = onResetClicked
         self.onViewPrivacyStatementClicked = onViewPrivacyStatementClicked
@@ -59,7 +57,7 @@ struct SettingsView: View {
         let bundleVersion = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? ""
         self.appVersionString = "\(shortVersion) (\(bundleVersion))"
 
-        if shouldNotify {
+        if notificationManager.shouldNotifyToggleValue {
             Task {
                 _ = await notificationManager.enableSessionExpiryNotifications()
             }
@@ -76,17 +74,10 @@ struct SettingsView: View {
                     .padding(.top)
                     .padding(.bottom, 5)
                 VStack(alignment: .leading) {
-                    Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
+                    Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
                         .font(textFont)
                         .padding(.horizontal)
                         .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
-                        .onChange(of: shouldNotify) { shouldNotify in
-                            if shouldNotify {
-                                Task {
-                                    _ = await notificationManager.enableSessionExpiryNotifications()
-                                }
-                            }
-                        }
                     VStack {
                         Text(notificationManager.shouldShowNotificationsDisabledMessage ?
                             """
@@ -195,16 +186,9 @@ struct SettingsView: View {
             List {
 
                 Section("Notifications") {
-                    Toggle("Notify when the session is about to expire", isOn: $shouldNotify)
+                    Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
                         .font(textFont)
                         .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
-                        .onChange(of: shouldNotify) { shouldNotify in
-                            if shouldNotify {
-                                Task {
-                                    _ = await notificationManager.enableSessionExpiryNotifications()
-                                }
-                            }
-                        }
                     Text(
                         notificationManager.shouldShowNotificationsDisabledMessage ?
                             """
