@@ -56,12 +56,6 @@ struct SettingsView: View {
         let shortVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
         let bundleVersion = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? ""
         self.appVersionString = "\(shortVersion) (\(bundleVersion))"
-
-        if notificationManager.shouldNotifyToggleValue {
-            Task {
-                _ = await notificationManager.enableSessionExpiryNotifications()
-            }
-        }
     }
 
     #if os(macOS)
@@ -77,23 +71,27 @@ struct SettingsView: View {
                     Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
                         .font(textFont)
                         .padding(.horizontal)
-                        .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
                     VStack {
-                        Text(notificationManager.shouldShowNotificationsDisabledMessage ?
-                            """
-                            Notifications for this app seem to be disabled in Settings.
-                            Please enable notifications in 'System Settings > Notifications > \(appName)'
-                            before enabling notifications here.
-                            """
-                             :
-                            """
-                            When enabling, if you see a notification about this app's notifications at
-                            the top-right of the screen, please click on \"Options > Allow\" in that
-                            notification to allow notifications from this app.
-                            """
-                        )
-                        .font(smallTextFont)
-                        .padding()
+                        if notificationManager.shouldShowNotificationsDisabledMessage {
+                            Text("""
+                                Notifications can be enabled here only if notifications are enabled in: 'System Settings > Notifications > \(appName)'
+                                """)
+                            .font(smallTextFont)
+                            .padding()
+                        } else if notificationManager.isOSPromptingToEnableNotifications {
+                                Text("""
+                                    At the top-right of your screen, in the notification about **\(appName) Notifications**, please choose: "Options" > "Allow".
+                                    """)
+                                .foregroundColor(.red)
+                                .font(smallTextFont)
+                                .padding()
+                        } else {
+                            Text("""
+                                If enabled, notifications are shown before and at expiry of the VPN session.
+                                """)
+                            .font(smallTextFont)
+                            .padding()
+                        }
                     }
                     Divider()
                         .padding(.vertical, 5)
@@ -188,19 +186,19 @@ struct SettingsView: View {
                 Section("Notifications") {
                     Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
                         .font(textFont)
-                        .disabled(tunnelManager?.connectionStatus != .invalid && tunnelManager?.connectionStatus != .disconnected)
-                    Text(
-                        notificationManager.shouldShowNotificationsDisabledMessage ?
-                            """
-                            Please enable notifications
-                             in 'System Settings > Notifications > \(appName)' before enabling notifications here.
-                            """
-                        :
-                            """
-                            When enabling, you may see a system prompt asking you to enable notifications for this app.
-                            """
-                    )
-                    .font(smallTextFont)
+                    VStack {
+                        if notificationManager.shouldShowNotificationsDisabledMessage {
+                            Text("""
+                                Notifications can be enabled here only if notifications are enabled in: 'Settings > Notifications > \(appName)'
+                                """)
+                            .font(smallTextFont)
+                        } else {
+                            Text("""
+                                If enabled, notifications are shown before and at expiry of the VPN session.
+                                """)
+                            .font(smallTextFont)
+                        }
+                    }
                 }
 
                 Section("Logs") {

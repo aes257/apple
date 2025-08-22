@@ -172,6 +172,8 @@ class ServerDetailViewModel: ObservableObject {
 
     private var connectionToggleObserver: AnyCancellable?
     private var connectionStatusObserver: AnyCancellable?
+    private var shouldNotifyToggleValueObserver: AnyCancellable?
+    private var isAuthorizedForNotificationsObserver: AnyCancellable?
     private var isChangingVPNToggleInCode = false
     private var isReconnectingWithTCP = false
     private var showRenewButtonTimer: Timer?
@@ -239,6 +241,30 @@ class ServerDetailViewModel: ObservableObject {
                 Task {
                     if self.isVPNOn() {
                         await self.cancelConnection()
+                    }
+                }
+            }
+        }
+
+        self.shouldNotifyToggleValueObserver = notificationManager.$shouldNotifyToggleValue.sink { newValue in
+            if self.isVPNOn() {
+                if newValue {
+                    Task {
+                        try await Task.sleep(for: .seconds(1))
+                        _ = await self.attemptSchedulingSessionExpiryNotifications()
+                    }
+                } else {
+                    self.notificationManager.descheduleSessionExpiryNotifications()
+                }
+            }
+        }
+
+        self.isAuthorizedForNotificationsObserver = notificationManager.$isAuthorizedForNotifications.sink { newValue in
+            if self.isVPNOn() && notificationManager.shouldNotifyToggleValue {
+                if newValue {
+                    Task {
+                        try await Task.sleep(for: .seconds(1))
+                        _ = await self.attemptSchedulingSessionExpiryNotifications()
                     }
                 }
             }
@@ -398,11 +424,18 @@ class ServerDetailViewModel: ObservableObject {
         self.sessionNotificationsAt = notificationsAt
 
         Task {
-            await self.notificationManager.attemptSchedulingSessionExpiryNotifications(
-                expiresAt: expiresAt,
-                notificationsAt: notificationsAt
+            _ = await self.attemptSchedulingSessionExpiryNotifications()
+        }
+    }
+
+    func attemptSchedulingSessionExpiryNotifications() async -> Bool {
+        if let sessionExpiresAt = self.sessionExpiresAt {
+            return await self.notificationManager.attemptSchedulingSessionExpiryNotifications(
+                expiresAt: sessionExpiresAt,
+                notificationsAt: self.sessionNotificationsAt
             )
         }
+        return false
     }
 
     func cancelConnection() async {

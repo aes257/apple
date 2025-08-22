@@ -231,12 +231,6 @@ struct ServerDetailView: View {
         .alert("Want to be notified before this VPN session expires?", isPresented: $notificationManager.shouldShowNotificationPrePromptAlert) {
             Button("Notify") {
                 notificationManager.userWantsToBeNotifiedInPrePrompt()
-                #if os(macOS)
-                shouldShowNotificationPleaseAllowAlert = true
-                #elseif os(iOS)
-                notificationManager.userWantsToBeNotifiedInPrePrompt()
-                scheduleNotifications()
-                #endif
             }
             Button("Cancel") {
                 notificationManager.userDoesntWantToBeNotifiedInPrePrompt()
@@ -245,16 +239,14 @@ struct ServerDetailView: View {
             Text("You can change this option later in Settings")
         }
         #if os(macOS)
-        .alert("Please allow notifications", isPresented: $shouldShowNotificationPleaseAllowAlert) {
+        .alert("Please allow notifications", isPresented: $notificationManager.isOSPromptingToEnableNotifications) {
             Button("Ok") {
-                scheduleNotifications()
             }
         } message: {
             Text(
                 """
-                If you see a notification about “\(appName)” Notifications \
-                at the top-right of the screen, please click on "Options > Allow" \
-                in that notification to allow notifications from this app.
+                At the top-right of your screen, in the notification about 
+                **\(appName) Notifications**, please choose: "Options" > "Allow".
                 """
             )
         }
@@ -265,17 +257,6 @@ struct ServerDetailView: View {
         logger.log("ServerDetailView: \(#function)")
         Task {
             await self.viewModel.proceedToConnect()
-        }
-    }
-
-    func scheduleNotifications() {
-        Task {
-            if let expiresAt = viewModel.sessionExpiresAt {
-                _ = await notificationManager.attemptSchedulingSessionExpiryNotifications(
-                    expiresAt: expiresAt,
-                    notificationsAt: viewModel.sessionNotificationsAt
-                )
-            }
         }
     }
 }

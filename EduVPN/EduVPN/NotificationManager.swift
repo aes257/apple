@@ -53,8 +53,12 @@ class NotificationManager: NSObject, ObservableObject {
     @Published var shouldNotifyToggleValue: Bool = false
     @Published var shouldShowNotificationPrePromptAlert: Bool = false
     @Published var shouldShowNotificationsDisabledMessage: Bool = false
+    @Published var isOSPromptingToEnableNotifications: Bool = false
+    @Published var isAuthorizedForNotifications: Bool = false
 
     private let logger: Logger
+
+    private var isAuthorizationForNotificationInProgress: Bool = false
 
     private var shouldNotifyToggleValueObserver: AnyCancellable?
 
@@ -74,22 +78,36 @@ class NotificationManager: NSObject, ObservableObject {
         if hasAskedUserOnNotifyBeforeSessionExpiry && shouldNotifySavedValue {
             // Make sure we have permissions to show notifications.
             // Ideally, this shouldn't trigger the OS prompt.
-            Task {
-                let isAuthorized = await Self.requestAuthorization(logger: logger)
-                if !isAuthorized {
-                    await MainActor.run {
-                        shouldNotifyToggleValue = false
+            if !self.isAuthorizationForNotificationInProgress {
+                Task {
+                    let isAuthorized = await self.requestAuthorization()
+                    if !isAuthorized {
+                        await MainActor.run {
+                            shouldNotifyToggleValue = false
+                        }
                     }
                 }
             }
         }
 
         self.shouldNotifyToggleValueObserver = $shouldNotifyToggleValue.sink { newValue in
+            if newValue == self.shouldNotifySavedValue {
+                return
+            }
             NSLog("Saving shouldNotifyToggleValue '\(newValue)' to UserDefaults")
-            self.shouldNotifySavedValue = newValue
-            if newValue {
-                Task {
-                    _ = await self.enableSessionExpiryNotifications()
+            Task {
+                if newValue {
+                    if !self.isAuthorizationForNotificationInProgress {
+                        let isAuthorized = await self.requestAuthorization()
+                        if !isAuthorized {
+                            await MainActor.run {
+                                self.shouldNotifyToggleValue = false
+                            }
+                        }
+                    }
+                }
+                await MainActor.run {
+                    self.shouldNotifySavedValue = newValue
                 }
             }
         }
@@ -103,8 +121,7 @@ class NotificationManager: NSObject, ObservableObject {
         logger.log("  shouldNotifyToggleValue = \(shouldNotifyToggleValue)")
         logger.log("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
         if shouldNotifyToggleValue {
-            await scheduleSessionExpiryNotifications(expiresAt: expiresAt, notificationsAt: notificationsAt)
-            return true
+            return await scheduleSessionExpiryNotifications(expiresAt: expiresAt, notificationsAt: notificationsAt)
         } else if !hasAskedUserOnNotifyBeforeSessionExpiry {
             // We haven't shown the prompt, and user hasn't enabled
             // notifications in Preferences.
@@ -130,33 +147,29 @@ class NotificationManager: NSObject, ObservableObject {
         hasAskedUserOnNotifyBeforeSessionExpiry = true
     }
 
-    func scheduleSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async {
+    func scheduleSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async -> Bool {
         logger.log("NotificationManager.scheduleSessionExpiryNotifications()")
-        let isAuthorized = await Self.requestAuthorization(logger: logger)
+        if self.isAuthorizationForNotificationInProgress {
+            logger.log("  Authorization in progress. Not scheduling notifications.")
+            return false
+        }
+        let isAuthorized = await self.requestAuthorization()
+        logger.log("NotificationManager.scheduleSessionExpiryNotifications(): isAuthorized = \(isAuthorized)")
         if isAuthorized {
             await Self.scheduleSessionExpiryNotifications(
                 expiresAt: expiresAt, notificationsAt: notificationsAt, logger: logger)
+            return true
         } else {
-            shouldNotifyToggleValue = false
+            await MainActor.run {
+                shouldNotifyToggleValue = false
+            }
         }
+        return false
     }
 
     func descheduleSessionExpiryNotifications() {
+        logger.log("NotificationManager.descheduleSessionExpiryNotifications()")
         Self.notificationCenter.removeAllPendingNotificationRequests()
-        logger.log("Certificate expiry notifications descheduled")
-    }
-
-    func enableSessionExpiryNotifications() async -> Bool {
-        let isAuthorized = await Self.requestAuthorization(logger: logger)
-        await MainActor.run {
-            if isAuthorized {
-                shouldShowNotificationsDisabledMessage = false
-            } else {
-                shouldNotifyToggleValue = false
-                shouldShowNotificationsDisabledMessage = true
-            }
-        }
-        return isAuthorized
     }
 
     private func setNotificiationCategories() {
@@ -174,23 +187,45 @@ class NotificationManager: NSObject, ObservableObject {
         Self.notificationCenter.setNotificationCategories([certificateExpiryCategory])
     }
 
-    private static func requestAuthorization(logger: Logger) async -> Bool {
+    private func requestAuthorization() async -> Bool {
         logger.log("NotificationManager.requestAuthorization()")
-        var granted = false
+
+        assert(self.isAuthorizationForNotificationInProgress == false)
+        self.isAuthorizationForNotificationInProgress = true
+        defer { self.isAuthorizationForNotificationInProgress = false }
+
         do {
-            granted = try await notificationCenter.requestAuthorization(options: authorizationOptions)
-            if granted {
+            let timeoutTask = Task {
+                try await Task.sleep(for: .seconds(1))
+                await MainActor.run {
+                    self.isOSPromptingToEnableNotifications = true
+                }
+            }
+            let isAuthorized = try await Self.notificationCenter.requestAuthorization(options: Self.authorizationOptions)
+            await MainActor.run {
+                self.isOSPromptingToEnableNotifications = false
+                if self.isAuthorizedForNotifications != isAuthorized {
+                    self.isAuthorizedForNotifications = isAuthorized
+                }
+                if self.shouldShowNotificationsDisabledMessage != !isAuthorized {
+                    self.shouldShowNotificationsDisabledMessage = !isAuthorized
+                }
+            }
+            timeoutTask.cancel()
+            if isAuthorized {
                 logger.log("Notifications authorized")
             } else {
                 logger.log("Notifications not authorized")
             }
+            return isAuthorized
         } catch {
             logger.log("Error when requesting authorization for notifications: \(error)")
+            return false
         }
-        return granted
     }
 
     private static func scheduleSessionExpiryNotifications(expiresAt expiryDate: Date, notificationsAt: [Date], logger: Logger) async {
+        logger.log("Scheduling \(notificationsAt.count) notifications")
         for (index, notificationAt) in notificationsAt.enumerated() {
             if notificationAt < expiryDate {
                 await self.addSessionAboutToExpireNotificationRequest(
