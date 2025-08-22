@@ -131,7 +131,8 @@ struct SettingsView: View {
                     }
                     Toggle("Show in dock", isOn: $showInDock)
                         .font(textFont)
-                    // Toggle("Launch at login", isOn: $launchAtLogin)
+                    Toggle("Launch at login", isOn: $launchAtLogin)
+                        .font(textFont)
                     Divider()
                         .padding(.vertical, 5)
                     HStack {

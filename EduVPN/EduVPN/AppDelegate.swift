@@ -5,6 +5,7 @@
 
 #if os(macOS)
 import AppKit
+import ServiceManagement
 #endif
 
 import EduVPNCommon
@@ -15,6 +16,7 @@ import SwiftUI
 class AppDelegate: NSObject, NSApplicationDelegate {
     @AppStorage(UserDefaultsKeys.showInStatusBarKey.rawValue) private var showInStatusBar: Bool = true
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
+    @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
 
     var tunnelManager: TunnelManager? = nil
     var logger: Logger? = nil
@@ -69,6 +71,23 @@ extension AppDelegate {
                     NSApp.unhide(nil)
                     NSApp.activate(ignoringOtherApps: true)
                 }
+            }
+        }
+    }
+
+    func launchAtLogin(enabled isEnabled: Bool) {
+        let service = SMAppService.mainApp
+        if isEnabled {
+            do {
+                try service.register()
+            } catch {
+                logger?.log("Error registering as login item: \(error)")
+            }
+        } else {
+            do {
+                try service.unregister()
+            } catch {
+                logger?.log("Error deregistering as login item: \(error)")
             }
         }
     }
