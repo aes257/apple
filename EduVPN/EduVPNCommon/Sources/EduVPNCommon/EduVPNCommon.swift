@@ -655,6 +655,13 @@ public class EduVPNCommon {
         }
     }
 
+    public func isInstituteAccessServer(baseURLString: String) -> Bool {
+        // Returns whether the base URL is of an Institute Access server or not
+        // based on the server_list.json embedded in eduvpn-common.
+        // This call does not access discovery URLs.
+        return InstituteAccessBaseURLs.baseURLStrings.contains(baseURLString)
+    }
+
     public func getConfig(serverType: ServerType, serverId: String, shouldPreferTCP: Bool) async throws -> VPNConfigInfo {
         let cookie = CookieNew()
         self.currentOperationCookie = cookie

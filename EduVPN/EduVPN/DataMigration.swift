@@ -109,10 +109,19 @@ class DataMigration {
 
         for simpleServer in oldAppData.simpleServers {
             let serverURLString = simpleServer.baseURLString
-            do {
-                try await eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
-            } catch {
-                logger.log("Error: \(#function): While migrating custom server (baseURL: \(serverURLString)): \(error)")
+            let isInstituteAccessServer = await eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString)
+            if isInstituteAccessServer {
+                do {
+                    try await eduVPNCommon.addServerNonInteractively(serverType: .instituteAccess, serverId: serverURLString)
+                } catch {
+                    logger.log("Error: \(#function): While migrating institute access server (baseURL: \(serverURLString)): \(error)")
+                }
+            } else {
+                do {
+                    try await eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
+                } catch {
+                    logger.log("Error: \(#function): While migrating custom server (baseURL: \(serverURLString)): \(error)")
+                }
             }
         }
 

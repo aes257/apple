@@ -21,7 +21,7 @@ let package = Package(
         .target(
             name: "EduVPNCommon",
             dependencies: ["CEduVPNCommon"],
-            sources: ["EduVPNCommon.swift", "Crypto.swift"]),
+            sources: ["EduVPNCommon.swift", "Crypto.swift", "InstituteAccessBaseURLs.swift"]),
         .target(
             name: "CEduVPNCommon",
             dependencies: [],
