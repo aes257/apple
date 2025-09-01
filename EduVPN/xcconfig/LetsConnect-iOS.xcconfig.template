@@ -5,7 +5,7 @@
 #include "AppVersion.xcconfig"
 
 APP_NAME = LetsConnect
-APP_DISPLAY_NAME = "Let’s Connect!"
+APP_DISPLAY_NAME = Let’s Connect!
 
 EDUVPN_CLIENT_ID = org.letsconnect-vpn.app.ios
 
