@@ -1,0 +1,14 @@
+//
+// Copy this to LetsConnect-iOS.xcconfig and edit as required
+//
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = LetsConnect
+APP_DISPLAY_NAME = Let’s Connect!
+
+EDUVPN_CLIENT_ID = org.letsconnect-vpn.app.ios
+
+DEVELOPMENT_TEAM = D9T87NF4Q7
+
+APP_ID = com.commonscaretakers.letsconnect.app
