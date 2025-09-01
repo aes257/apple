@@ -28,6 +28,9 @@ class MainViewModel: ObservableObject {
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
 
+    @Published var isMigratingDataFromPreviousVersion: Bool = false
+    @Published var migrationProgress: Double = 0
+
     @Published var availableSecureInternetCountryCodes: [String] = []
     @Published var savedSecureInternetCountryCode: String? = nil
     @Published var savedSecureInternetOrgId: String? = nil
@@ -55,13 +58,25 @@ class MainViewModel: ObservableObject {
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
         self._notificationManager = ObservedObject(wrappedValue: NotificationManager(logger: logger))
-        Task {
-            let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
-            if !FileManager.default.fileExists(atPath: stateFilePath) {
-                logger.log("\(#function): eduvpn-common state file does not exist. Atempting migration...")
-                try await DataMigration.migrate(logger: logger)
+
+        let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
+        let hasCurrentVersionData = FileManager.default.fileExists(atPath: stateFilePath)
+        if !hasCurrentVersionData && DataMigration.hasOldAppData() {
+            self.isMigratingDataFromPreviousVersion = true
+            Task {
+                try await DataMigration.migrate(
+                    logger: logger,
+                    progressCallback: { progress in
+                        self.migrationProgress = progress
+                    }
+                )
+                await self.update()
+                self.isMigratingDataFromPreviousVersion = false
             }
-            await self.update()
+        } else {
+            Task {
+                await self.update()
+            }
         }
     }
 

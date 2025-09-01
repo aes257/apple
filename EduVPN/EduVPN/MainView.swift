@@ -89,6 +89,14 @@ struct MainView: View {
                 }
             }
             .opacity(eduVPNCommon.isAuthInProgress ? 1 : 0)
+            VStack {
+                Text("Migrating data...")
+                    .font(.custom("OpenSans-Regular", size: 15, relativeTo: .body))
+                ProgressView(value: viewModel.migrationProgress)
+                    .progressViewStyle(.linear)
+                    .padding()
+            }
+            .opacity(viewModel.isMigratingDataFromPreviousVersion ? 1 : 0)
             NavigationStack(path: $path) {
                 ScrollViewReader { proxy in
                     List(viewModel.sections) { section in
@@ -279,8 +287,8 @@ struct MainView: View {
                 }
             }
             #endif
-            .opacity(eduVPNCommon.isAuthInProgress ? 0 : 1)
-            .disabled(eduVPNCommon.isAuthInProgress)
+            .opacity(eduVPNCommon.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
+            .disabled(eduVPNCommon.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
             .onAppear {
                 if isPrivacyDisclaimerAccepted == false {
                     isPrivacyPolicyShown = true

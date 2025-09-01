@@ -68,6 +68,11 @@ class DataMigration {
         }
     }
 
+    static func hasOldAppData() -> Bool {
+        guard let storeURL = jsonStoreURL() else { return false }
+        return FileManager.default.fileExists(atPath: storeURL.path)
+    }
+
     fileprivate static func readOldAppData() -> AddedServers? {
         guard let storeURL = jsonStoreURL() else { return nil }
         guard FileManager.default.fileExists(atPath: storeURL.path) else { return nil }
@@ -92,41 +97,50 @@ class DataMigration {
         }
     }
 
-    static func migrate(logger: Logger) async throws {
+    @MainActor
+    static func migrate(logger: Logger, progressCallback: (Double) -> ()) async throws {
         guard let oldAppData = readOldAppData() else { return }
-        let eduVPNCommon = await EduVPNCommon.shared
+        let eduVPNCommon = EduVPNCommon.shared
+
+        progressCallback(0.1)
+
+        if ClientConfiguration.isDiscoveryEnabled() {
+            await eduVPNCommon.prepareDiscovery()
+        }
+        progressCallback(0.5)
 
         if ClientConfiguration.isDiscoveryEnabled() {
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
+                logger.log("\(#function): Migrating secure internet server with orgId \(oldSecureInternetServer.orgId)")
                 do {
-                    try await eduVPNCommon.addServerNonInteractively(serverType: .secureInternet, serverId: oldSecureInternetServer.orgId)
-                    logger.log("\(#function): Migrated Secure Internet server")
+                    try eduVPNCommon.addServerNonInteractively(serverType: .secureInternet, serverId: oldSecureInternetServer.orgId)
                 } catch {
                     logger.log("Error: \(#function): While migrating Secure Internet server (baseURL: \(oldSecureInternetServer.apiBaseURLString), orgId \(oldSecureInternetServer.orgId)): \(error)")
                 }
             }
         }
+        progressCallback(0.6)
 
-        for simpleServer in oldAppData.simpleServers {
+        let numberOfSimpleServers = oldAppData.simpleServers.count
+        for (index, simpleServer) in oldAppData.simpleServers.enumerated() {
+            progressCallback(0.6 + 0.4 * (Double(index) / Double(numberOfSimpleServers)))
             let serverURLString = simpleServer.baseURLString
-            let isInstituteAccessServer = await eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString)
+            let isInstituteAccessServer = eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString)
             if isInstituteAccessServer {
+                logger.log("\(#function): Migrating institute access server with id \(serverURLString)")
                 do {
-                    try await eduVPNCommon.addServerNonInteractively(serverType: .instituteAccess, serverId: serverURLString)
+                    try eduVPNCommon.addServerNonInteractively(serverType: .instituteAccess, serverId: serverURLString)
                 } catch {
                     logger.log("Error: \(#function): While migrating institute access server (baseURL: \(serverURLString)): \(error)")
                 }
             } else {
+                logger.log("\(#function): Migrating custom server with id \(serverURLString)")
                 do {
-                    try await eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
+                    try eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
                 } catch {
                     logger.log("Error: \(#function): While migrating custom server (baseURL: \(serverURLString)): \(error)")
                 }
             }
-        }
-
-        if !oldAppData.simpleServers.isEmpty {
-            logger.log("\(#function): Migrated \(oldAppData.simpleServers.count) custom servers")
         }
 
         deleteOldAppData(logger: logger)

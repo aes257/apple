@@ -859,6 +859,25 @@ public class EduVPNCommon {
         }
     }
 
+    public func prepareDiscovery() async {
+        let cookie1 = CookieNew()
+        let cookie2 = CookieNew()
+        let searchQuery = "DUMMY_SEARCH_QUERY"
+        return try await withCheckedContinuation { continuation in
+            backgroundQueue.async {
+                searchQuery.withCString { searchQueryCStr in
+                    let ret1 = DiscoServersShim(cookie1, searchQueryCStr)
+                    let ret2 = DiscoOrganizationsShim(cookie2, searchQueryCStr)
+                    FreeStringShim(ret1.r0)
+                    FreeStringShim(ret1.r1)
+                    FreeStringShim(ret2.r0)
+                    FreeStringShim(ret2.r1)
+                    continuation.resume(returning: ())
+                }
+            }
+        }
+    }
+
     public func getDiscoveryServersAndOrganizations(searchQuery: String, isSecureInternetServerAdded: Bool) async throws -> DiscoveryServersAndOrganizations {
         let servers = try await getDiscoveryServers(searchQuery: searchQuery)
         var organizations: [DiscoveryOrganization] = []
