@@ -1,0 +1,12 @@
+// DO NOT COMMIT THIS FILE TO THE REPO
+
+#include "AppVersion.xcconfig"
+
+APP_NAME = govVPN
+
+EDUVPN_CLIENT_ID = org.govvpn.app.macos
+
+DEVELOPMENT_TEAM = X6KYQ3HJF5
+
+APP_ID = org.govVPN.macOS
+GROUP_ID = group.org.govVPN.macOS

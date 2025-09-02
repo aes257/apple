@@ -8,8 +8,6 @@
 	<string>$(GROUP_ID)</string>
 	<key>TeamIdentifierPrefix</key>
 	<string>$(TeamIdentifierPrefix)</string>
-	<key>CFBundleDisplayName</key>
-	<string>$(APP_DISPLAY_NAME)</string>
 	<key>ATSApplicationFontsPath</key>
 	<string></string>
         <key>LSApplicationCategoryType</key>
