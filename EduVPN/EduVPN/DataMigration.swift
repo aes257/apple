@@ -104,12 +104,14 @@ class DataMigration {
 
         progressCallback(0.1)
 
-        if ClientConfiguration.isDiscoveryEnabled() {
+        let isDiscoveryEnabled = ClientConfiguration.isDiscoveryEnabled()
+
+        if isDiscoveryEnabled {
             await eduVPNCommon.prepareDiscovery()
         }
         progressCallback(0.5)
 
-        if ClientConfiguration.isDiscoveryEnabled() {
+        if isDiscoveryEnabled {
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
                 logger.log("\(#function): Migrating secure internet server with orgId \(oldSecureInternetServer.orgId)")
                 do {
@@ -125,7 +127,7 @@ class DataMigration {
         for (index, simpleServer) in oldAppData.simpleServers.enumerated() {
             progressCallback(0.6 + 0.4 * (Double(index) / Double(numberOfSimpleServers)))
             let serverURLString = simpleServer.baseURLString
-            let isInstituteAccessServer = eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString)
+            let isInstituteAccessServer = isDiscoveryEnabled ? eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString) : false
             if isInstituteAccessServer {
                 logger.log("\(#function): Migrating institute access server with id \(serverURLString)")
                 do {
