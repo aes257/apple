@@ -180,6 +180,7 @@ class ServerDetailViewModel: ObservableObject {
     private var showValidityMessageTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
     private let logger: Logger
+    private var vpnProtocol: EduVPNCommon.VPNProtocol? = nil
 
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, logger: Logger,
          tunnelManager: TunnelManager, notificationManager: NotificationManager) {
@@ -299,6 +300,7 @@ class ServerDetailViewModel: ObservableObject {
                     }
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
                     self.state = .configuring
+                    self.vpnProtocol = vpnConfigInfo.vpnProtocol
                     let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
@@ -349,7 +351,9 @@ class ServerDetailViewModel: ObservableObject {
                     self.isFailoverInProgress = false
                     if !hasConnectivity {
                         await reconnectWithTCP()
-                        self.hasAutomaticallyReconnectedWithTCP = true
+                        if self.vpnProtocol == .wireguardProxy {
+                            self.hasAutomaticallyReconnectedWithTCP = true
+                        }
                     }
                 }
             }
