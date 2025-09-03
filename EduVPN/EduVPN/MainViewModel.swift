@@ -29,7 +29,6 @@ class MainViewModel: ObservableObject {
     @Published var urlToOpen: URL? = nil
 
     @Published var isMigratingDataFromPreviousVersion: Bool = false
-    @Published var migrationProgress: Double = 0
 
     @Published var availableSecureInternetCountryCodes: [String] = []
     @Published var savedSecureInternetCountryCode: String? = nil
@@ -64,12 +63,7 @@ class MainViewModel: ObservableObject {
         if !hasCurrentVersionData && DataMigration.hasOldAppData() {
             self.isMigratingDataFromPreviousVersion = true
             Task {
-                try await DataMigration.migrate(
-                    logger: logger,
-                    progressCallback: { progress in
-                        self.migrationProgress = progress
-                    }
-                )
+                try await DataMigration.migrate(logger: logger)
                 await self.update()
                 self.isMigratingDataFromPreviousVersion = false
             }

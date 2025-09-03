@@ -98,18 +98,15 @@ class DataMigration {
     }
 
     @MainActor
-    static func migrate(logger: Logger, progressCallback: (Double) -> ()) async throws {
+    static func migrate(logger: Logger) async throws {
         guard let oldAppData = readOldAppData() else { return }
         let eduVPNCommon = EduVPNCommon.shared
-
-        progressCallback(0.1)
 
         let isDiscoveryEnabled = ClientConfiguration.isDiscoveryEnabled()
 
         if isDiscoveryEnabled {
             await eduVPNCommon.prepareDiscovery()
         }
-        progressCallback(0.5)
 
         if isDiscoveryEnabled {
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
@@ -121,11 +118,9 @@ class DataMigration {
                 }
             }
         }
-        progressCallback(0.6)
 
         let numberOfSimpleServers = oldAppData.simpleServers.count
         for (index, simpleServer) in oldAppData.simpleServers.enumerated() {
-            progressCallback(0.6 + 0.4 * (Double(index) / Double(numberOfSimpleServers)))
             let serverURLString = simpleServer.baseURLString
             let isInstituteAccessServer = isDiscoveryEnabled ? eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString) : false
             if isInstituteAccessServer {

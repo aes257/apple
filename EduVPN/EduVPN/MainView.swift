@@ -92,8 +92,8 @@ struct MainView: View {
             VStack {
                 Text("Migrating data...")
                     .font(.custom("OpenSans-Regular", size: 15, relativeTo: .body))
-                ProgressView(value: viewModel.migrationProgress)
-                    .progressViewStyle(.linear)
+                ProgressView()
+                    .progressViewStyle(.circular)
                     .padding()
             }
             .opacity(viewModel.isMigratingDataFromPreviousVersion ? 1 : 0)
