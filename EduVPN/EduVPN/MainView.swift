@@ -335,7 +335,11 @@ struct MainView: View {
                             }
                             do {
                                 if path.count > 0 {
-                                    path.removeLast()
+                                    var transaction = Transaction()
+                                    transaction.disablesAnimations = true
+                                    withTransaction(transaction) {
+                                        path.removeLast()
+                                    }
                                 }
                                 try eduVPNCommon.deregister()
                                 AppDataRemover.removeAllData()
