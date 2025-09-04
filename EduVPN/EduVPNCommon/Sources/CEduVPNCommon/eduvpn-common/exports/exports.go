@@ -26,12 +26,30 @@ import (
 	"unsafe"
 
 	"codeberg.org/eduVPN/eduvpn-common/client"
-	"codeberg.org/eduVPN/eduvpn-common/i18nerr"
+	"codeberg.org/eduVPN/eduvpn-common/i18n/err"
+	"codeberg.org/eduVPN/eduvpn-common/proxy"
 	"codeberg.org/eduVPN/eduvpn-common/types/cookie"
 	errtypes "codeberg.org/eduVPN/eduvpn-common/types/error"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
-	"codeberg.org/eduVPN/eduvpn-common/util"
 )
+
+// goString copies a null-terminated *C.char to a Go string.
+// the default C.GoString doesn't play well with ARM MTE
+// see: https://github.com/golang/go/issues/27610#issuecomment-2381919857
+// see also: https://codeberg.org/eduVPN/android/issues/31
+// this was changed from: https://github.com/ebitengine/purego/blob/77ed15346fbb448af291a0509e024e06252a428f/internal/strings/strings.go#L25C1-L40C2
+// License: https://github.com/ebitengine/purego/blob/77ed15346fbb448af291a0509e024e06252a428f/LICENSE
+func goString(c *C.char) string {
+	ptr := unsafe.Pointer(c)
+	if ptr == nil {
+		return ""
+	}
+	length := 0
+	for *(*byte)(unsafe.Add(ptr, uintptr(length))) != '\x00' {
+		length++
+	}
+	return C.GoStringN(c, C.int(length))
+}
 
 // VPNState is the current state of the library
 var VPNState *client.Client
@@ -40,9 +58,10 @@ func getCError(err error) *C.char {
 	if err == nil {
 		return nil
 	}
+	enMsg := err.Error()
 	retErr := errtypes.Error{
 		Message: errtypes.Translated{
-			"en": err.Error(),
+			"en": enMsg,
 		},
 		Misc: false,
 	}
@@ -55,6 +74,7 @@ func getCError(err error) *C.char {
 	if err != nil {
 		return C.CString(fmt.Sprintf("failed to get error return: %v", err))
 	}
+	slog.Debug("error returned to client", "error", enMsg)
 	return C.CString(retData)
 }
 
@@ -110,12 +130,6 @@ func getVPNState() (*client.Client, error) {
 //
 //   - This callback returns non-zero if the state transition is handled. This is used to check if the client handles the needed transitions
 //
-// `debug`, if non-zero, enables debugging mode for the library, this means:
-//
-//   - Log everything in debug mode, so you can get more detail of what is going on
-//
-//   - Write the state graph to a file in the configDirectory. This can be used to create a FSM png file with mermaid https://mermaid.js.org/
-//
 // After registering, the FSM is initialized and the state transition `MAIN` should have been completed
 // If some error occurs during registering, it is returned as a `types/error/error.go Error`
 //
@@ -137,20 +151,18 @@ func Register(
 	version *C.char,
 	configDirectory *C.char,
 	cb C.StateCB,
-	debug C.int,
 ) *C.char {
 	_, stateErr := getVPNState()
 	if stateErr == nil {
 		return getCError(i18nerr.NewInternal("failed to register, a VPN state is already present"))
 	}
 	c, err := client.New(
-		C.GoString(name),
-		C.GoString(version),
-		C.GoString(configDirectory),
+		goString(name),
+		goString(version),
+		goString(configDirectory),
 		func(oldState client.FSMStateID, newState client.FSMStateID, data interface{}) bool {
 			return stateCallback(cb, oldState, newState, data)
 		},
-		debug != 0,
 	)
 	// Only update the state if we get no error
 	if err == nil {
@@ -297,7 +309,7 @@ func AddServer(c C.uintptr_t, _type C.int, id *C.char, ot *C.longlong) *C.char {
 		got := int64(*ot)
 		auth = &got
 	}
-	err = state.AddServer(v, C.GoString(id), srvtypes.Type(_type), auth)
+	err = state.AddServer(v, goString(id), srvtypes.Type(_type), auth)
 	return getCError(err)
 }
 
@@ -331,7 +343,7 @@ func RemoveServer(_type C.int, id *C.char) *C.char {
 	if stateErr != nil {
 		return getCError(stateErr)
 	}
-	err := state.RemoveServer(C.GoString(id), srvtypes.Type(_type))
+	err := state.RemoveServer(goString(id), srvtypes.Type(_type))
 	return getCError(err)
 }
 
@@ -547,7 +559,7 @@ func GetConfig(c C.uintptr_t, _type C.int, id *C.char, pTCP C.int, startup C.int
 	}
 	preferTCPBool := pTCP != 0
 	startupBool := startup != 0
-	cfg, err := state.GetConfig(ck, C.GoString(id), srvtypes.Type(_type), preferTCPBool, startupBool)
+	cfg, err := state.GetConfig(ck, goString(id), srvtypes.Type(_type), preferTCPBool, startupBool)
 	if cfg != nil && err == nil {
 		d, err := getReturnData(cfg)
 		if err == nil {
@@ -581,7 +593,7 @@ func SetProfileID(data *C.char) *C.char {
 	if stateErr != nil {
 		return getCError(stateErr)
 	}
-	profileErr := state.SetProfileID(C.GoString(data))
+	profileErr := state.SetProfileID(goString(data))
 	return getCError(profileErr)
 }
 
@@ -610,13 +622,14 @@ func SetSecureLocation(orgID *C.char, cc *C.char) *C.char {
 	if stateErr != nil {
 		return getCError(stateErr)
 	}
-	locationErr := state.SetSecureLocation(C.GoString(orgID), C.GoString(cc))
+	locationErr := state.SetSecureLocation(goString(orgID), goString(cc))
 	return getCError(locationErr)
 }
 
 // DiscoServers gets the servers from discovery, returned as `types/discovery/discovery.go Servers` marshalled as JSON
 //
 //   - `c` is the Cookie that needs to be passed. Create a new Cookie using `CookieNew`
+//   - `cache` indicates whether or not the cache should only be used, meaning no network call
 //   - `search` is the search string for filtering the list.
 //
 // If any of the words in the search query is not contained in any of the display names or keywords, the candidate is filtered.
@@ -660,7 +673,7 @@ func SetSecureLocation(orgID *C.char, cc *C.char) *C.char {
 //		} , null
 //
 //export DiscoServers
-func DiscoServers(c C.uintptr_t, search *C.char) (*C.char, *C.char) {
+func DiscoServers(c C.uintptr_t, cache C.int, search *C.char) (*C.char, *C.char) {
 	state, stateErr := getVPNState()
 	if stateErr != nil {
 		return nil, getCError(stateErr)
@@ -669,7 +682,7 @@ func DiscoServers(c C.uintptr_t, search *C.char) (*C.char, *C.char) {
 	if err != nil {
 		return nil, getCError(err)
 	}
-	servers, err := state.DiscoServers(ck, C.GoString(search))
+	servers, err := state.DiscoServers(ck, cache != 0, goString(search))
 	if servers == nil && err != nil {
 		return nil, getCError(err)
 	}
@@ -683,6 +696,7 @@ func DiscoServers(c C.uintptr_t, search *C.char) (*C.char, *C.char) {
 // DiscoOrganizations gets the organizations from discovery, returned as `types/discovery/discovery.go Organizations` marshalled as JSON.
 //
 //   - `c` is the Cookie that needs to be passed. Create a new Cookie using `CookieNew`
+//   - `cache` indicates whether or not the cache should only be used, meaning no network call
 //   - `search` is the search string for filtering the list.
 //
 // If any of the words in the `search` query is not contained in any of the display names or keywords, the candidate is filtered.
@@ -735,7 +749,7 @@ func DiscoServers(c C.uintptr_t, search *C.char) (*C.char, *C.char) {
 //		}, null
 //
 //export DiscoOrganizations
-func DiscoOrganizations(c C.uintptr_t, search *C.char) (*C.char, *C.char) {
+func DiscoOrganizations(c C.uintptr_t, cache C.int, search *C.char) (*C.char, *C.char) {
 	state, stateErr := getVPNState()
 	if stateErr != nil {
 		return nil, getCError(stateErr)
@@ -744,7 +758,7 @@ func DiscoOrganizations(c C.uintptr_t, search *C.char) (*C.char, *C.char) {
 	if err != nil {
 		return nil, getCError(err)
 	}
-	orgs, err := state.DiscoOrganizations(ck, C.GoString(search))
+	orgs, err := state.DiscoOrganizations(ck, cache != 0, goString(search))
 	if orgs == nil && err != nil {
 		return nil, getCError(err)
 	}
@@ -846,7 +860,7 @@ func StartFailover(c C.uintptr_t, gateway *C.char, mtu C.int, readRxBytes C.Read
 	if err != nil {
 		return C.int(0), getCError(err)
 	}
-	dropped, droppedErr := state.StartFailover(ck, C.GoString(gateway), int(mtu), func() (int64, error) {
+	dropped, droppedErr := state.StartFailover(ck, goString(gateway), int(mtu), func() (int64, error) {
 		rxBytes := int64(C.get_read_rx_bytes(readRxBytes))
 		if rxBytes < 0 {
 			return 0, i18nerr.NewInternal("client gave an invalid rx bytes value")
@@ -861,6 +875,112 @@ func StartFailover(c C.uintptr_t, gateway *C.char, mtu C.int, readRxBytes C.Read
 		droppedC = C.int(1)
 	}
 	return droppedC, nil
+}
+
+// NewProxyguard creates the 'proxyguard' procedure in eduvpn-common.
+// If the proxy cannot be created it returns an error.
+//
+// This function proxies WireGuard UDP connections over HTTP: [ProxyGuard on Codeberg](https://codeberg.org/eduvpn/proxyguard).
+//
+// These input variables can be gotten from the configuration that is retrieved using the `proxy` JSON key
+//
+//   - `c` is the cookie. Note that if you cancel/delete the cookie, ProxyGuard gets cleaned up. Common automatically cleans up ProxyGuard when `Cleanup` is called, but it is good to cleanup yourself too.
+//   - `lp` is the `port` of the local udp ProxyGuard connection, this is what is set to the WireGuard endpoint
+//   - `tcpsp` is the TCP source port. Pass 0 if you do not route based on source port, so far only the Linux client has to pass non-zero.
+//   - `peer` is the `ip:port` of the remote server
+//   - `proxySetup` is a callback which is called when the socket is setting up, this can be used for configuring routing in the client. It takes two arguments: the file descriptor (integer) and a JSON list of IPs the client connects to
+//
+// Example Input: ```NewProxyguard(myCookie, 1337, 0, "5.5.5.5:51820", proxySetupCB)```
+//
+// Example Output: ```null```
+//
+//export NewProxyguard
+func NewProxyguard(c C.uintptr_t, lp C.int, tcpsp C.int, peer *C.char, proxySetup C.ProxySetup) (C.uintptr_t, *C.char) {
+	ck, err := getCookie(c)
+	if err != nil {
+		return 0, getCError(err)
+	}
+	proxy, proxyErr := proxy.NewProxyguard(ck.Context(), int(lp), int(tcpsp), C.GoString(peer), func(fd int) {
+		if proxySetup == nil {
+			return
+		}
+		C.call_proxy_setup(proxySetup, C.int(fd))
+	})
+	if proxyErr != nil {
+		return 0, getCError(proxyErr)
+	}
+	return C.uintptr_t(cgo.NewHandle(proxy)), nil
+}
+
+// ProxyguardRestart restarts ProxyGuard, call this when a network change happens
+//
+// Example Input: ```ProxyguardRestart(proxyHandle)```
+//
+// Example Output: ```"failed restarting ProxyGuard"```
+//
+//export ProxyguardRestart
+func ProxyguardRestart(proxyH C.uintptr_t) *C.char {
+	pr, err := getProxy(proxyH)
+	if err != nil {
+		return getCError(err)
+	}
+	pr.Restart()
+	return nil
+}
+
+func getProxy(proxyH C.uintptr_t) (*proxy.Proxy, error) {
+	h := cgo.Handle(proxyH)
+	v, ok := h.Value().(*proxy.Proxy)
+	if !ok {
+		return nil, i18nerr.NewInternal("value is not a proxyguard wrapper")
+	}
+	return v, nil
+}
+
+// ProxyguardTunnel starts the tunneling for ProxyGuard
+// `c` is the cookie
+// `proxyH` is the proxy handle
+// `wglisten` is the port WireGuard is listening on
+//
+//export ProxyguardTunnel
+func ProxyguardTunnel(c C.uintptr_t, proxyH C.uintptr_t, wglisten C.int) *C.char {
+	ck, err := getCookie(c)
+	if err != nil {
+		return getCError(err)
+	}
+	pr, err := getProxy(proxyH)
+	if err != nil {
+		return getCError(err)
+	}
+	tunnelErr := pr.Tunnel(ck.Context(), int(wglisten))
+
+	// after tunneling is done, the handle should be deleted
+	cgo.Handle(proxyH).Delete()
+	return getCError(tunnelErr)
+}
+
+// ProxyguardPeerIPs gets the Peer IPs configured by ProxyGuard
+// Example Input: ```ProxyguardPeerIPs(handle)```
+//
+// Example Output: ```["1.1.1.1"], null```
+//
+//export ProxyguardPeerIPs
+func ProxyguardPeerIPs(proxyH C.uintptr_t) (*C.char, *C.char) {
+	pr, err := getProxy(proxyH)
+	if err != nil {
+		return nil, getCError(err)
+	}
+	pips := pr.PeerIPS
+
+	b, err := json.Marshal(pips)
+	if err != nil {
+		return nil, getCError(i18nerr.WrapInternal(err, "failed converting Peer IPs to JSON"))
+	}
+	ret, err := getReturnData(string(b))
+	if err != nil {
+		return nil, getCError(err)
+	}
+	return C.CString(ret), nil
 }
 
 // SetState sets the state of the state machine.
@@ -925,28 +1045,6 @@ func getCookie(c C.uintptr_t) (*cookie.Cookie, error) {
 	// TODO: On first glance this might not make any sense, find a better way
 	v.H = h
 	return v, nil
-}
-
-// DiscoveryStartup does a discovery request in the background.
-//
-//   - The `refresh` argument is a callback that is called when the refreshing is done.
-//
-// When this callback is thus called, the app SHOULD refresh the server list of the already configured servers.
-// This DiscoveryStartup function MUST be called after calling `Register`.
-//
-//export DiscoveryStartup
-func DiscoveryStartup(refresh C.RefreshList) *C.char {
-	state, stateErr := getVPNState()
-	if stateErr != nil {
-		return getCError(stateErr)
-	}
-	startupErr := state.DiscoveryStartup(func() {
-		if refresh == nil {
-			return
-		}
-		C.call_refresh_list(refresh)
-	})
-	return getCError(startupErr)
 }
 
 // SetTokenHandler sets the token getters and token setters for OAuth.
@@ -1035,7 +1133,7 @@ func SetTokenHandler(getter C.TokenGetter, setter C.TokenSetter) *C.char {
 //
 //export CalculateGateway
 func CalculateGateway(subnet *C.char) (*C.char, *C.char) {
-	gw, err := util.CalculateGateway(C.GoString(subnet))
+	gw, err := client.CalculateGateway(goString(subnet))
 	if err != nil {
 		return nil, getCError(err)
 	}
@@ -1076,7 +1174,7 @@ func CookieReply(c C.uintptr_t, data *C.char) *C.char {
 	if err != nil {
 		return getCError(err)
 	}
-	err = v.Send(C.GoString(data))
+	err = v.Send(goString(data))
 	return getCError(err)
 }
 

@@ -53,7 +53,7 @@ type Section struct {
 	keys      OrderedKeys
 }
 
-// KeyValue gets a value for key `key`
+// keyValue gets a value for key `key`
 // It returns an error if the key does not exist
 func (sec *Section) keyValue(key string) (string, error) {
 	if v, ok := sec.keyValues[key]; ok {

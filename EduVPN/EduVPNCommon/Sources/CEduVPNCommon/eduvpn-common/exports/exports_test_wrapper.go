@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
+	"codeberg.org/eduVPN/eduvpn-common/i18n"
 	"codeberg.org/eduVPN/eduvpn-common/internal/test"
 	"codeberg.org/eduVPN/eduvpn-common/types/error"
-	"codeberg.org/eduVPN/eduvpn-common/util"
 
 	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
 )
@@ -49,7 +49,7 @@ func getError(t *testing.T, gerr *C.char) string {
 		t.Fatalf("failed getting error JSON, val: %v, err: %v", jsonErr, jerr)
 	}
 
-	return util.GetLanguageMatched(transl.Message, "en")
+	return i18n.GetLanguageMatched(transl.Message, "en")
 }
 
 // ClonedAskTransition is a clone of the struct types/server.go RequiredAskTransition
@@ -99,7 +99,7 @@ func testDoRegister(t *testing.T) string {
 	dirS := C.CString(dir)
 	defer FreeString(dirS)
 
-	return getError(t, Register(nameS, versionS, dirS, C.StateCB(C.test_state_callback), 0))
+	return getError(t, Register(nameS, versionS, dirS, C.StateCB(C.test_state_callback)))
 }
 
 func mustRegister(t *testing.T) {
@@ -510,14 +510,14 @@ func testLetsConnectDiscovery(t *testing.T) {
 		t.Fatalf("failed to add server got a different error: %v, want: %v", addErr, exptErr)
 	}
 
-	_, servErr := DiscoServers(ck, nil)
+	_, servErr := DiscoServers(ck, 0, nil)
 	servErrS := getError(t, servErr)
 	exptErr = "An internal error occurred. The cause of the error is: Server discovery with this client ID is not supported."
 	if servErrS != exptErr {
 		t.Fatalf("discovery servers got a different error: %v, want: %v", servErrS, exptErr)
 	}
 
-	_, orgErr := DiscoOrganizations(ck, nil)
+	_, orgErr := DiscoOrganizations(ck, 0, nil)
 	orgErrS := getError(t, orgErr)
 	exptErr = "An internal error occurred. The cause of the error is: Organization discovery with this client ID is not supported."
 	if orgErrS != exptErr {

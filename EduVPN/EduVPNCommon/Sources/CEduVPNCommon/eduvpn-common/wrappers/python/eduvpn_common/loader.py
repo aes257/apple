@@ -6,6 +6,7 @@ from eduvpn_common.types import (
     BoolError,
     DataError,
     HandlerError,
+    ProxySetup,
     ReadRxBytes,
     RefreshList,
     TokenGetter,
@@ -49,8 +50,8 @@ def initialize_functions(lib: CDLL) -> None:
     lib.Deregister.argtypes, lib.Deregister.restype = [], None
     lib.ExpiryTimes.argtypes, lib.ExpiryTimes.restype = [], DataError
     lib.FreeString.argtypes, lib.FreeString.restype = [c_void_p], None
-    lib.DiscoOrganizations.argtypes, lib.DiscoOrganizations.restype = [c_int, c_char_p], DataError
-    lib.DiscoServers.argtypes, lib.DiscoServers.restype = [c_int, c_char_p], DataError
+    lib.DiscoOrganizations.argtypes, lib.DiscoOrganizations.restype = [c_int, c_int, c_char_p], DataError
+    lib.DiscoServers.argtypes, lib.DiscoServers.restype = [c_int, c_int, c_char_p], DataError
     lib.GetConfig.argtypes, lib.GetConfig.restype = (
         [
             c_int,
@@ -85,12 +86,10 @@ def initialize_functions(lib: CDLL) -> None:
             c_char_p,
             c_char_p,
             VPNStateChange,
-            c_int,
         ],
         c_void_p,
     )
     lib.RenewSession.argtypes, lib.RenewSession.restype = [c_int], c_void_p
-    lib.DiscoveryStartup.argtypes, lib.DiscoveryStartup.restype = [RefreshList], c_void_p
     lib.SetTokenHandler.argtypes, lib.SetTokenHandler.restype = (
         [
             TokenGetter,
@@ -132,4 +131,34 @@ def initialize_functions(lib: CDLL) -> None:
             ReadRxBytes,
         ],
         BoolError,
+    )
+    lib.NewProxyguard.argtypes, lib.NewProxyguard.restype = (
+        [
+            c_int,
+            c_int,
+            c_int,
+            c_char_p,
+            ProxySetup,
+        ],
+        HandlerError,
+    )
+    lib.ProxyguardRestart.argtypes, lib.ProxyguardRestart.restype = (
+        [
+            c_int,
+        ],
+        c_char_p,
+    )
+    lib.ProxyguardTunnel.argtypes, lib.ProxyguardTunnel.restype = (
+        [
+            c_int,
+            c_int,
+            c_int,
+        ],
+        c_char_p,
+    )
+    lib.ProxyguardPeerIPs.argtypes, lib.ProxyguardPeerIPs.restype = (
+        [
+            c_int,
+        ],
+        DataError,
     )

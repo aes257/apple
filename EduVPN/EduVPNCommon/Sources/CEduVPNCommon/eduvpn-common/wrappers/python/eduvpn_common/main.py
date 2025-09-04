@@ -1,12 +1,13 @@
 import ctypes
 import json
 from enum import IntEnum
-from typing import Any, Callable, Iterator, Optional
+from typing import Any, Callable, Iterator, List, Optional
 
 from eduvpn_common.event import EventHandler
 from eduvpn_common.loader import initialize_functions, load_lib
 from eduvpn_common.state import State
 from eduvpn_common.types import (
+    ProxySetup,
     ReadRxBytes,
     RefreshList,
     TokenGetter,
@@ -17,6 +18,29 @@ from eduvpn_common.types import (
 )
 
 global_object = None
+
+
+class Proxyguard(object):
+    def __init__(self, parent, handler):
+        self.parent = parent
+        self.handler = handler
+
+    def tunnel(self, wglisten: int):
+        tunnel_err = self.parent.go_cookie_function(self.parent.lib.ProxyguardTunnel, self.handler, wglisten)
+        if tunnel_err:
+            forwardError(tunnel_err)
+
+    @property
+    def peer_ips(self) -> List[str]:
+        peer_ips, peer_ips_err = self.parent.go_function(self.parent.lib.ProxyguardPeerIPs, self.handler)
+        if peer_ips_err:
+            forwardError(peer_ips_err)
+        return json.loads(peer_ips)
+
+    def restart(self):
+        restart_err = self.parent.go_function(self.parent.lib.ProxyguardRestart, self.handler)
+        if restart_err:
+            forwardError(restart_err)
 
 
 class WrappedError(Exception):
@@ -127,7 +151,7 @@ class EduVPN(object):
         global global_object
         global_object = None
 
-    def register(self, debug: bool = False) -> None:
+    def register(self) -> None:
         """Register the Go shared library.
         This makes sure the FSM is initialized and that we can call Go functions
 
@@ -144,7 +168,6 @@ class EduVPN(object):
             self.version,
             self.config_directory,
             state_callback,
-            debug,
         )
 
         if register_err:
@@ -194,14 +217,14 @@ class EduVPN(object):
             forwardError(server_err)
         return server
 
-    def get_disco_organizations(self, search="") -> str:
-        orgs, _ = self.go_cookie_function(self.lib.DiscoOrganizations, search)
+    def get_disco_organizations(self, cache: bool = False, search="") -> str:
+        orgs, _ = self.go_cookie_function(self.lib.DiscoOrganizations, cache, search)
         # We don't log anything here as we want to return a result and we don't want to throw here
         # we already log for errors in common
         return orgs
 
-    def get_disco_servers(self, search="") -> str:
-        servers, _ = self.go_cookie_function(self.lib.DiscoServers, search)
+    def get_disco_servers(self, cache: bool = False, search="") -> str:
+        servers, _ = self.go_cookie_function(self.lib.DiscoServers, cache, search)
         # We don't log anything here as we want to return a result and we don't want to throw here
         # we already log for errors in common
         return servers
@@ -316,12 +339,6 @@ class EduVPN(object):
         if location_err:
             forwardError(location_err)
 
-    def discovery_startup(self, refresh: RefreshList) -> None:
-        refresh_err = self.go_function(self.lib.DiscoveryStartup, refresh)
-
-        if refresh_err:
-            forwardError(refresh_err)
-
     def set_token_handler(self, getter: Callable, setter: Callable) -> None:
         self.token_setter = setter
         self.token_getter = getter
@@ -356,6 +373,24 @@ class EduVPN(object):
         if dropped_err:
             forwardError(dropped_err)
         return dropped
+
+    def new_proxyguard(
+        self,
+        listen_port: int,
+        tcp_source_port: int,
+        peer: str,
+        setup: ProxySetup,
+    ) -> Proxyguard:
+        proxy, proxy_err = self.go_cookie_function(
+            self.lib.NewProxyguard,
+            listen_port,
+            tcp_source_port,
+            peer,
+            setup,
+        )
+        if proxy_err:
+            forwardError(proxy_err)
+        return Proxyguard(self, proxy)
 
     def cancel(self):
         self.jar.cancel()

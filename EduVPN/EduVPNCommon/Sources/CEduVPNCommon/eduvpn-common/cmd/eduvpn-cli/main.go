@@ -10,10 +10,10 @@ import (
 	"strings"
 
 	"codeberg.org/eduVPN/eduvpn-common/client"
+	"codeberg.org/eduVPN/eduvpn-common/i18n"
 	"codeberg.org/eduVPN/eduvpn-common/internal/version"
 	"codeberg.org/eduVPN/eduvpn-common/types/cookie"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
-	"codeberg.org/eduVPN/eduvpn-common/util"
 
 	"github.com/pkg/browser"
 )
@@ -39,7 +39,7 @@ func getProfileInteractive(profiles *srvtypes.Profiles, data any) (string, error
 	var options []string
 	i := 0
 	for k, v := range profiles.Map {
-		ps += fmt.Sprintf("\n%d - %s", i+1, util.GetLanguageMatched(v.DisplayName, "en"))
+		ps += fmt.Sprintf("\n%d - %s", i+1, i18n.GetLanguageMatched(v.DisplayName, "en"))
 		options = append(options, k)
 		i++
 	}
@@ -136,7 +136,7 @@ func getConfig(state *client.Client, url string, srvType srvtypes.Type, cc strin
 }
 
 // Get a config for a single server, Institute Access or Secure Internet.
-func printConfig(url string, cc string, srvType srvtypes.Type, prof string, debug bool) error {
+func printConfig(url string, cc string, srvType srvtypes.Type, prof string) error {
 	var c *client.Client
 	var err error
 	var dir string
@@ -154,7 +154,6 @@ func printConfig(url string, cc string, srvType srvtypes.Type, prof string, debu
 			stateCallback(oldState, newState, data, prof, dir)
 			return true
 		},
-		debug,
 	)
 	if err != nil {
 		return err
@@ -162,11 +161,11 @@ func printConfig(url string, cc string, srvType srvtypes.Type, prof string, debu
 	_ = c.Register()
 
 	ck := cookie.NewWithContext(context.Background())
-	_, err = c.DiscoOrganizations(ck, "")
+	_, err = c.DiscoOrganizations(ck, false, "")
 	if err != nil {
 		return err
 	}
-	_, err = c.DiscoServers(ck, "")
+	_, err = c.DiscoServers(ck, false, "")
 	if err != nil {
 		return err
 	}
@@ -189,18 +188,17 @@ func main() {
 	sec := flag.String("get-secure", "", "Gets secure internet servers")
 	cc := flag.String("country-code", "", "The country code to use in case of a secure internet server")
 	prof := flag.String("profile", "", "The profile ID to choose")
-	debug := flag.Bool("debug", false, "Whether or not to enable debugging")
 	flag.Parse()
 
 	// Connect to a VPN by getting an Institute Access config
 	var err error
 	switch {
 	case *cu != "":
-		err = printConfig(*cu, "", srvtypes.TypeCustom, *prof, *debug)
+		err = printConfig(*cu, "", srvtypes.TypeCustom, *prof)
 	case *u != "":
-		err = printConfig(*u, "", srvtypes.TypeInstituteAccess, *prof, *debug)
+		err = printConfig(*u, "", srvtypes.TypeInstituteAccess, *prof)
 	case *sec != "":
-		err = printConfig(*sec, *cc, srvtypes.TypeSecureInternet, *prof, *debug)
+		err = printConfig(*sec, *cc, srvtypes.TypeSecureInternet, *prof)
 	default:
 		flag.PrintDefaults()
 	}

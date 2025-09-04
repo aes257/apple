@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"codeberg.org/eduVPN/eduvpn-common/i18nerr"
+	"codeberg.org/eduVPN/eduvpn-common/i18n/err"
 	"codeberg.org/eduVPN/eduvpn-common/internal/fsm"
 )
 
@@ -170,7 +170,14 @@ func newFSM(
 		},
 	}
 
-	return fsm.NewFSM(StateMain, states, callback, GetStateName)
+	cbLogged := func(oldState FSMStateID, newState FSMStateID, data any) bool {
+		if oldState != newState {
+			slog.Debug("FSM transition", "old", GetStateName(oldState), "new", GetStateName(newState))
+		}
+		return callback(oldState, newState, data)
+	}
+
+	return fsm.NewFSM(StateMain, states, cbLogged, GetStateName)
 }
 
 // SetState sets the state for the client FSM to `state`

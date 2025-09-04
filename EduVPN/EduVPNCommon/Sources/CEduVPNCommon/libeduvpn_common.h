@@ -12,6 +12,8 @@
 
 #ifndef GO_CGO_GOSTRING_TYPEDEF
 typedef struct { const char *p; ptrdiff_t n; } _GoString_;
+extern size_t _GoStringLen(_GoString_ s);
+extern const char *_GoStringPtr(_GoString_ s);
 #endif
 
 #endif
@@ -19,7 +21,7 @@ typedef struct { const char *p; ptrdiff_t n; } _GoString_;
 /* Start of preamble from import "C" comments.  */
 
 
-#line 16 "exports.go"
+#line 14 "exports.go"
 
 #include "exports.h"
 
@@ -49,9 +51,15 @@ typedef size_t GoUintptr;
 typedef float GoFloat32;
 typedef double GoFloat64;
 #ifdef _MSC_VER
+#if !defined(__cplusplus) || _MSVC_LANG <= 201402L
 #include <complex.h>
 typedef _Fcomplex GoComplex64;
 typedef _Dcomplex GoComplex128;
+#else
+#include <complex>
+typedef std::complex<float> GoComplex64;
+typedef std::complex<double> GoComplex128;
+#endif
 #else
 typedef float _Complex GoComplex64;
 typedef double _Complex GoComplex128;
@@ -92,12 +100,6 @@ extern "C" {
 //
 //   - This callback returns non-zero if the state transition is handled. This is used to check if the client handles the needed transitions
 //
-// `debug`, if non-zero, enables debugging mode for the library, this means:
-//
-//   - Log everything in debug mode, so you can get more detail of what is going on
-//
-//   - Write the state graph to a file in the configDirectory. This can be used to create a FSM png file with mermaid https://mermaid.js.org/
-//
 // After registering, the FSM is initialized and the state transition `MAIN` should have been completed
 // If some error occurs during registering, it is returned as a `types/error/error.go Error`
 //
@@ -113,7 +115,7 @@ extern "C" {
 //	  "misc": false
 //	}
 //
-extern char* Register(char* name, char* version, char* configDirectory, StateCB cb, int debug);
+extern char* Register(char* name, char* version, char* configDirectory, StateCB cb);
 
 /* Return type for ExpiryTimes */
 struct ExpiryTimes_return {
@@ -145,7 +147,7 @@ struct ExpiryTimes_return {
 //	     ],
 //	}, null
 //
-extern struct ExpiryTimes_return ExpiryTimes();
+extern struct ExpiryTimes_return ExpiryTimes(void);
 
 // Deregister cleans up the state for the client.
 //
@@ -167,7 +169,7 @@ extern struct ExpiryTimes_return ExpiryTimes();
 //	  "misc": false
 //	}
 //
-extern char* Deregister();
+extern char* Deregister(void);
 
 // AddServer adds a server to the eduvpn-common server list
 // `c` is the cookie that is used for cancellation. Create a cookie first with CookieNew. This same cookie is also used for replying to state transitions.
@@ -292,7 +294,7 @@ struct CurrentServer_return {
 //	  "server_type": 1
 //	}, null
 //
-extern struct CurrentServer_return CurrentServer();
+extern struct CurrentServer_return CurrentServer(void);
 
 /* Return type for ServerList */
 struct ServerList_return {
@@ -330,7 +332,7 @@ struct ServerList_return {
 //	  ]
 //	}, null
 //
-extern struct ServerList_return ServerList();
+extern struct ServerList_return ServerList(void);
 
 /* Return type for GetConfig */
 struct GetConfig_return {
@@ -338,7 +340,7 @@ struct GetConfig_return {
 	char* r1;
 };
 
-// GetConfig gets a configuration for the server. It returns additional information in case WireGuard over Proxyguard is used (see the last example)
+// GetConfig gets a configuration for the server.
 //
 // `c` is the cookie that is used for cancellation. Create a cookie first with CookieNew, this same cookie is also used for replying to state transitions
 //
@@ -424,16 +426,6 @@ struct GetConfig_return {
 //	 "should_failover": true, <- whether or not the failover procedure should happen
 //	}
 //
-// Example Output (3=WireGuard + Proxyguard):
-//
-//	{
-//	"config":"[Interface]\nMTU = ...\nAddress = ...\nDNS = ...\nPrivateKey = ...\n[Peer]\nPublicKey = ...\nAllowedIPs = ...\nEndpoint = 127.0.0.1:x\n",
-//	"protocol":3,
-//	"default_gateway":true,
-//	"should_failover":true,
-//	"proxy":{"source_port":38683,"listen":"127.0.0.1:59812","peer":"https://..."}
-//	}
-//
 extern struct GetConfig_return GetConfig(uintptr_t c, int _type, char* id, int pTCP, int startup);
 
 // SetProfileID sets the profile ID of the current serrver.
@@ -486,6 +478,7 @@ struct DiscoServers_return {
 // DiscoServers gets the servers from discovery, returned as `types/discovery/discovery.go Servers` marshalled as JSON
 //
 //   - `c` is the Cookie that needs to be passed. Create a new Cookie using `CookieNew`
+//   - `cache` indicates whether or not the cache should only be used, meaning no network call
 //   - `search` is the search string for filtering the list.
 //
 // If any of the words in the search query is not contained in any of the display names or keywords, the candidate is filtered.
@@ -528,7 +521,7 @@ struct DiscoServers_return {
 //	       ]
 //		} , null
 //
-extern struct DiscoServers_return DiscoServers(uintptr_t c, char* search);
+extern struct DiscoServers_return DiscoServers(uintptr_t c, int cache, char* search);
 
 /* Return type for DiscoOrganizations */
 struct DiscoOrganizations_return {
@@ -539,6 +532,7 @@ struct DiscoOrganizations_return {
 // DiscoOrganizations gets the organizations from discovery, returned as `types/discovery/discovery.go Organizations` marshalled as JSON.
 //
 //   - `c` is the Cookie that needs to be passed. Create a new Cookie using `CookieNew`
+//   - `cache` indicates whether or not the cache should only be used, meaning no network call
 //   - `search` is the search string for filtering the list.
 //
 // If any of the words in the `search` query is not contained in any of the display names or keywords, the candidate is filtered.
@@ -590,10 +584,9 @@ struct DiscoOrganizations_return {
 //	      ]
 //		}, null
 //
-extern struct DiscoOrganizations_return DiscoOrganizations(uintptr_t c, char* search);
+extern struct DiscoOrganizations_return DiscoOrganizations(uintptr_t c, int cache, char* search);
 
 // Cleanup sends a `/disconnect` to cleanup the connection.
-// Additionally, if ProxyGuard is active it cancels the running process
 //
 // This MUST be called when disconnecting, see [the eduVPN docs](https://docs.eduvpn.org/server/v3/api.html#application-flow).
 // `c` is the Cookie that needs to be passed. Create a new Cookie using `CookieNew`.
@@ -744,15 +737,6 @@ extern struct InState_return InState(int fsmState);
 //
 extern void FreeString(char* addr);
 
-// DiscoveryStartup does a discovery request in the background.
-//
-//   - The `refresh` argument is a callback that is called when the refreshing is done.
-//
-// When this callback is thus called, the app SHOULD refresh the server list of the already configured servers.
-// This DiscoveryStartup function MUST be called after calling `Register`.
-//
-extern char* DiscoveryStartup(RefreshList refresh);
-
 // SetTokenHandler sets the token getters and token setters for OAuth.
 //
 // Because the data that is saved does not contain OAuth tokens for server, the common lib asks and sets the tokens using these callback functions.
@@ -807,7 +791,7 @@ extern struct CalculateGateway_return CalculateGateway(char* subnet);
 //
 // Example Output: ```5```
 //
-extern uintptr_t CookieNew();
+extern uintptr_t CookieNew(void);
 
 // CookieReply replies to a state transition using the cookie.
 //
