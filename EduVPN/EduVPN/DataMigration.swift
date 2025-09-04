@@ -105,10 +105,6 @@ class DataMigration {
         let isDiscoveryEnabled = ClientConfiguration.isDiscoveryEnabled()
 
         if isDiscoveryEnabled {
-            await eduVPNCommon.prepareDiscovery()
-        }
-
-        if isDiscoveryEnabled {
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
                 logger.log("\(#function): Migrating secure internet server with orgId \(oldSecureInternetServer.orgId)")
                 do {

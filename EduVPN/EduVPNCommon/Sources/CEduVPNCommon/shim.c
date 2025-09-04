@@ -1,8 +1,8 @@
 #include "shim.h"
 #include <time.h>
 
-extern const char* RegisterShim(const char* name, const char* version, const char* configDirectory, StateCB cb, int debug) {
-	return Register((char *) name, (char *) version, (char *) configDirectory, cb, debug);
+extern const char* RegisterShim(const char* name, const char* version, const char* configDirectory, StateCB cb) {
+	return Register((char *) name, (char *) version, (char *) configDirectory, cb);
 }
 
 extern const char* AddServerShim(uintptr_t c, int _type, const char* id) {
@@ -34,12 +34,12 @@ extern void FreeStringShim(const char* addr) {
 	return FreeString((char *) addr);
 }
 
-extern struct DiscoServers_return DiscoServersShim(uintptr_t c, const char* search) {
-	return DiscoServers(c, (char *) search);
+extern struct DiscoServers_return DiscoServersShim(uintptr_t c, int cache, const char* search) {
+	return DiscoServers(c, cache, (char *) search);
 }
 
-extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, const char* search) {
-	return DiscoOrganizations(c, (char *) search);
+extern struct DiscoOrganizations_return DiscoOrganizationsShim(uintptr_t c, int cache, const char* search) {
+	return DiscoOrganizations(c, cache, (char *) search);
 }
 
 extern const char* SetSecureLocationShim(const char* orgID, const char* cc) {
