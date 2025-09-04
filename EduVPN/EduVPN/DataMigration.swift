@@ -115,8 +115,7 @@ class DataMigration {
             }
         }
 
-        let numberOfSimpleServers = oldAppData.simpleServers.count
-        for (index, simpleServer) in oldAppData.simpleServers.enumerated() {
+        for simpleServer in oldAppData.simpleServers {
             let serverURLString = simpleServer.baseURLString
             let isInstituteAccessServer = isDiscoveryEnabled ? eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString) : false
             if isInstituteAccessServer {
