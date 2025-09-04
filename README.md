@@ -1,6 +1,6 @@
 # eduVPN iOS and macOS apps
 
-These apps depend on [TunnelKit](https://github.com/keeshux/tunnelkit).
+These apps depend on [TunnelKit](https://github.com/eduvpn/tunnelkit) and [WireGuardKit](https://codeberg.org/eduVPN/wireguard-apple.git).
 
 The app contains a [Network Tunneling Protocol Client](https://developer.apple.com/documentation/networkextension) and allows its users to create a VPN tunnel if you are able to connect to an eduVPN or Let's Connect enabled server.
 
@@ -71,8 +71,11 @@ In case you see errors about "duplicate symbols", they are because Go's C
 runtime is included in both libeduvpn-common and wireguard-go. We don't
 need wg-go in the app, but Xcode adds it unwantedly. To remove it:
 
- 1. Select the EduVPN-macOS target
- 2. Go to the Build Phases tab
- 3. Under Link Binary With Libraries, click on WireGuardKit and click on '-'
- 4. Build
+ 1. Open the project in Xcode: `open EduVPN/EduVPN.xcodeproj/`
+ 2. Go to: _View_ > _Navigators_ > _Project_ (if this has no visible effect, that's fine, you might already in the correct tab)
+ 3. Select the _EduVPN_ project in the top of the list on the left pane
+ 4. Under `TARGETS` in the editor pane, select either _EduVPN-macOS_ or _EduVPN-iOS_, depending on the platform you're building for
+ 5. Go to the _Build Phases_ tab
+ 6. Under _Link Binary With Libraries_, click on _WireGuardKit_, and then click on '-'
+ 7. Build / Archive
 
