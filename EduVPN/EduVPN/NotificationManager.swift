@@ -114,7 +114,7 @@ class NotificationManager: NSObject, ObservableObject {
                     }
                 }
                 Task {
-                    try await Task.sleep(for: .seconds(0.5))
+                    try await Task.sleep(for: .seconds(1.1))
                     await MainActor.run {
                         self.isShouldNotifyToggleEnabled = true
                     }

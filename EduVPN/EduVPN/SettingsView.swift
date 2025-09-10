@@ -71,7 +71,7 @@ struct SettingsView: View {
                     Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
                         .font(textFont)
                         .padding(.horizontal)
-                        .disabled(!notificationManager.isShouldNotifyToggleEnabled)
+                        .disabled(!notificationManager.isShouldNotifyToggleEnabled || notificationManager.isOSPromptingToEnableNotifications)
                     VStack {
                         if notificationManager.shouldShowNotificationsDisabledMessage {
                             Text("""
