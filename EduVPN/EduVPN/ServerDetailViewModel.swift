@@ -445,7 +445,7 @@ class ServerDetailViewModel: ObservableObject {
         return false
     }
 
-    func cancelConnection() async {
+    func cancelConnection(forRenewal: Bool = false) async {
         logger.log("ServerDetailViewModel: \(#function)")
         do {
             switch state {
@@ -463,7 +463,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.hasAutomaticallyReconnectedWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
-                    Task.detached {
+                    if !forRenewal {
                         try await self.eduVPNCommon.cleanup()
                     }
                 case .connecting, .disconnecting:
@@ -478,7 +478,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.hasAutomaticallyReconnectedWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
-                    Task.detached {
+                    if !forRenewal {
                         try await self.eduVPNCommon.cleanup()
                     }
                 default:
@@ -547,7 +547,7 @@ class ServerDetailViewModel: ObservableObject {
     func renewSession() async {
         logger.log("ServerDetailViewModel: \(#function)")
         do {
-            await self.cancelConnection()
+            await self.cancelConnection(forRenewal: true)
             try await self.eduVPNCommon.renewSession()
             await self.proceedToConnect()
         } catch {
