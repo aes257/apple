@@ -319,19 +319,17 @@ struct ServerDetailAdditionalControl: View {
     var body: some View {
         VStack {
             ZStack {
-                switch viewModel.state {
-                    case .proceedingToConnect, .connecting, .disconnecting, .testingConnection:
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .controlSize(.large)
-                    case .connected:
+                switch (viewModel.isRenewButtonShown, viewModel.state) {
+                    case (true, _):
                         Button("Renew Session") {
                             Task {
                                 await viewModel.renewSession()
                             }
                         }
-                        .disabled(!viewModel.isRenewButtonShown)
-                        .opacity(viewModel.isRenewButtonShown ? 1 : 0)
+                    case (false, .proceedingToConnect), (false, .connecting), (false, .disconnecting), (false, .testingConnection):
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .controlSize(.large)
                     default:
                         EmptyView()
                 }
