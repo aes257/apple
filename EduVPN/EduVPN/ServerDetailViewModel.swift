@@ -298,7 +298,7 @@ class ServerDetailViewModel: ObservableObject {
                     await MainActor.run {
                         self.state = .proceedingToConnect
                     }
-                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
+                    let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: true)
                     self.state = .configuring
                     self.vpnProtocol = vpnConfigInfo.vpnProtocol
                     let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)

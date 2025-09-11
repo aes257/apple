@@ -223,11 +223,41 @@ struct SearchServerView: View {
                 break
         }
 
+        let isInitialSearch: Bool = {
+            if case .searchNotStarted = self.searchStatus {
+                return true
+            } else {
+                return false
+            }
+        }()
+
         self.searchStatus = .searchInProgress(query: searchQuery)
+
+        if isInitialSearch {
+            // Search with only cached data, so that we get some results quickly.
+            // We'll do a network-enabled search immediately after this and update our results.
+            do {
+                let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
+                    searchQuery: searchQuery,
+                    isSecureInternetServerAdded: self.isSecureInternetServerAdded,
+                    shouldUseCachedDataOnly: true
+                )
+                self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
+                self.organizations = discoveryInfo.organizations
+                if searchQuery.count(where: { $0 == "."}) >= 2 {
+                    self.customServer = searchQuery
+                }
+            } catch {
+                let alertError = AlertError(error)
+                logger.log("Error: SearchServerViewModel: Networkless search error: \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+            }
+        }
+
         do {
             let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
                 searchQuery: searchQuery,
-                isSecureInternetServerAdded: self.isSecureInternetServerAdded
+                isSecureInternetServerAdded: self.isSecureInternetServerAdded,
+                shouldUseCachedDataOnly: false
             )
             self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
             self.organizations = discoveryInfo.organizations
@@ -237,8 +267,11 @@ struct SearchServerView: View {
             self.searchStatus = .searchFinished(query: searchQuery)
         } catch {
             self.searchStatus = .searchErrored
-            self.alertError = AlertError(error)
-            self.isAlertPresented = alertError?.shouldShowToUser ?? false
+
+            let alertError = AlertError(error)
+            logger.log("Error: SearchServerViewModel: \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+            self.alertError = alertError
+            self.isAlertPresented = alertError.shouldShowToUser
         }
     }
 }

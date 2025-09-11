@@ -859,22 +859,22 @@ public class EduVPNCommon {
         }
     }
 
-    public func getDiscoveryServersAndOrganizations(searchQuery: String, isSecureInternetServerAdded: Bool) async throws -> DiscoveryServersAndOrganizations {
-        let servers = try await getDiscoveryServers(searchQuery: searchQuery)
+    public func getDiscoveryServersAndOrganizations(searchQuery: String, isSecureInternetServerAdded: Bool, shouldUseCachedDataOnly: Bool) async throws -> DiscoveryServersAndOrganizations {
+        let servers = try await getDiscoveryServers(searchQuery: searchQuery, shouldUseCachedDataOnly: shouldUseCachedDataOnly)
         var organizations: [DiscoveryOrganization] = []
         if !isSecureInternetServerAdded {
-            organizations = try await getDiscoveryOrganizations(searchQuery: searchQuery)
+            organizations = try await getDiscoveryOrganizations(searchQuery: searchQuery, shouldUseCachedDataOnly: shouldUseCachedDataOnly)
         }
         return DiscoveryServersAndOrganizations(servers: servers, organizations: organizations)
     }
 
-    public func getDiscoveryOrganizations(searchQuery: String) async throws -> [DiscoveryOrganization] {
+    public func getDiscoveryOrganizations(searchQuery: String, shouldUseCachedDataOnly: Bool) async throws -> [DiscoveryOrganization] {
         let cookie = CookieNew()
         self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 searchQuery.withCString { searchQueryCStr in
-                    let ret = DiscoOrganizationsShim(cookie, 0, searchQueryCStr)
+                    let ret = DiscoOrganizationsShim(cookie, shouldUseCachedDataOnly ? 1 : 0, searchQueryCStr)
                     let result = processCallResult(dataCStr: ret.r0, as: DiscoveryOrganizations.self, errorCStr: ret.r1)
                     switch result {
                         case .success(let organizations): continuation.resume(returning: organizations.organizationList ?? [])
@@ -890,13 +890,13 @@ public class EduVPNCommon {
         }
     }
 
-    public func getDiscoveryServers(searchQuery: String) async throws -> [DiscoveryServer] {
+    public func getDiscoveryServers(searchQuery: String, shouldUseCachedDataOnly: Bool) async throws -> [DiscoveryServer] {
         let cookie = CookieNew()
         self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 searchQuery.withCString { searchQueryCStr in
-                    let ret = DiscoServersShim(cookie, 0, searchQueryCStr)
+                    let ret = DiscoServersShim(cookie, shouldUseCachedDataOnly ? 1 : 0, searchQueryCStr)
                     let result = processCallResult(dataCStr: ret.r0, as: DiscoveryServers.self, errorCStr: ret.r1)
                     switch result {
                         case .success(let servers): continuation.resume(returning: servers.serverList ?? [])
