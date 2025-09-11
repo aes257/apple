@@ -343,6 +343,7 @@ struct SearchResultListSectionHeader: View {
             Text(serverType.description)
                 .font(.custom("OpenSans-Regular", size: 20, relativeTo: .headline))
                 .foregroundColor(Color("BoldUITextColor", bundle: .main))
+                .textCase(.none)
             Spacer()
         }
         .padding(.vertical, 5)
