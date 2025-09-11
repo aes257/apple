@@ -697,16 +697,21 @@ public class EduVPNCommon {
         }
     }
 
-    public func renewSession() async throws {
+    public func renewSession() async throws -> Bool {
         let cookie = CookieNew()
         self.currentOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 let errorCStr = RenewSession(cookie)
-                let result = processCallResult(errorCStr: errorCStr)
+                let result = processCallResult(errorCStr: errorCStr, ignoreIgnorableError: false)
                 switch result {
-                    case .success(_): continuation.resume(returning: ())
-                    case .error(let error): continuation.resume(throwing: error)
+                    case .success(_): continuation.resume(returning: true)
+                    case .error(let error):
+                        if error.isIgnorable {
+                            continuation.resume(returning: false)
+                        } else {
+                            continuation.resume(throwing: error)
+                        }
                 }
             }
         }

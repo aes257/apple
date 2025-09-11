@@ -548,8 +548,10 @@ class ServerDetailViewModel: ObservableObject {
         logger.log("ServerDetailViewModel: \(#function)")
         do {
             await self.cancelConnection(forRenewal: true)
-            try await self.eduVPNCommon.renewSession()
-            await self.proceedToConnect()
+            let isRenewed = try await self.eduVPNCommon.renewSession()
+            if isRenewed {
+                await self.proceedToConnect()
+            }
         } catch {
             self.alertError = logged(#function, AlertError(error))
         }
