@@ -301,6 +301,7 @@ class ServerDetailViewModel: ObservableObject {
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: true)
                     self.state = .configuring
                     self.vpnProtocol = vpnConfigInfo.vpnProtocol
+                    logger.log("\(#function): Got \(vpnConfigInfo.vpnProtocol) VPN config with shouldFailover = \(vpnConfigInfo.shouldFailover)")
                     let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
