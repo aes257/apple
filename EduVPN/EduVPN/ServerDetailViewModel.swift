@@ -431,6 +431,8 @@ class ServerDetailViewModel: ObservableObject {
         Task {
             _ = await self.attemptSchedulingSessionExpiryNotifications()
         }
+
+        eduVPNCommon.setClientGotConfigState()
     }
 
     func attemptSchedulingSessionExpiryNotifications() async -> Bool {

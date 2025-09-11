@@ -152,6 +152,8 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
 
         var isAuthCancelled = false // Only used in iOS
 
+        NSLog("stateCB: \(oldFSMState) -> \(newFSMState)")
+
         switch newFSMState {
         case StateOAuthStarted:
             #if os(macOS)
@@ -747,6 +749,21 @@ public class EduVPNCommon {
                 default:
                     break
             }
+        } catch {
+            if let error = error as? EduVPNCommonError {
+                Task {
+                    await serverDelegate?.errorWhenHandlingStateTransition(error: error)
+                }
+            } else {
+                NSLog("Unexpected error: \(error)")
+            }
+        }
+    }
+
+    public func setClientGotConfigState() {
+        do {
+            try setState(Int32(StateGettingConfig.rawValue))
+            try setState(Int32(StateGotConfig.rawValue))
         } catch {
             if let error = error as? EduVPNCommonError {
                 Task {
