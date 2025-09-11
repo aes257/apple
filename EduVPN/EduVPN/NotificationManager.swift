@@ -114,7 +114,7 @@ class NotificationManager: NSObject, ObservableObject {
                     }
                 }
                 Task {
-                    try await Task.sleep(for: .seconds(1.1))
+                    try await Task.sleep(for: .seconds(2.1))
                     await MainActor.run {
                         self.isShouldNotifyToggleEnabled = true
                     }
@@ -211,7 +211,7 @@ class NotificationManager: NSObject, ObservableObject {
 
         do {
             let timeoutTask = Task {
-                try await Task.sleep(for: .seconds(1))
+                try await Task.sleep(for: .seconds(2))
                 await MainActor.run {
                     self.isOSPromptingToEnableNotifications = true
                 }
