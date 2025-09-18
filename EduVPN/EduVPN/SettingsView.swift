@@ -366,28 +366,13 @@ struct LogView: View {
                     .progressViewStyle(.circular)
             } else {
                 VStack {
-                    ScrollViewReader { proxy in
-                        Button {
-                            proxy.scrollTo(textId, anchor: .top)
-                        } label: {
-                            Image(systemName: "arrow.up.square")
-                                .frame(height: 44)
-                        }
-                        .controlSize(.large)
-                        ScrollView {
-                                Text(self.log)
-                                    .multilineTextAlignment(.leading)
-                                    .lineLimit(nil)
-                                    .id(textId)
-                                    .textSelection(.enabled)
-                        }
-                        Button {
-                            proxy.scrollTo(textId, anchor: .bottom)
-                        } label: {
-                            Image(systemName: "arrow.down.square")
-                                .frame(height: 44)
-                        }
-                        .controlSize(.large)
+                    VStack {
+                        TextEditor(text: .constant(self.log))
+                            .lineLimit(nil)
+                            .multilineTextAlignment(.leading)
+                            .id(textId)
+                            .textSelection(.enabled)
+                            .controlSize(.large)
                     }
                 }
             }
@@ -402,6 +387,12 @@ struct LogView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                ShareLink(item: self.log) {
+                    Image(systemName: "square.and.arrow.up")
+                        .imageScale(.large)
+                }
             }
         }
         .interactiveDismissDisabled()
