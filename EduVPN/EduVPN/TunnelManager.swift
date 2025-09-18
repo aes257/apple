@@ -496,7 +496,16 @@ extension TunnelManagerProtocol {
                 return ""
         }
         let debugLogURL = appGroupURL.appendingPathComponent("debug.log")
-        return (try? String(contentsOf: debugLogURL)) ?? ""
+        do {
+            if FileManager.default.fileExists(atPath: debugLogURL.path) {
+                let fileContents = (try String(contentsOf: debugLogURL))
+                return fileContents
+            } else {
+                return ""
+            }
+        } catch {
+            return "Error reading log file from disk: \(error)"
+        }
     }
 }
 
