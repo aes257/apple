@@ -87,6 +87,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         logger.logAppVersion()
         self.logger = logger
 
+        let isDefaultGateway = (providerConfiguration[ProviderConfigurationKeys.isDefaultGateway.rawValue] as? Bool) ?? false
+        logger.log("isDefaultGateway: \(isDefaultGateway)")
+
         let adapterInterface: TunnelAdapterInterface
         switch protocolConfiguration.vpnProtocol {
             case .wireGuard, .wireGuardProxy:
@@ -95,7 +98,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 completionHandler(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
                 return
             }
-            guard let wgAdapterInterface = WireGuardAdapterInterface(wgQuickConfig: wgQuickConfig, logger: logger) else {
+            guard let wgAdapterInterface = WireGuardAdapterInterface(
+                wgQuickConfig: wgQuickConfig,
+                assumeDefaultRouteIncluded: isDefaultGateway,
+                logger: logger) else {
                 logger.log("Cannot create WireGuardAdapterInterface")
                 completionHandler(PacketTunnelProviderError.savedProtocolConfigurationIsInvalid)
                 return

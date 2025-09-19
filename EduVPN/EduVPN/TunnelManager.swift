@@ -337,7 +337,8 @@ extension TunnelManagerProtocol {
             ProviderConfigurationKeys.serverType.rawValue: serverType.rawValue,
             ProviderConfigurationKeys.serverId.rawValue: serverId,
             ProviderConfigurationKeys.profileId.rawValue: profileId,
-            ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP
+            ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP,
+            ProviderConfigurationKeys.isDefaultGateway.rawValue: vpnConfigInfo.isDefaultGateway,
         ]
         switch vpnProtocol {
             case .openVPN:
