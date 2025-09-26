@@ -244,7 +244,9 @@ struct MainView: View {
                     }
                 }
             }
+            #if os(macOS)
             .frame(minWidth: 320, minHeight: 540)
+            #endif
             .onChange(of: path) { value in
                 if value.count == 0 {
                     // It's a pop-to-root
