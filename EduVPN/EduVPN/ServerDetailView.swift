@@ -14,6 +14,8 @@ struct ServerDetailView: View {
     @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
+    @Environment(\.verticalSizeClass) var verticalSizeClass
+
     @State private var isAlertPresented: Bool = false
     @State private var alertError: AlertError? = nil
 
@@ -65,21 +67,25 @@ struct ServerDetailView: View {
 
     var body: some View {
         VStack(alignment: .center) {
-            Spacer()
-                .frame(minHeight: 2, maxHeight: 5)
-            ServerDetailHeaderView(viewModel: viewModel)
-                .frame(minHeight: 80, maxHeight: 100)
-            Spacer()
-                .frame(minHeight: 5, maxHeight: 10)
-            Image(viewModel.state.imageResource)
-            VStack {
+            if verticalSizeClass == .compact {
+                ServerDetailHeaderView(viewModel: viewModel)
+            } else {
+                Spacer()
+                    .frame(minHeight: 2, maxHeight: 5)
+                ServerDetailHeaderView(viewModel: viewModel)
+                    .frame(minHeight: 80, maxHeight: 100)
+                Spacer()
+                    .frame(minHeight: 5, maxHeight: 10)
+                Image(viewModel.state.imageResource)
+            }
+            VStack(spacing: verticalSizeClass == .compact ? 0 : nil) {
                 Text(viewModel.state.description)
                     .font(boldTextFont)
                 Text(viewModel.sessionValidityMessage)
                     .font(textFont)
                     .foregroundStyle(.secondary)
                     .opacity(viewModel.isValidityMessageShown ? 1 : 0)
-            }.frame(minHeight: 60)
+            }.frame(minHeight: verticalSizeClass == .compact ? nil : 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
                 .toggleStyle(SwitchToggleStyle(tint: .green))
                 .labelsHidden()
@@ -264,6 +270,7 @@ struct ServerDetailView: View {
 @MainActor
 struct ServerDetailHeaderView: View {
     @ObservedObject private var viewModel: ServerDetailViewModel
+    @Environment(\.verticalSizeClass) var verticalSizeClass
 
     #if os(macOS)
     var headlineFont: Font = .custom("OpenSans-Bold", size: 16, relativeTo: .headline)
@@ -287,8 +294,10 @@ struct ServerDetailHeaderView: View {
                     .font(headlineFont)
                     .foregroundColor(Color("BoldUITextColor", bundle: .main))
             }
-            Text(viewModel.server.displayNameDetail)
-                .font(subheadlineFont)
+            if verticalSizeClass != .compact {
+                Text(viewModel.server.displayNameDetail)
+                    .font(subheadlineFont)
+            }
             if viewModel.server.hasSupportContacts {
                 HStack(spacing: 5) {
                     Text("Support:")
@@ -305,6 +314,7 @@ struct ServerDetailAdditionalControl: View {
     @State private var isProtocolAutoSwitchedPopoverShown: Bool = false
 
     @ObservedObject private var viewModel: ServerDetailViewModel
+    @Environment(\.verticalSizeClass) var verticalSizeClass
 
     init(viewModel: ServerDetailViewModel) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
@@ -334,7 +344,7 @@ struct ServerDetailAdditionalControl: View {
                         EmptyView()
                 }
             }
-            .frame(height: 60)
+            .frame(height: verticalSizeClass == .compact ? nil : 60)
             ZStack {
                 switch viewModel.state {
                     case .waitingForProfileSelection, .notConnected, .connected, .connecting, .testingConnection, .disconnecting, .reconnecting:
@@ -378,7 +388,7 @@ struct ServerDetailAdditionalControl: View {
                         EmptyView()
                 }
             }
-            .frame(height: 60)
+            .frame(height: verticalSizeClass == .compact ? nil : 60)
             ZStack {
                 if (viewModel.state == .connected && viewModel.hasAutomaticallyReconnectedWithTCP) {
                     HStack(alignment: .center) {
@@ -412,7 +422,7 @@ struct ServerDetailAdditionalControl: View {
                     EmptyView()
                 }
             }
-            .frame(height: 60)
+            .frame(height: verticalSizeClass == .compact ? nil : 60)
         }
     }
 }
