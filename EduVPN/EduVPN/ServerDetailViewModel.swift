@@ -398,6 +398,9 @@ class ServerDetailViewModel: ObservableObject {
         let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime))
         let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
         let validityShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.countdownTime))
+        logger.log("Session expires at: \(expiresAt)")
+        logger.log("Button to be shown at: \(buttonShowTime)")
+        logger.log("Session-valid-till to be shown at: \(validityShowTime)")
         scheduleShowRenewSessionButton(at: buttonShowTime)
         scheduleShowValidityMessage(at: validityShowTime)
         self.sessionValidityMessageHelper = SessionValidityMessageHelper(
