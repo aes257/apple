@@ -77,7 +77,6 @@ enum ProviderConfigurationKeys: String {
     case profileId
     case canReconnectWithTCP // Bool
     case shouldPreventAutomaticConnections // Bool as NSNumber
-    case isDefaultGateway // Bool
 }
 
 struct StartTunnelOptions {

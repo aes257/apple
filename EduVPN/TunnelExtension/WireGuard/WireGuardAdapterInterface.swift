@@ -13,11 +13,10 @@ import WireGuardKit
 class WireGuardAdapterInterface: TunnelAdapterInterface {
     private var configuration: WireGuardKit.TunnelConfiguration
     private var logger: Logger
-    private let assumeDefaultRouteIncluded: Bool
 
     private var adapter: WireGuardAdapter?
 
-    convenience init?(wgQuickConfig: String, assumeDefaultRouteIncluded: Bool, logger: Logger) {
+    convenience init?(wgQuickConfig: String, logger: Logger) {
         var parsedWgQuickConfig: TunnelConfiguration? = nil
         do {
             parsedWgQuickConfig = try TunnelConfiguration(fromWgQuickConfig: wgQuickConfig)
@@ -28,21 +27,18 @@ class WireGuardAdapterInterface: TunnelAdapterInterface {
             logger.log("Unable to parse wg-quick config")
             return nil
         }
-        self.init(configuration: tunnelConfiguration, assumeDefaultRouteIncluded: assumeDefaultRouteIncluded, logger: logger)
+        self.init(configuration: tunnelConfiguration, logger: logger)
     }
 
-    init(configuration: WireGuardKit.TunnelConfiguration, assumeDefaultRouteIncluded: Bool, logger: Logger) {
+    init(configuration: WireGuardKit.TunnelConfiguration, logger: Logger) {
         self.configuration = configuration
         self.logger = logger
-        self.assumeDefaultRouteIncluded = assumeDefaultRouteIncluded
     }
 
     func start(packetTunnelProvider: NEPacketTunnelProvider, options: StartTunnelOptions, completionHandler: @escaping (Error?) -> Void) {
         logger.log("Starting WireGuard tunnel")
-        let adapter = WireGuardAdapter(
-            with: packetTunnelProvider,
-            assumeDefaultRouteIncluded: self.assumeDefaultRouteIncluded) { [weak self] _, message in
-                self?.logger.log(message)
+        let adapter = WireGuardAdapter(with: packetTunnelProvider) { [weak self] _, message in
+            self?.logger.log(message)
         }
         adapter.start(tunnelConfiguration: configuration) { [weak self] adapterError in
             if adapterError == nil {
