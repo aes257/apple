@@ -2435,10 +2435,10 @@
 		};
 		6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/roop/wireguard-apple.git";
+			repositoryURL = "https://codeberg.org/roopc/wireguard-apple.git";
 			requirement = {
 				kind = revision;
-				revision = 41a16767e0282409eb1d11d3ba5715bee5e5e417;
+				revision = 83736e1b78c4ca8e712556811b0ae239203fcded;
 			};
 		};
 		6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */ = {

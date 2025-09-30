@@ -1,5 +1,5 @@
 {
-  "originHash" : "f97a5dcce8f1a4853d8756f8f51141cd4a5e04bb5acde360f3c510934dd4148e",
+  "originHash" : "99afd5c734123e48ab50266fb21855c5a817526db38bf9dd9a75ff12080c7549",
   "pins" : [
     {
       "identity" : "openssl-apple",
@@ -30,9 +30,9 @@
     {
       "identity" : "wireguard-apple",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/roop/wireguard-apple.git",
+      "location" : "https://codeberg.org/roopc/wireguard-apple.git",
       "state" : {
-        "revision" : "41a16767e0282409eb1d11d3ba5715bee5e5e417"
+        "revision" : "83736e1b78c4ca8e712556811b0ae239203fcded"
       }
     }
   ],
