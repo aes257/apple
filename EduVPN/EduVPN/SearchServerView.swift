@@ -78,6 +78,10 @@ struct SearchServerView: View {
                 .textFieldStyle(.roundedBorder)
                 .font(.custom("OpenSans-Regular", size: 14, relativeTo: .body))
                 .controlSize(.large)
+                #if os(iOS)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                #endif
                 .overlay(alignment: .trailing) {
                     Button {
                         self.searchQuery = ""
