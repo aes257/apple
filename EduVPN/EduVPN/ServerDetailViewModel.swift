@@ -451,6 +451,7 @@ class ServerDetailViewModel: ObservableObject {
     func cancelConnection(forRenewal: Bool = false) async {
         logger.log("ServerDetailViewModel: \(#function)")
         do {
+            let isAlreadyExpired = ((self.sessionExpiresAt?.timeIntervalSinceNow ?? 0) < 0)
             switch state {
                 case .proceedingToConnect:
                     eduVPNCommon.cancelCurrentOperation()
@@ -466,7 +467,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.hasAutomaticallyReconnectedWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
-                    if !forRenewal {
+                    if !forRenewal && !isAlreadyExpired {
                         try await self.eduVPNCommon.cleanup()
                     }
                 case .connecting, .disconnecting:
@@ -481,7 +482,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.hasAutomaticallyReconnectedWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
-                    if !forRenewal {
+                    if !forRenewal && !isAlreadyExpired {
                         try await self.eduVPNCommon.cleanup()
                     }
                 default:
