@@ -30,10 +30,12 @@ struct ServerDetailView: View {
 
     private let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "App"
     private let logger: Logger
+    private let networkMonitor: NetworkMonitor
 
     init(
         eduVPNCommon: EduVPNCommon,
         logger: Logger,
+        networkMonitor: NetworkMonitor,
         server: EduVPNCommon.Server,
         tunnelManager: TunnelManager,
         notificationManager: NotificationManager,
@@ -42,6 +44,7 @@ struct ServerDetailView: View {
     ) {
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
+        self.networkMonitor = networkMonitor
         self.notificationManager = notificationManager
         self._viewModel = StateObject(
             wrappedValue:
@@ -49,6 +52,7 @@ struct ServerDetailView: View {
                     server: server,
                     eduVPNCommon: eduVPNCommon,
                     logger: logger,
+                    networkMonitor: networkMonitor,
                     tunnelManager: tunnelManager,
                     notificationManager: notificationManager
                 )
@@ -67,6 +71,7 @@ struct ServerDetailView: View {
 
     var body: some View {
         VStack(alignment: .center) {
+            NetworkMonitorView(networkMonitor: self.networkMonitor)
             if verticalSizeClass == .compact {
                 ServerDetailHeaderView(viewModel: viewModel)
             } else {
