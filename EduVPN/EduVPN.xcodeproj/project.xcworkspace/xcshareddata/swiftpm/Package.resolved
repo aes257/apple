@@ -1,5 +1,5 @@
 {
-  "originHash" : "99afd5c734123e48ab50266fb21855c5a817526db38bf9dd9a75ff12080c7549",
+  "originHash" : "a05d1ccd97472485febec444194bf305a3b644bbb12e150fba9e8db7019b156f",
   "pins" : [
     {
       "identity" : "openssl-apple",
@@ -30,9 +30,9 @@
     {
       "identity" : "wireguard-apple",
       "kind" : "remoteSourceControl",
-      "location" : "https://codeberg.org/roopc/wireguard-apple.git",
+      "location" : "https://codeberg.org/eduVPN/wireguard-apple.git",
       "state" : {
-        "revision" : "83736e1b78c4ca8e712556811b0ae239203fcded"
+        "revision" : "1bb478c9580f6bd87904aba2ac352c51dc37207a"
       }
     }
   ],
