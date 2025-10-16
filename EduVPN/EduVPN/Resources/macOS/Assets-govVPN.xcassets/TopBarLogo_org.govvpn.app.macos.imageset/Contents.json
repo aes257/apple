@@ -1,6 +1,7 @@
 {
   "images" : [
     {
+      "filename" : "TopBar_govRoam_120.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -11,7 +12,6 @@
           "value" : "light"
         }
       ],
-      "filename" : "eduVPN-Logo@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
@@ -22,11 +22,11 @@
           "value" : "dark"
         }
       ],
-      "filename" : "eduVPN-Logo darkmode@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
+      "filename" : "TopBar_govRoam_240.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
@@ -37,7 +37,6 @@
           "value" : "light"
         }
       ],
-      "filename" : "eduVPN-Logo@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
@@ -48,11 +47,11 @@
           "value" : "dark"
         }
       ],
-      "filename" : "eduVPN-Logo darkmode@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
+      "filename" : "TopBar_govRoam_360.png",
       "idiom" : "universal",
       "scale" : "3x"
     },
@@ -63,7 +62,6 @@
           "value" : "light"
         }
       ],
-      "filename" : "eduVPN-Logo@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     },
@@ -74,7 +72,6 @@
           "value" : "dark"
         }
       ],
-      "filename" : "eduVPN-Logo darkmode@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
