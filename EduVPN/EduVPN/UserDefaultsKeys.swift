@@ -2,6 +2,8 @@
 //  UserDefaultsKeys.swift
 //  EduVPN
 //
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
+//
 
 enum UserDefaultsKeys: String, CaseIterable {
     case forceTCPDefaultsKey = "force_tcp"

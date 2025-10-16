@@ -2,6 +2,8 @@
 //  AppDelegate.swift
 //  EduVPN
 //
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
+//
 
 #if os(macOS)
 import AppKit

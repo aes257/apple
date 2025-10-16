@@ -2,6 +2,8 @@
 //  SearchServerView.swift
 //  EduVPN
 //
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
+//
 
 import EduVPNCommon
 import SwiftUI

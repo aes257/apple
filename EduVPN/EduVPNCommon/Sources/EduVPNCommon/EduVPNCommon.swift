@@ -1,5 +1,9 @@
-// The Swift Programming Language
-// https://docs.swift.org/swift-book
+//
+//  EduVPNCommon.swift
+//  EduVPN
+//
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
+//
 
 import CEduVPNCommon
 import Combine

@@ -2,6 +2,8 @@
 //  DataMigration.swift
 //  EduVPN
 //
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
+//
 
 // Migrate data from pre-eduvpn-common datastore to eduvpn-common
 

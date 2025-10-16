@@ -2,7 +2,7 @@
 //  Shared.swift
 //  EduVPN
 //
-//  Copyright © 2021 The Commons Conservancy. All rights reserved.
+//  Copyright © 2021-2025 The Commons Conservancy. All rights reserved.
 //
 
 import Foundation

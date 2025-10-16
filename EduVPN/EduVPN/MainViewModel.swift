@@ -1,6 +1,8 @@
 //
-//  AddedServersViewModel.swift
+//  MainViewModel.swift
 //  EduVPN
+//
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
 //
 
 #if os(iOS)

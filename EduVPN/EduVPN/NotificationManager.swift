@@ -1,6 +1,9 @@
 //
 //  NotificationManager.swift
 //  EduVPN
+//
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
+//
 
 // Handles local user notifications delivered from/to the app
 

@@ -1,8 +1,8 @@
 //
-//  ContentView.swift
+//  MainView.swift
 //  EduVPN
 //
-//  Created by Roopesh Chander S on 23/01/25.
+//  Copyright © 2025 The Commons Conservancy. All rights reserved.
 //
 
 import AuthenticationServices
