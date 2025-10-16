@@ -1164,7 +1164,7 @@ extension EduVPNCommon {
         }
     }
 
-    public struct InsituteAccessServerData: Decodable, Sendable {
+    public struct InstituteAccessServerData: Decodable, Sendable {
         public let displayName: LanguageMappedString?
         public let identifier: String
         public let profiles: Profiles
@@ -1201,7 +1201,7 @@ extension EduVPNCommon {
     }
 
     public struct Servers: Decodable, Sendable {
-        public let instituteAccessServers: [InsituteAccessServerData]?
+        public let instituteAccessServers: [InstituteAccessServerData]?
         public let secureInternetServer: SecureInternetServerData?
         public let customServers: [SimpleServerData]?
 
@@ -1219,7 +1219,7 @@ extension EduVPNCommon {
     }
 
     public enum Server: Decodable, Sendable, Identifiable, Hashable, Equatable {
-        case instituteAccessServer(EduVPNCommon.InsituteAccessServerData)
+        case instituteAccessServer(EduVPNCommon.InstituteAccessServerData)
         case secureInternetServer(EduVPNCommon.SecureInternetServerData)
         case customServer(EduVPNCommon.SimpleServerData)
 
@@ -1236,7 +1236,7 @@ extension EduVPNCommon {
             let serverType = CEduVPNCommon.ServerType(rawValue: serverTypeCode)
             switch serverType {
                 case ServerTypeInstituteAccess:
-                    let instituteAccessServerData = try values.decode(EduVPNCommon.InsituteAccessServerData.self, forKey: .instituteAccessServer)
+                    let instituteAccessServerData = try values.decode(EduVPNCommon.InstituteAccessServerData.self, forKey: .instituteAccessServer)
                     self = .instituteAccessServer(instituteAccessServerData)
                 case ServerTypeSecureInternet:
                     let secureInternetServerData = try values.decode(EduVPNCommon.SecureInternetServerData.self, forKey: .secureInternetServer)
