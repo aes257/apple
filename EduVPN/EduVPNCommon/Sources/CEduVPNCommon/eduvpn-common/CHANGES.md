@@ -1,4 +1,4 @@
-# Unreleased
+# 4.0.0 (2025-10-02)
 * Upload Release script:
   - Escape changelog newlines
 * Lint:
@@ -11,7 +11,9 @@
 * Log: Add a log rotator that trims the first half of the log when it reaches 10MB
 * Config: Remove conversion from old state file to the new. This only applies to very old linux clients
 * Fix ARM MTE crash on Android
-* CLI: Get rid off the debug argument
+* CLI: Get rid of the debug argument
+* Android: Update redirect_uri
+* Python: Optionally build SO file in setup.py
 
 # 3.0.0 (2025-03-21)
 * Dependencies: Update

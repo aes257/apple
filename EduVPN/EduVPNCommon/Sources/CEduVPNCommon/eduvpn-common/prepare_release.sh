@@ -48,6 +48,7 @@ fi
 # replace in internal/version
 sed -i "s/const Version = \".*\"/const Version = \"${PROJECT_VERSION}\"/" internal/version/version.go
 sed -i "s/version = .*/version = ${PROJECT_VERSION}/" wrappers/python/setup.cfg
+sed -i "s/COMMON_VERSION = \".*\"/COMMON_VERSION = \"${PROJECT_VERSION}\"/" wrappers/python/setup.py
 sed -i "s/__version__ = \".*\"/__version__ = \"${PROJECT_VERSION}\"/" wrappers/python/eduvpn_common/__init__.py
 
 git add -u

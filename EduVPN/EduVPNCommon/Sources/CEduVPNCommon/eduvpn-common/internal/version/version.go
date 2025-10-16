@@ -6,4 +6,4 @@ package version
 
 // Version is the latest version
 // Update this when releasing
-const Version = "3.0.0"
+const Version = "4.0.0"

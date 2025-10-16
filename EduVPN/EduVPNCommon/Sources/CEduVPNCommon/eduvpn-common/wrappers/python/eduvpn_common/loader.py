@@ -8,7 +8,6 @@ from eduvpn_common.types import (
     HandlerError,
     ProxySetup,
     ReadRxBytes,
-    RefreshList,
     TokenGetter,
     TokenSetter,
     VPNStateChange,

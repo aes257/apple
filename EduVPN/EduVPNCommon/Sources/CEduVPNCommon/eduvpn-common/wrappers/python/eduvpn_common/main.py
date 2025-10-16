@@ -9,7 +9,6 @@ from eduvpn_common.state import State
 from eduvpn_common.types import (
     ProxySetup,
     ReadRxBytes,
-    RefreshList,
     TokenGetter,
     TokenSetter,
     VPNStateChange,

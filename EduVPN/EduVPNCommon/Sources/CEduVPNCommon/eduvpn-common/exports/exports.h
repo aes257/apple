@@ -8,7 +8,6 @@ typedef long long int (*ReadRxBytes)();
 
 typedef int (*StateCB)(int oldstate, int newstate, void* data);
 
-typedef void (*RefreshList)();
 typedef void (*TokenGetter)(const char* server_id, int server_type, char* out, size_t len);
 typedef void (*TokenSetter)(const char* server_id, int server_type, const char* tokens);
 typedef void (*ProxySetup)(int fd);
@@ -20,10 +19,6 @@ static long long int get_read_rx_bytes(ReadRxBytes read)
 static int call_callback(StateCB callback, int oldstate, int newstate, void* data)
 {
     return callback(oldstate, newstate, data);
-}
-static void call_refresh_list(RefreshList refresh)
-{
-    refresh();
 }
 static void call_token_getter(TokenGetter getter, const char* server_id, int server_type, char* out, size_t len)
 {

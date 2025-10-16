@@ -2,9 +2,11 @@ CEduVPNCommon enables libeduvpn_common to be imported in Swift code.
 
 When libeduvpn_common is updated, the following should be done:
 
+  - Edit VERSION in Makefile.update_eduvpn_common
   - Run: make -f Makefile.update_eduvpn_common
   - Update ./libeduvpn_common.h
   - Update ./exports.h
+    - Copy from eduvpn-common/exports/exports.h
 
 Current version of eduvpn-common is:
-  3.0.0-c6a2c43 (custom)
+  4.0.0
