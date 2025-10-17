@@ -14,6 +14,19 @@ enum AlertError: LocalizedError, Equatable {
 
     var errorDescription: String? { "Error" }
 
+    var sourceString: String {
+        switch self {
+            case .appError: return ""
+            case .eduVPNCommonError(let error):
+                switch error {
+                    case .libeduvpncommonError:
+                        return "(Source: Common Lib)"
+                    default:
+                        return "(Source: Common Lib Usage)"
+                }
+        }
+    }
+
     var shouldShowToUser: Bool {
         switch self {
             case .eduVPNCommonError(let error):
@@ -26,14 +39,9 @@ enum AlertError: LocalizedError, Equatable {
     var failureReason: String? {
         switch self {
             case .appError(let reason):
-                return "\(reason) (Source: App)"
+                return reason
             case .eduVPNCommonError(let error):
-                switch error {
-                    case .libeduvpncommonError:
-                        return "\(error.localizedErrorMessage) (Source: Common Lib)"
-                    default:
-                        return "\(error.localizedErrorMessage) (Source: Common Lib Usage)"
-                }
+                return error.localizedErrorMessage
         }
     }
 

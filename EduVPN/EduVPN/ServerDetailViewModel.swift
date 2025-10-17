@@ -278,9 +278,9 @@ class ServerDetailViewModel: ObservableObject {
 
     func logged(_ functionName: String, _ alertError: AlertError) -> AlertError {
         if alertError.shouldShowToUser {
-            logger.log("Error: ServerDetailViewModel: \(functionName): \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+            logger.log("Error: ServerDetailViewModel: \(functionName): \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "") \(alertError.sourceString)")
         } else {
-            logger.log("Error: ServerDetailViewModel: \(functionName): (not shown to the user) \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+            logger.log("Error: ServerDetailViewModel: \(functionName): (not shown to the user) \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "") \(alertError.sourceString)")
         }
         return alertError
     }
