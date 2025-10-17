@@ -1,8 +1,16 @@
 # Changelog
 
-## 3.1.0
+## 4.0.0
 
 - Rewritten using eduvpn-common library and SwiftUI
+- Support for proxyguard
+- Make the server detail view work in iPhone landscape orientation
+- Show "No network connectivity" banner when applicable
+
+## 3.1.0 (Let's Connect only)
+
+- Rewritten using eduvpn-common library and SwiftUI
+- Support for proxyguard
 
 ## 3.0.8
 
