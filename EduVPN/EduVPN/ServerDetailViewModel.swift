@@ -90,6 +90,7 @@ class ServerDetailViewModel: ObservableObject {
 
     @Published var state: State = .notStarted {
         didSet(oldValue) {
+            guard state != oldValue else { return }
             logger.log("State changed to \(state.description) (from \(oldValue.description))")
             self.isChangingVPNToggleInCode = true
             switch state {
