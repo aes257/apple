@@ -528,6 +528,7 @@ public class EduVPNCommon {
 
     var currentOperationCookie: UInt?
     var currentAuthenticatingOperationCookie: UInt?
+    var currentDiscoverySearchOperationCookie: UInt?
 
     private init() {
         guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
@@ -896,7 +897,7 @@ public class EduVPNCommon {
 
     public func getDiscoveryOrganizations(searchQuery: String, shouldUseCachedDataOnly: Bool) async throws -> [DiscoveryOrganization] {
         let cookie = CookieNew()
-        self.currentOperationCookie = cookie
+        self.currentDiscoverySearchOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 searchQuery.withCString { searchQueryCStr in
@@ -918,7 +919,7 @@ public class EduVPNCommon {
 
     public func getDiscoveryServers(searchQuery: String, shouldUseCachedDataOnly: Bool) async throws -> [DiscoveryServer] {
         let cookie = CookieNew()
-        self.currentOperationCookie = cookie
+        self.currentDiscoverySearchOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 searchQuery.withCString { searchQueryCStr in
@@ -936,6 +937,12 @@ public class EduVPNCommon {
                 }
             }
         }
+    }
+
+    public func cancelDiscoverySearch() throws {
+        guard let cookie = currentDiscoverySearchOperationCookie else { return }
+        try self.cookieCancel(cookie: cookie)
+        self.currentDiscoverySearchOperationCookie = nil
     }
 
     public func deregister() throws {

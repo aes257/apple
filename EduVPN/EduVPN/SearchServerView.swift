@@ -320,6 +320,7 @@ struct SearchResultListRow: View {
             }
             Task {
                 isAddingServer.wrappedValue = true
+                try? eduVPNCommon.cancelDiscoverySearch()
                 do {
                     let isAdded = try await eduVPNCommon.addServer(
                         serverType: self.serverType,
