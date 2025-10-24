@@ -30,6 +30,7 @@ class MainViewModel: ObservableObject {
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
 
+    @Published var isAuthInProgress: Bool = false
     @Published var isMigratingDataFromPreviousVersion: Bool = false
 
     @Published var availableSecureInternetCountryCodes: [String] = []
@@ -263,13 +264,18 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
     #endif
 
     nonisolated func startedAuthenticating() {
-        // Nothing to do
+        Task {
+            await MainActor.run {
+                self.isAuthInProgress = true
+            }
+        }
     }
 
     nonisolated func doneAuthenticating() {
         Task {
             await MainActor.run {
-                urlToOpen = nil
+                self.isAuthInProgress = false
+                self.urlToOpen = nil
                 #if os(macOS)
                 NSApp.activate(ignoringOtherApps: true)
                 #endif

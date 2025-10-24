@@ -220,17 +220,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         default:
             break
         }
-
-        if !isAuthCancelled {
-            if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
-                await eduVPNCommon.setIsAuthInProgress(true)
-                delegate.startedAuthenticating()
-            }
-            if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
-                await eduVPNCommon.setIsAuthInProgress(false)
-                delegate.doneAuthenticating()
-            }
-        }
     }
     return 1
 }
@@ -291,8 +280,6 @@ public class EduVPNCommon {
     public let clientId: String
     public let eduVPNCommonConfigStoragePath: String
     public let eduVPNCommonConfigStateFilePath: String
-
-    @Published public private(set) var isAuthInProgress: Bool = false
 
     nonisolated(unsafe) fileprivate var askProfileSelectionCookie: UInt?
     nonisolated(unsafe) fileprivate var askLocationSelectionCookie: UInt?
@@ -539,7 +526,6 @@ public class EduVPNCommon {
         let storagePath = eduVPNCommonConfigStorageURL()?.path ?? ""
         self.eduVPNCommonConfigStoragePath = storagePath
         self.eduVPNCommonConfigStateFilePath = storagePath.appending("/state.json")
-        self.isAuthInProgress = false
 
         self.register()
     }
@@ -995,11 +981,12 @@ public class EduVPNCommon {
     }
 
     fileprivate func setIsAuthInProgress(_ isAuthInProgress: Bool) {
-        self.isAuthInProgress = isAuthInProgress
         if isAuthInProgress {
             self.currentAuthenticatingOperationCookie = self.currentOperationCookie
+            delegate?.startedAuthenticating()
         } else {
             self.currentAuthenticatingOperationCookie = nil
+            delegate?.doneAuthenticating()
         }
     }
 }

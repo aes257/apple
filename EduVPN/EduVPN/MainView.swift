@@ -93,7 +93,7 @@ struct MainView: View {
                     viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                 }
             }
-            .opacity(eduVPNCommon.isAuthInProgress ? 1 : 0)
+            .opacity(viewModel.isAuthInProgress ? 1 : 0)
             VStack {
                 Text("Migrating data...")
                     .font(.custom("OpenSans-Regular", size: 15, relativeTo: .body))
@@ -303,8 +303,8 @@ struct MainView: View {
                 }
             }
             #endif
-            .opacity(eduVPNCommon.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
-            .disabled(eduVPNCommon.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
+            .opacity(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
+            .disabled(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
             .onAppear {
                 if isPrivacyDisclaimerAccepted == false {
                     isPrivacyPolicyShown = true
