@@ -218,6 +218,15 @@ struct SearchServerView: View {
 
     private func update() async {
         let searchQuery = self.searchQuery
+
+        if searchQuery.count(where: { $0 == "."}) >= 2 {
+            self.instituteAccessServers = []
+            self.organizations = []
+            self.customServer = searchQuery
+            self.searchStatus = .searchFinished(query: searchQuery)
+            return
+        }
+
         switch self.searchStatus {
             case .searchFinished(let finishedQuery):
                 if finishedQuery == searchQuery {
@@ -254,9 +263,6 @@ struct SearchServerView: View {
                 )
                 self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
                 self.organizations = discoveryInfo.organizations
-                if searchQuery.count(where: { $0 == "."}) >= 2 {
-                    self.customServer = searchQuery
-                }
             } catch {
                 let alertError = AlertError(error)
                 logger.log("Error: SearchServerViewModel: Networkless search error: \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
@@ -271,9 +277,6 @@ struct SearchServerView: View {
             )
             self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
             self.organizations = discoveryInfo.organizations
-            if searchQuery.count(where: { $0 == "."}) >= 2 {
-                self.customServer = searchQuery
-            }
             self.searchStatus = .searchFinished(query: searchQuery)
         } catch {
             self.searchStatus = .searchErrored
