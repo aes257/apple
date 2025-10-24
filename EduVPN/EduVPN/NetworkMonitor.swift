@@ -30,7 +30,6 @@ class NetworkMonitor: ObservableObject {
     }
 
     private func pathUpdated(_ path: NWPath) {
-        self.logger?.log("\(#function): path status: \(path.status), available interfaces: \(path.availableInterfaces)")
         Task {
             await MainActor.run {
                 let isConnectedToNetwork: Bool = {
