@@ -197,8 +197,13 @@ struct SearchServerView: View {
         .navigationBarBackButtonHidden(!isAnyServerAdded)
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: self.alertError) { alertError in
-            self.alertError = alertError
-            self.isAlertPresented = (alertError != nil)
+            if let alertError = alertError, alertError.shouldShowToUser {
+                self.alertError = alertError
+                self.isAlertPresented = true
+            } else {
+                self.alertError = nil
+                self.isAlertPresented = false
+            }
         }
         .onAppear {
             if !isWaitingForUserToTapOnSearchField {

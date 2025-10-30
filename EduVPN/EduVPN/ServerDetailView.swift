@@ -246,8 +246,18 @@ struct ServerDetailView: View {
             }
         }
         .onChange(of: viewModel.alertError) { alertError in
-            self.alertError = alertError
-            self.isAlertPresented = alertError?.shouldShowToUser ?? false
+            if let alertError = alertError, alertError.shouldShowToUser {
+                self.alertError = alertError
+                self.isAlertPresented = true
+            } else {
+                self.alertError = nil
+            }
+        }
+        .onChange(of: isAlertPresented) { isAlertPresented in
+            if isAlertPresented == false {
+                self.alertError = nil
+                viewModel.alertError = nil
+            }
         }
         .alert("Want to be notified before this VPN session expires?", isPresented: $notificationManager.shouldShowNotificationPrePromptAlert) {
             Button("Notify") {

@@ -386,8 +386,18 @@ struct MainView: View {
         }
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
-            self.alertError = alertError
-            isAlertPresented = alertError?.shouldShowToUser ?? false
+            if let alertError = alertError, alertError.shouldShowToUser {
+                self.alertError = alertError
+                self.isAlertPresented = true
+            } else {
+                self.alertError = nil
+            }
+        }
+        .onChange(of: isAlertPresented) { isAlertPresented in
+            if isAlertPresented == false {
+                self.alertError = nil
+                viewModel.alertError = nil
+            }
         }
     }
 }
