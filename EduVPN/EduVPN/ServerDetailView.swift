@@ -86,8 +86,16 @@ struct ServerDetailView: View {
                 Image(viewModel.state.imageResource)
             }
             VStack(spacing: verticalSizeClass == .compact ? 0 : nil) {
-                Text(viewModel.state.description)
-                    .font(boldTextFont)
+                HStack {
+                    Text(viewModel.state.description)
+                        .font(boldTextFont)
+                    if viewModel.state == .testingConnection {
+                        Button("Cancel") {
+                            viewModel.cancelConnectionTesting()
+                        }
+                        .controlSize(.small)
+                    }
+                }
                 Text(viewModel.sessionValidityMessage)
                     .font(textFont)
                     .foregroundStyle(.secondary)

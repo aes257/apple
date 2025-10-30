@@ -378,6 +378,14 @@ class ServerDetailViewModel: ObservableObject {
         return false
     }
 
+    func cancelConnectionTesting() {
+        do {
+            try self.eduVPNCommon.cancelFailover()
+        } catch {
+            self.logger.log("\(#function): Error canceling failover: \(error)")
+        }
+    }
+
     func reconnectWithTCP() async {
         logger.log("ServerDetailViewModel: \(#function)")
         self.isReconnectingWithTCP = true

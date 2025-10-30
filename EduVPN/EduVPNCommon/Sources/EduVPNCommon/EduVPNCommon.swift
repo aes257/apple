@@ -516,6 +516,7 @@ public class EduVPNCommon {
     var currentOperationCookie: UInt?
     var currentAuthenticatingOperationCookie: UInt?
     var currentDiscoverySearchOperationCookie: UInt?
+    var currentFailoverTestingOperationCookie: UInt?
 
     private init() {
         guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
@@ -955,28 +956,43 @@ public class EduVPNCommon {
 
     public func startFailover(interfaceAddress: String, mtu: Int, readRxBytes: (@convention(c) () -> Int64)) async throws -> Bool {
         let cookie = CookieNew()
-        self.currentOperationCookie = cookie
+        self.currentFailoverTestingOperationCookie = cookie
         return try await withCheckedThrowingContinuation { continuation in
             backgroundQueue.async {
                 interfaceAddress.withCString { interfaceAddressCStr in
                     let retGateway = CalculateGatewayShim(interfaceAddressCStr)
                     let resultGateway = processRawCallResult(data: retGateway.r0, errorCStr: retGateway.r1)
-                    switch resultGateway {
-                        case .success(let gateway):
-                            let retFailover = StartFailover(cookie, gateway, Int32(mtu), readRxBytes)
-                            FreeString(retGateway.r0)
-                            let resultFailover = processRawCallResult(data: retFailover.r0, errorCStr: retFailover.r1)
-                            switch resultFailover {
-                                case .success(let shouldFailover):
-                                    continuation.resume(returning: (shouldFailover != 0))
-                                case .error(let error):
-                                    continuation.resume(throwing: error)
-                            }
-                        case .error(let error):
-                            continuation.resume(throwing: error)
+                    let continuationResult: Result<Bool, Error> = {
+                        switch resultGateway {
+                            case .success(let gateway):
+                                let retFailover = StartFailover(cookie, gateway, Int32(mtu), readRxBytes)
+                                FreeString(retGateway.r0)
+                                let resultFailover = processRawCallResult(data: retFailover.r0, errorCStr: retFailover.r1)
+                                switch resultFailover {
+                                    case .success(let shouldFailover):
+                                        return .success(shouldFailover != 0)
+                                    case .error(let error):
+                                        return .failure(error)
+                                }
+                            case .error(let error):
+                                return .failure(error)
+                        }
+                    }()
+                    Task {
+                        await MainActor.run {
+                            self.currentFailoverTestingOperationCookie = nil
+                            continuation.resume(with: continuationResult)
+                        }
                     }
                 }
             }
+        }
+    }
+
+    public func cancelFailover() throws {
+        if let cookie = self.currentFailoverTestingOperationCookie {
+            try self.cookieCancel(cookie: cookie)
+            self.currentFailoverTestingOperationCookie = nil
         }
     }
 
