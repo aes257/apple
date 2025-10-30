@@ -131,7 +131,12 @@ final class TunnelManager: TunnelManagerProtocol {
         tunnelProviderManager.isEnabled = true
         tunnelProviderManager.isOnDemandEnabled = true
         tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
-        try await tunnelProviderManager.saveToPreferences()
+        do {
+            try await tunnelProviderManager.saveToPreferences()
+        } catch {
+            tunnelProviderManager.isOnDemandEnabled = false
+            throw error
+        }
         // Load back the saved preferences to avoid NEVPNErrorConfigurationInvalid error
         // See: https://developer.apple.com/forums/thread/25928
         try await tunnelProviderManager.loadFromPreferences()
