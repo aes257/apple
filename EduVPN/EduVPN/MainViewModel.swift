@@ -174,7 +174,9 @@ class MainViewModel: ObservableObject {
             self.hasServers = !sections.isEmpty
             self.hasSecureInternetServer = (secureInternetServer != nil)
             if !self.hasServers {
-                self.shouldAutoPushAddServer = true
+                DispatchQueue.main.async {
+                    self.shouldAutoPushAddServer = true
+                }
             }
         } catch {
             self.alertError = logged(#function, AlertError(error))

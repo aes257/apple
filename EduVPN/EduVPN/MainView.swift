@@ -129,9 +129,6 @@ struct MainView: View {
                                                 Text(server.displayName)
                                                 Button {
                                                     viewModel.removeServer(server: server)
-                                                    Task {
-                                                        await viewModel.update()
-                                                    }
                                                 } label: {
                                                     Label("Delete", systemImage: "trash")
                                                 }
@@ -282,6 +279,7 @@ struct MainView: View {
             }
             .onChange(of: viewModel.shouldAutoPushAddServer) { value in
                 if value {
+                    viewModel.shouldAutoPushAddServer = false
                     path.append("add")
                 }
             }
