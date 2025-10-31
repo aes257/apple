@@ -348,6 +348,9 @@ struct MainView: View {
                                 logger.log("Error while resetting app: While removing tunnel: \(error)")
                             }
                             do {
+                                try eduVPNCommon.deregister()
+                                AppDataRemover.removeAllData()
+                                eduVPNCommon.register()
                                 if path.count > 0 {
                                     var transaction = Transaction()
                                     transaction.disablesAnimations = true
@@ -355,9 +358,6 @@ struct MainView: View {
                                         path.removeLast()
                                     }
                                 }
-                                try eduVPNCommon.deregister()
-                                AppDataRemover.removeAllData()
-                                eduVPNCommon.register()
                                 await viewModel.update()
                             } catch {
                                 logger.log("Error while resetting app: \(error)")
