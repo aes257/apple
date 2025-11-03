@@ -60,6 +60,15 @@ class ServerDetailViewModel: ObservableObject {
                     return "Connected"
             }
         }
+
+        var isOnState: Bool {
+            switch self {
+                case .proceedingToConnect, .configuring, .connecting, .testingConnection, .connected:
+                    return true
+                default:
+                    return false
+            }
+        }
     }
 
     @Published var server: EduVPNCommon.Server

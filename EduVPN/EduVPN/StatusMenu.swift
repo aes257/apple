@@ -20,11 +20,8 @@ struct StatusMenu: View {
 
     var body: some View {
         Text(menuBridge.activeServerState.description)
-        if let displayName = menuBridge.activeServerDetailViewModel?.server.displayName {
-            Divider()
-            Button(displayName) {
-                MenuActions.showWindow(openWindow)
-            }
+        if menuBridge.activeServerState.isOnState, let displayName = menuBridge.activeServerDetailViewModel?.server.displayName {
+            Text(displayName)
         }
         Divider()
         ForEach(menuBridge.servers) { server in
@@ -141,7 +138,7 @@ class MenuBridge: ObservableObject {
     func binding(uniqueId: String) -> Binding<Bool> {
         Binding<Bool>(
             get: {
-                self.activeServerId == uniqueId
+                self.activeServerId == uniqueId && self.activeServerState.isOnState
             },
             set: { newValue in
                 if newValue {
@@ -152,6 +149,11 @@ class MenuBridge: ObservableObject {
                                 self.activeServerId = nil
                                 self.menuSelectedServerId = uniqueId
                             }
+                        }
+                    }
+                    if self.activeServerId == uniqueId && !self.activeServerState.isOnState {
+                        Task {
+                            await self.activeServerDetailViewModel?.proceedToConnect()
                         }
                     }
                 } else {
