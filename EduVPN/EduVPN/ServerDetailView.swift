@@ -66,9 +66,11 @@ struct ServerDetailView: View {
     #if os(macOS)
     var textFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
     var boldTextFont: Font = .custom("OpenSans-Bold", size: 13, relativeTo: .body)
+    var bigTextFont: Font = .custom("OpenSans-Regular", size: 15, relativeTo: .body)
     #elseif os(iOS)
     var textFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
     var boldTextFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
+    var bigTextFont: Font = .custom("OpenSans-Regular", size: 17, relativeTo: .body)
     #endif
 
     var body: some View {
@@ -88,7 +90,7 @@ struct ServerDetailView: View {
             VStack(spacing: verticalSizeClass == .compact ? 0 : nil) {
                 HStack {
                     Text(viewModel.state.description)
-                        .font(boldTextFont)
+                        .font(bigTextFont)
                     if viewModel.state == .testingConnection {
                         Button("Cancel") {
                             viewModel.cancelConnectionTesting()
@@ -96,6 +98,7 @@ struct ServerDetailView: View {
                         .controlSize(.small)
                     }
                 }
+                .frame(minHeight: 50)
                 Text(viewModel.sessionValidityMessage)
                     .font(textFont)
                     .foregroundStyle(.secondary)
