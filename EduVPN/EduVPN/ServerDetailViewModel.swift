@@ -32,7 +32,7 @@ class ServerDetailViewModel: ObservableObject {
                 case .configuring: return NSLocalizedString("Configuring...", comment: "connection flow status")
                 case .notConnected: return NSLocalizedString("Not connected", comment: "connection flow status")
                 case .connecting: return NSLocalizedString("Connecting...", comment: "connection flow status")
-                case .testingConnection: return NSLocalizedString("Connected. Testing connection...", comment: "connection flow status")
+                case .testingConnection: return NSLocalizedString("Testing connection...", comment: "connection flow status")
                 case .connected: return NSLocalizedString("Connected", comment: "connection flow status")
                 case .reconnecting: return NSLocalizedString("Reconnecting...", comment: "connection flow status")
                 case .disconnecting: return NSLocalizedString("Disconnecting...", comment: "connection flow status")
