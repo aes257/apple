@@ -235,7 +235,7 @@ struct MainView: View {
                 }
             }
             #if os(macOS)
-            .frame(minWidth: 320, minHeight: 540)
+            .frame(minWidth: 320, minHeight: 580)
             #endif
             .onChange(of: path) { value in
                 if value.count == 0 {
