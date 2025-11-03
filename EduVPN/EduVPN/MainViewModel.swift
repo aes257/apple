@@ -46,7 +46,6 @@ class MainViewModel: ObservableObject {
     @State var webAuthSession: ASWebAuthenticationSession?
     #endif
 
-    let eduVPNCommon: EduVPNCommon
     var tunnelManager: TunnelManager? = nil
     @ObservedObject var notificationManager: NotificationManager
 
@@ -54,12 +53,22 @@ class MainViewModel: ObservableObject {
         self.eduVPNCommon.clientId
     }
 
-    private let logger: Logger
+    public let eduVPNCommon: EduVPNCommon
+    public let logger: Logger
+    public let networkMonitor: NetworkMonitor
 
-    init(eduVPNCommon: EduVPNCommon, logger: Logger) {
-        self.eduVPNCommon = eduVPNCommon
-        self.logger = logger
+    init() {
+        self.eduVPNCommon = EduVPNCommon.shared
+        self.logger = Self.createLogger()
+        self.networkMonitor = NetworkMonitor()
+
+        logger.log("MainViewModel.init")
+
         self._notificationManager = ObservedObject(wrappedValue: NotificationManager(logger: logger))
+
+        eduVPNCommon.delegate = self
+        eduVPNCommon.listUpdateDelegate = self
+        networkMonitor.logger = logger
 
         let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
         let hasCurrentVersionData = FileManager.default.fileExists(atPath: stateFilePath)
@@ -75,6 +84,26 @@ class MainViewModel: ObservableObject {
                 await self.update()
             }
         }
+    }
+
+    static func createLogger() -> Logger {
+        let appBundleId: String = Bundle.main.bundleIdentifier ?? ""
+        var parentURL = try? FileManager.default.url(for: .applicationSupportDirectory,
+                                                     in: .userDomainMask,
+                                                     appropriateFor: nil, create: true)
+        #if os(macOS)
+        parentURL?.appendPathComponent(appBundleId)
+        #endif
+
+        let logFileURL = parentURL?.appendingPathComponent("application.log")
+        let tempLogFileURL = parentURL?.appendingPathComponent("temp.log")
+        let logger = Logger(appComponent: .containerApp,
+                            logFileURL: logFileURL,
+                            tempFileURL: tempLogFileURL,
+                            shouldTruncateTillLogSeparator: true,
+                            canAppendLogSeparatorOnInit: true)
+        logger.logAppVersion()
+        return logger
     }
 
     func logged(_ functionName: String, _ alertError: AlertError) -> AlertError {

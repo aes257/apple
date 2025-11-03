@@ -18,8 +18,6 @@ struct MainView: View {
     @ObservedObject var menuBridge = MenuBridge.shared
     #endif
 
-    @StateObject var viewModel: MainViewModel
-
     @Binding var isSettingsShown: Bool
 
     @State private var isTunnelManagerInitialized = false
@@ -31,45 +29,27 @@ struct MainView: View {
     @State private var alertError: AlertError? = nil
 
     private let logger: Logger
-    private let networkMonitor: NetworkMonitor
 
     @AppStorage(UserDefaultsKeys.isPrivacyDisclaimerAcceptedKey.rawValue) private var isPrivacyDisclaimerAccepted: Bool = false
 
-    #if os(macOS)
-    init(eduVPNCommon: EduVPNCommon, logger: Logger, networkMonitor: NetworkMonitor, appDelegate: AppDelegate, isSettingsShown: Binding<Bool>) {
-        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon, logger: logger)
-        eduVPNCommon.delegate = viewModel
-        eduVPNCommon.listUpdateDelegate = viewModel
-        self._viewModel = StateObject(wrappedValue: viewModel)
-        self._isSettingsShown = isSettingsShown
-        self.logger = logger
-        self.networkMonitor = networkMonitor
+    @ObservedObject private var viewModel: MainViewModel
 
-        appDelegate.logger = logger
-        networkMonitor.logger = logger
+    init(viewModel: MainViewModel, appDelegate: NSObject?, isSettingsShown: Binding<Bool>) {
+        self._viewModel = ObservedObject(wrappedValue: viewModel)
+        self._isSettingsShown = isSettingsShown
+        self.logger = viewModel.logger
+
+        #if os(macOS)
+        (appDelegate as? AppDelegate)?.logger = viewModel.logger
+        #endif
 
         Task {
             await viewModel.initializeTunnelManager()
-            appDelegate.tunnelManager = viewModel.tunnelManager
+            #if os(macOS)
+            (appDelegate as? AppDelegate)?.tunnelManager = viewModel.tunnelManager
+            #endif
         }
     }
-    #endif
-
-    #if os(iOS)
-    init(eduVPNCommon: EduVPNCommon, logger: Logger, networkMonitor: NetworkMonitor, isSettingsShown: Binding<Bool>) {
-        let viewModel = MainViewModel(eduVPNCommon: eduVPNCommon, logger: logger)
-        eduVPNCommon.delegate = viewModel
-        eduVPNCommon.listUpdateDelegate = viewModel
-        self._viewModel = StateObject(wrappedValue: viewModel)
-        self._isSettingsShown = isSettingsShown
-        self.logger = logger
-        self.networkMonitor = networkMonitor
-
-        Task {
-            await viewModel.initializeTunnelManager()
-        }
-    }
-    #endif
 
     var body: some View {
         ZStack {
@@ -105,7 +85,7 @@ struct MainView: View {
             VStack {
                 NavigationStack(path: $path) {
                     VStack {
-                        NetworkMonitorView(networkMonitor: self.networkMonitor)
+                        NetworkMonitorView(networkMonitor: viewModel.networkMonitor)
                         ScrollViewReader { proxy in
                             List(viewModel.sections) { section in
                                 Section {
@@ -178,7 +158,7 @@ struct MainView: View {
                                 return ServerDetailView(
                                     eduVPNCommon: self.eduVPNCommon,
                                     logger: self.logger,
-                                    networkMonitor: self.networkMonitor,
+                                    networkMonitor: viewModel.networkMonitor,
                                     server: server,
                                     tunnelManager: self.viewModel.tunnelManager!,
                                     notificationManager: self.viewModel.notificationManager,
@@ -192,7 +172,7 @@ struct MainView: View {
                                         SearchServerView(
                                             eduVPNCommon: self.eduVPNCommon,
                                             logger: self.logger,
-                                            networkMonitor: self.networkMonitor,
+                                            networkMonitor: viewModel.networkMonitor,
                                             isAnyServerAdded: self.viewModel.hasServers,
                                             isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
                                             isSettingsShown: $isSettingsShown,
@@ -212,7 +192,7 @@ struct MainView: View {
                                         AddServerView(
                                             eduVPNCommon: self.eduVPNCommon,
                                             logger: self.logger,
-                                            networkMonitor: self.networkMonitor,
+                                            networkMonitor: viewModel.networkMonitor,
                                             isAnyServerAdded: viewModel.hasServers,
                                             isSettingsShown: $isSettingsShown,
                                             path: $path,
@@ -234,7 +214,7 @@ struct MainView: View {
                                         ServerDetailView(
                                             eduVPNCommon: self.eduVPNCommon,
                                             logger: self.logger,
-                                            networkMonitor: self.networkMonitor,
+                                            networkMonitor: viewModel.networkMonitor,
                                             server: server,
                                             tunnelManager: self.viewModel.tunnelManager!,
                                             notificationManager: self.viewModel.notificationManager,
