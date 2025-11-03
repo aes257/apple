@@ -110,14 +110,21 @@ class ServerDetailViewModel: ObservableObject {
                     } else {
                         self.isConnectionToggleEnabled = false
                         let savedState = state
-                        Task {
-                            try await Task.sleep(for: .seconds(5))
-                            if state == savedState {
-                                self.isConnectionToggleEnabled = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(2)) { [weak self] in
+                            if self?.state == savedState {
+                                self?.isConnectionToggleEnabled = true
                             }
                         }
                     }
-                case .testingConnection:
+                case .proceedingToConnect:
+                    self.isConnectionToggleEnabled = false
+                    let savedState = state
+                    DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(2)) { [weak self] in
+                        if self?.state == savedState {
+                            self?.isConnectionToggleEnabled = true
+                        }
+                    }
+                case .testingConnection, .configuring:
                     self.isConnectionToggleEnabled = false
                 default:
                     if self.isReconnectingWithTCP {
