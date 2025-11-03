@@ -1,6 +1,15 @@
 # Changelog
 
-## 4.0.0
+
+## 4.0.1
+
+- Allow cancelling of connection testing
+- Fix the case when VPN connection fails
+- Fix resetting of app
+- Fix issue when adding server after network changes
+- Minor UI changes
+
+## 4.0.0 (Let's Connect only)
 
 - Rewritten using eduvpn-common library and SwiftUI
 - Support for proxyguard
