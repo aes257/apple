@@ -651,7 +651,9 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
             }
         self.selectedProfileId = {
             if !profiles.current.isEmpty {
-                return profiles.current
+                if profilesMap.contains(where: { $0.key == profiles.current }) {
+                    return profiles.current
+                }
             }
             return availableProfiles.first?.0 ?? ""
         }()
