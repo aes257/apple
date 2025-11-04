@@ -1,13 +1,15 @@
 # Changelog
 
 
-## 4.0.1
+## 4.0.2
 
 - Allow cancelling of connection testing
 - Fix the case when VPN connection fails
 - Fix resetting of app
 - Fix issue when adding server after network changes
 - Minor UI changes
+- Fix blank entry in profiles pull-down menu
+- Disable back button while testing connection
 
 ## 4.0.0 (Let's Connect only)
 

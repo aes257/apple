@@ -1,4 +1,4 @@
 // The app's marketing version. This is the version string visible to end users in the app store.
 // Both iOS and macOS apps use the same version number.
 
-APP_MARKETING_VERSION = 4.0.1
+APP_MARKETING_VERSION = 4.0.2
