@@ -161,7 +161,8 @@ class ServerDetailViewModel: ObservableObject {
                     break
             }
             switch state {
-                case .proceedingToConnect, .connecting, .connected, .disconnecting:
+                case .proceedingToConnect, .configuring, .connecting, .testingConnection,
+                        .connected, .reconnecting, .disconnecting:
                     self.canGoBack = false
                 default:
                     self.canGoBack = true
