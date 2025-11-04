@@ -388,7 +388,7 @@ struct ServerDetailAdditionalControl: View {
                                 #elseif os(iOS)
                                 Divider()
                                 HStack {
-                                    Text("Profile: ")
+                                    Text("Profile")
                                     Spacer()
                                     Picker("", selection: $viewModel.selectedProfileId) {
                                         ForEach(viewModel.availableProfiles, id: \.0) {
