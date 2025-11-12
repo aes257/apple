@@ -498,7 +498,11 @@ class ServerDetailViewModel: ObservableObject {
                         self.notificationManager.descheduleSessionExpiryNotifications()
                     }
                     if !forRenewal && !isAlreadyExpired {
-                        try await self.eduVPNCommon.cleanup()
+                        do {
+                            try await self.eduVPNCommon.cleanup()
+                        } catch {
+                            logger.log("ServerDetailViewModel: \(#function): Error from eduVPNCommon.cleanup(): \(error)")
+                        }
                     }
                 case .connecting, .disconnecting:
                     try await tunnelManager.disableVPN()
