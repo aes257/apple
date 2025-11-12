@@ -158,17 +158,19 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         let newFSMState = FSMState(UInt32(newState))
         let oldFSMState = FSMState(UInt32(oldState))
 
-        var isAuthCancelled = false // Only used in iOS
-
         NSLog("stateCB: \(oldFSMState) -> \(newFSMState)")
+
+        if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
+            await eduVPNCommon.setIsAuthInProgress(true)
+            delegate.startedAuthenticating()
+        }
+        if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
+            await eduVPNCommon.setIsAuthInProgress(false)
+            delegate.doneAuthenticating()
+        }
 
         switch newFSMState {
         case StateOAuthStarted:
-            #if os(macOS)
-            if let url = URL(string: contextString ?? "") {
-                delegate.openOAuthURL(url)
-            }
-            #elseif os(iOS)
             if let contextString = contextString {
                 let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self)
                 switch parsedData {
@@ -180,7 +182,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                                     reply: callbackURL.absoluteString
                                 )
                             } else {
-                                isAuthCancelled = true
                                 Task {
                                     try await eduVPNCommon.cookieCancel(cookie: oAuthStartedData.cookie)
                                 }
@@ -190,7 +191,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                         await delegate.errorWhenHandlingStateTransition(error: error)
                 }
             }
-            #endif
         case StateAskProfile:
             if let contextString = contextString,
                let result = try? parseJSON(contextString, as: EduVPNCommon.AskProfileData.self) {
@@ -224,17 +224,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         default:
             break
         }
-
-        if !isAuthCancelled {
-            if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
-                await eduVPNCommon.setIsAuthInProgress(true)
-                delegate.startedAuthenticating()
-            }
-            if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
-                await eduVPNCommon.setIsAuthInProgress(false)
-                delegate.doneAuthenticating()
-            }
-        }
     }
     return 1
 }
@@ -242,11 +231,7 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
 public protocol EduVPNCommonOAuthDelegate: Sendable {
     func startedAuthenticating()
     func doneAuthenticating()
-    #if os(macOS)
-    func openOAuthURL(_ url: URL)
-    #elseif os(iOS)
     func openOAuthURL(_ url: URL) async -> URL?
-    #endif
     func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 

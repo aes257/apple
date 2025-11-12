@@ -5,10 +5,7 @@
 //  Copyright © 2025 The Commons Conservancy. All rights reserved.
 //
 
-#if os(iOS)
 import AuthenticationServices
-#endif
-
 import Combine
 import EduVPNCommon
 import SwiftUI
@@ -40,10 +37,8 @@ class MainViewModel: ObservableObject {
 
     @Published var alertError: AlertError? = nil
 
-    #if os(iOS)
     let presentationContextProvider = ASWebAuthenticationPresentationContextProvider()
     @State var webAuthSession: ASWebAuthenticationSession?
-    #endif
 
     var tunnelManager: TunnelManager? = nil
     @ObservedObject var notificationManager: NotificationManager
@@ -322,17 +317,6 @@ extension MainViewModel: EduVPNCommonListUpdateDelegate {
 }
 
 extension MainViewModel: EduVPNCommonOAuthDelegate {
-    #if os(macOS)
-    nonisolated func openOAuthURL(_ url: URL) {
-        Task {
-            await MainActor.run {
-                self.urlOpener?(url)
-            }
-        }
-    }
-    #endif
-
-    #if os(iOS)
     nonisolated func openOAuthURL(_ url: URL) async -> URL? {
         return try? await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
@@ -365,7 +349,6 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
             }
         }
     }
-    #endif
 
     nonisolated func startedAuthenticating() {
         Task {
@@ -396,9 +379,11 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
     }
 }
 
-#if os(iOS)
 class ASWebAuthenticationPresentationContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        #if os(macOS)
+        return NSApp.mainWindow ?? NSWindow()
+        #elseif os(iOS)
         if let scene = UIApplication.shared.connectedScenes.first,
            let windowSceneDelegate = scene.delegate as? UIWindowSceneDelegate,
            let window = windowSceneDelegate.window,
@@ -406,6 +391,6 @@ class ASWebAuthenticationPresentationContextProvider: NSObject, ASWebAuthenticat
             return window
         }
         return UIWindow()
+        #endif
     }
 }
-#endif
