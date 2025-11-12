@@ -160,11 +160,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
 
         switch newFSMState {
         case StateOAuthStarted:
-            #if os(macOS)
-            if let url = URL(string: contextString ?? "") {
-                delegate.openOAuthURL(url)
-            }
-            #elseif os(iOS)
             if let contextString = contextString {
                 let parsedData = parseJSON(contextString, as: EduVPNCommon.OAuthStartedData.self)
                 switch parsedData {
@@ -186,7 +181,6 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
                         await delegate.errorWhenHandlingStateTransition(error: error)
                 }
             }
-            #endif
         case StateAskProfile:
             if let contextString = contextString,
                let result = try? parseJSON(contextString, as: EduVPNCommon.AskProfileData.self) {
@@ -227,11 +221,7 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
 public protocol EduVPNCommonOAuthDelegate: Sendable {
     func startedAuthenticating()
     func doneAuthenticating()
-    #if os(macOS)
-    func openOAuthURL(_ url: URL)
-    #elseif os(iOS)
     func openOAuthURL(_ url: URL) async -> URL?
-    #endif
     func errorWhenHandlingStateTransition(error: EduVPNCommonError)
 }
 
