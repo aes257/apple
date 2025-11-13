@@ -4,13 +4,10 @@ package api
 // here we hardcode the redirect values that we should use in the OAuth requests
 // these values were taken from https://git.sr.ht/~fkooman/vpn-user-portal/tree/v3/item/src/OAuth/VpnClientDb.php
 var customRedirects = map[string]string{
-	"org.letsconnect-vpn.app.macos":   "org.letsconnect-vpn.app.macos:/api/callback",
 	"org.letsconnect-vpn.app.ios":     "org.letsconnect-vpn.app.ios:/api/callback",
 	"org.letsconnect-vpn.app.android": "org.letsconnect-vpn.app.android:/api/callback",
-	"org.eduvpn.app.macos":            "org.eduvpn.app.macos:/api/callback",
 	"org.eduvpn.app.ios":              "org.eduvpn.app.ios:/api/callback",
 	"org.eduvpn.app.android":          "org.eduvpn.app.android:/api/callback",
-	"org.govvpn.app.macos":            "org.govvpn.app.macos:/api/callback",
 	"org.govvpn.app.ios":              "org.govvpn.app.ios:/api/callback",
 	"org.govvpn.app.android":          "org.govvpn.app.android:/api/callback",
 }
