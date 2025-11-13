@@ -107,30 +107,58 @@ class DataMigration {
         let isDiscoveryEnabled = ClientConfiguration.isDiscoveryEnabled()
 
         if isDiscoveryEnabled {
+            // Migrate secure internet server
             if let oldSecureInternetServer = oldAppData.secureInternetServer {
-                logger.log("\(#function): Migrating secure internet server with orgId \(oldSecureInternetServer.orgId)")
                 do {
                     try eduVPNCommon.addServerNonInteractively(serverType: .secureInternet, serverId: oldSecureInternetServer.orgId)
+                    logger.log("\(#function): Migrated secure internet server with orgId \(oldSecureInternetServer.orgId)")
                 } catch {
                     logger.log("Error: \(#function): While migrating Secure Internet server (baseURL: \(oldSecureInternetServer.apiBaseURLString), orgId \(oldSecureInternetServer.orgId)): \(error)")
                 }
             }
-        }
 
-        for simpleServer in oldAppData.simpleServers {
-            let serverURLString = simpleServer.baseURLString
-            let isInstituteAccessServer = isDiscoveryEnabled ? eduVPNCommon.isInstituteAccessServer(baseURLString: serverURLString) : false
-            if isInstituteAccessServer {
-                logger.log("\(#function): Migrating institute access server with id \(serverURLString)")
+            // Attempt to migrate institute access server without accessing disco server_list.json from the network
+            var unmigratedServerBaseURLs: [String] = []
+            for simpleServer in oldAppData.simpleServers {
+                let serverURLString = simpleServer.baseURLString
                 do {
                     try eduVPNCommon.addServerNonInteractively(serverType: .instituteAccess, serverId: serverURLString)
+                    logger.log("\(#function): Migrated institute access server with id \(serverURLString) using cached server list")
                 } catch {
-                    logger.log("Error: \(#function): While migrating institute access server (baseURL: \(serverURLString)): \(error)")
+                    logger.log("Attempt to migrate server \(serverURLString)) as institute access server failed with cached server list (will try again with updated disco list): \(error)")
+                    unmigratedServerBaseURLs.append(serverURLString)
                 }
-            } else {
-                logger.log("\(#function): Migrating custom server with id \(serverURLString)")
+            }
+
+            // If some servers are not yet identified as institute access servers, try
+            // updating disco server_list.json and retry. Failing that, add as custom server.
+            if !unmigratedServerBaseURLs.isEmpty {
+                logger.log("\(#function): Updating discovery servers")
+                _ = try await eduVPNCommon.getDiscoveryServers(searchQuery: "", shouldUseCachedDataOnly: false)
+                logger.log("\(#function): Updated discovery servers")
+                for serverURLString in unmigratedServerBaseURLs {
+                    do {
+                        try eduVPNCommon.addServerNonInteractively(serverType: .instituteAccess, serverId: serverURLString)
+                        logger.log("\(#function): Migrated institute access server with id \(serverURLString) using network-updated server list")
+                    } catch {
+                        logger.log("Attempt to migrate server \(serverURLString)) as institute access server failed with network-updated server list (will try as custom server): \(error)")
+                        do {
+                            try eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
+                            logger.log("\(#function): Migrated custom server with id \(serverURLString)")
+                        } catch {
+                            logger.log("Error: \(#function): While migrating custom server (baseURL: \(serverURLString)): \(error)")
+                        }
+                    }
+                }
+            }
+        }
+
+        if !isDiscoveryEnabled {
+            for simpleServer in oldAppData.simpleServers {
+                let serverURLString = simpleServer.baseURLString
                 do {
                     try eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: serverURLString)
+                    logger.log("\(#function): Migrated custom server with id \(serverURLString)")
                 } catch {
                     logger.log("Error: \(#function): While migrating custom server (baseURL: \(serverURLString)): \(error)")
                 }
