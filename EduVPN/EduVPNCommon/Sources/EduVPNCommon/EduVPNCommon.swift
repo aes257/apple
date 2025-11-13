@@ -9,12 +9,16 @@ import CEduVPNCommon
 import Combine
 import Foundation
 
-public enum EduVPNCommonError: Error, Equatable {
+public enum EduVPNCommonError: Error, Equatable, CustomDebugStringConvertible {
     case libeduvpncommonError(EduVPNCommon.LibEduVPNCommonError)
     case JSONParseError(String, String)
     case unexpectedNullJSON
     case stringIsNotUTF8Encoded(String)
     case unknownServerType(UInt32)
+
+    public var debugDescription: String {
+        localizedErrorMessage
+    }
 
     public var localizedErrorMessage: String {
         switch self {
