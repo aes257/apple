@@ -106,13 +106,15 @@ extension EduVPNCommon.Server {
             return ""
         }
         let string = supportContacts.map { supportContact in
-            if let lastColonIndex = supportContact.lastIndex(of: ":") {
-                let textStartIndex = supportContact.index(after: lastColonIndex)
-                var text = supportContact[textStartIndex...]
-                if text.hasSuffix("/") {
-                    text.removeLast()
+            if let firstColonIndex = supportContact.firstIndex(of: ":") {
+                let scheme = supportContact[..<firstColonIndex]
+                if scheme == "mailto" {
+                    let emailIdStartIndex = supportContact.index(after: firstColonIndex)
+                    var emailId = supportContact[emailIdStartIndex...]
+                    return "[\(emailId)](\(supportContact))"
+                } else {
+                    return "[\(supportContact)](\(supportContact))"
                 }
-                return "[\(text)](\(supportContact))"
             } else {
                 return supportContact
             }
