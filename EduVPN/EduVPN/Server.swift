@@ -108,10 +108,10 @@ extension EduVPNCommon.Server {
         let string = supportContacts.map { supportContact in
             if let firstColonIndex = supportContact.firstIndex(of: ":") {
                 let scheme = supportContact[..<firstColonIndex]
-                if scheme == "mailto" {
-                    let emailIdStartIndex = supportContact.index(after: firstColonIndex)
-                    var emailId = supportContact[emailIdStartIndex...]
-                    return "[\(emailId)](\(supportContact))"
+                if scheme == "mailto" || scheme == "tel" {
+                    let emailIdOrPhoneStartIndex = supportContact.index(after: firstColonIndex)
+                    let emailIdOrPhone = supportContact[emailIdOrPhoneStartIndex...]
+                    return "[\(emailIdOrPhone)](\(supportContact))"
                 } else {
                     return "[\(supportContact)](\(supportContact))"
                 }
