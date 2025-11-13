@@ -79,3 +79,10 @@ need wg-go in the app, but Xcode adds it unwantedly. To remove it:
  6. Under _Link Binary With Libraries_, click on _WireGuardKit_, and then click on '-'
  7. Build / Archive
 
+### Errors about missing files
+
+In case you see any errors like "Build input file cannot be found", you can try doing this in Xcode:
+
+ 1. _Product_ > _Clean Build Folder..._
+ 2. _File_ > _Packages_ > _Reset Package Caches_
+
