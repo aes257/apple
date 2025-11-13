@@ -151,7 +151,21 @@ final class TunnelManager: TunnelManagerProtocol {
             tunnelProviderManager.isEnabled = true
             tunnelProviderManager.isOnDemandEnabled = true
             tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
-            try await tunnelProviderManager.saveToPreferences()
+            do {
+                try await tunnelProviderManager.saveToPreferences()
+            } catch {
+                if let vpnError = error as? NEVPNError, vpnError.code == NEVPNError.configurationStale {
+                    try await tunnelProviderManager.loadFromPreferences()
+                    if tunnelProviderManager.isOnDemandEnabled == false {
+                        tunnelProviderManager.isEnabled = true
+                        tunnelProviderManager.isOnDemandEnabled = true
+                        tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
+                        try await tunnelProviderManager.saveToPreferences()
+                    }
+                } else {
+                    throw error
+                }
+            }
         }
     }
 
@@ -159,7 +173,20 @@ final class TunnelManager: TunnelManagerProtocol {
         if tunnelProviderManager.isOnDemandEnabled {
             tunnelProviderManager.isOnDemandEnabled = false
             tunnelProviderManager.onDemandRules = []
-            try await tunnelProviderManager.saveToPreferences()
+            do {
+                try await tunnelProviderManager.saveToPreferences()
+            } catch {
+                if let vpnError = error as? NEVPNError, vpnError.code == NEVPNError.configurationStale {
+                    try await tunnelProviderManager.loadFromPreferences()
+                    if tunnelProviderManager.isOnDemandEnabled {
+                        tunnelProviderManager.isOnDemandEnabled = false
+                        tunnelProviderManager.onDemandRules = []
+                        try await tunnelProviderManager.saveToPreferences()
+                    }
+                } else {
+                    throw error
+                }
+            }
         }
     }
 
