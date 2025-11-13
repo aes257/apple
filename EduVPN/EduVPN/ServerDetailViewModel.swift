@@ -648,7 +648,7 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
             .map { ($0.key, $0.value) }
             .sorted {
                 // Descending order of priority
-                if $0.1.priority != $0.1.priority {
+                if $0.1.priority != $1.1.priority {
                     return $0.1.priority > $1.1.priority
                 }
                 // But if priority is the same, alphabetical order of id
