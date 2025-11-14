@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.3
+
+- Fix the issue where some institute access servers were migrated as custom servers (#543)
+- Fix stale configuration error while in the main screen (#544)
+- Fix handling of profile priority (#545)
+- Fix formatting of support contact text for http: and https: support URLs (#546)
+- Fix formatting of support contact text for tel: support URLs (#547)
 
 ## 4.0.2
 
@@ -13,15 +20,15 @@
 
 ## 4.0.0 (Let's Connect only)
 
-- Rewritten using eduvpn-common library and SwiftUI
-- Support for proxyguard
 - Make the server detail view work in iPhone landscape orientation
 - Show "No network connectivity" banner when applicable
+- Make search domains work when using WireGuard (#524)
 
 ## 3.1.0 (Let's Connect only)
 
 - Rewritten using eduvpn-common library and SwiftUI
 - Support for proxyguard
+- Removed support for importing OpenVPN configs
 
 ## 3.0.8
 
