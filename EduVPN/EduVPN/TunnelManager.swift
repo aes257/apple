@@ -28,6 +28,7 @@ struct CurrentServerInfo {
 
 @MainActor
 protocol TunnelManagerProtocol: ObservableObject {
+    var logger: Logger? { get set }
     var connectionStatus: NEVPNStatus { get } // Published
 
     static func create() async throws -> Self
@@ -49,6 +50,7 @@ protocol TunnelManagerProtocol: ObservableObject {
 #if !targetEnvironment(simulator)
 @MainActor
 final class TunnelManager: TunnelManagerProtocol {
+    var logger: Logger? = nil
     @Published var connectionStatus: NEVPNStatus = .invalid
 
     var connectionStatusString: String {
@@ -153,14 +155,19 @@ final class TunnelManager: TunnelManagerProtocol {
             tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
             do {
                 try await tunnelProviderManager.saveToPreferences()
+                logger?.log("\(#function): saveToPreferences succeeded. On-demand enabled.")
             } catch {
+                logger?.log("\(#function): saveToPreferences failed. Error: \(error)")
                 if let vpnError = error as? NEVPNError, vpnError.code == NEVPNError.configurationStale {
+                    logger?.log("\(#function): saveToPreferences failed because of stale configuration. Attempting to reload configuration...")
                     try await tunnelProviderManager.loadFromPreferences()
+                    logger?.log("\(#function): loadFromPreferences succeeded")
                     if tunnelProviderManager.isOnDemandEnabled == false {
                         tunnelProviderManager.isEnabled = true
                         tunnelProviderManager.isOnDemandEnabled = true
                         tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
                         try await tunnelProviderManager.saveToPreferences()
+                        logger?.log("\(#function): saveToPreferences succeeded after reload and retry, On-demand enabled")
                     }
                 } else {
                     throw error
@@ -175,13 +182,18 @@ final class TunnelManager: TunnelManagerProtocol {
             tunnelProviderManager.onDemandRules = []
             do {
                 try await tunnelProviderManager.saveToPreferences()
+                logger?.log("\(#function): saveToPreferences succeeded. On-demand disabled.")
             } catch {
+                logger?.log("\(#function): saveToPreferences failed. Error: \(error)")
                 if let vpnError = error as? NEVPNError, vpnError.code == NEVPNError.configurationStale {
+                    logger?.log("\(#function): saveToPreferences failed because of stale configuration. Attempting to reload configuration...")
                     try await tunnelProviderManager.loadFromPreferences()
+                    logger?.log("\(#function): loadFromPreferences succeeded")
                     if tunnelProviderManager.isOnDemandEnabled {
                         tunnelProviderManager.isOnDemandEnabled = false
                         tunnelProviderManager.onDemandRules = []
                         try await tunnelProviderManager.saveToPreferences()
+                        logger?.log("\(#function): saveToPreferences succeeded after reload and retry, On-demand disabled")
                     }
                 } else {
                     throw error
@@ -251,6 +263,7 @@ final class TunnelManager: TunnelManagerProtocol {
 #if targetEnvironment(simulator)
 @MainActor
 final class TunnelManager: TunnelManagerProtocol {
+    var logger: Logger? = nil
     @Published var connectionStatus: NEVPNStatus = .invalid
     private var providerProtocolConfiguration: NETunnelProviderProtocol? = nil
     private var _isOnDemandEnabled: Bool = false

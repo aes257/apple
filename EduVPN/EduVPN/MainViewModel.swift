@@ -121,6 +121,7 @@ class MainViewModel: ObservableObject {
         }
         do {
             let tunnelManager = try await TunnelManager.create()
+            tunnelManager.logger = self.logger
             self.tunnelManager = tunnelManager
             self.isTunnelManagerInitialized = true
             if tunnelManager.isVPNOn() {
