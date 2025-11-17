@@ -224,6 +224,17 @@ func stateCB(_ oldState: Int32, _ newState: Int32, _ context: UnsafeMutableRawPo
         default:
             break
         }
+
+        if !isAuthCancelled {
+            if oldFSMState != StateOAuthStarted && newFSMState == StateOAuthStarted {
+                await eduVPNCommon.setIsAuthInProgress(true)
+                delegate.startedAuthenticating()
+            }
+            if oldFSMState == StateOAuthStarted && newFSMState != StateOAuthStarted {
+                await eduVPNCommon.setIsAuthInProgress(false)
+                delegate.doneAuthenticating()
+            }
+        }
     }
     return 1
 }
