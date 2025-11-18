@@ -63,16 +63,6 @@ struct ServerDetailView: View {
         self._path = path
     }
 
-    #if os(macOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
-    var boldTextFont: Font = .custom("OpenSans-Bold", size: 13, relativeTo: .body)
-    var bigTextFont: Font = .custom("OpenSans-Regular", size: 15, relativeTo: .body)
-    #elseif os(iOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
-    var boldTextFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
-    var bigTextFont: Font = .custom("OpenSans-Regular", size: 17, relativeTo: .body)
-    #endif
-
     var body: some View {
         VStack(alignment: .center) {
             NetworkMonitorView(networkMonitor: self.networkMonitor)
@@ -90,7 +80,8 @@ struct ServerDetailView: View {
             VStack(spacing: verticalSizeClass == .compact ? 0 : nil) {
                 HStack {
                     Text(viewModel.state.description)
-                        .font(bigTextFont)
+                        .font(verticalSizeClass == .compact ? .headline : .title)
+                        .multilineTextAlignment(.center)
                     if viewModel.state == .testingConnection {
                         Button("Cancel") {
                             viewModel.cancelConnectionTesting()
@@ -100,7 +91,7 @@ struct ServerDetailView: View {
                 }
                 .frame(minHeight: 50)
                 Text(viewModel.sessionValidityMessage)
-                    .font(textFont)
+                    .font(.body)
                     .foregroundStyle(.secondary)
                     .opacity(viewModel.isValidityMessageShown ? 1 : 0)
             }.frame(minHeight: verticalSizeClass == .compact ? nil : 60)
@@ -126,7 +117,7 @@ struct ServerDetailView: View {
                 } label: {
                     HStack {
                         Text("Connection Info")
-                            .font(textFont)
+                            .font(.body)
                         Spacer()
                         Image(systemName: viewModel.isConnectionInfoShown ? "chevron.down" : "chevron.up")
                     }
@@ -155,7 +146,7 @@ struct ServerDetailView: View {
                         Image(systemName: "chevron.right")
                     }
                     .padding()
-                    .font(textFont)
+                    .font(.body)
                 }
                 .sheet(isPresented: $viewModel.isConnectionInfoShown) {
                     NavigationView {
@@ -300,14 +291,6 @@ struct ServerDetailHeaderView: View {
     @ObservedObject private var viewModel: ServerDetailViewModel
     @Environment(\.verticalSizeClass) var verticalSizeClass
 
-    #if os(macOS)
-    var headlineFont: Font = .custom("OpenSans-Bold", size: 16, relativeTo: .headline)
-    var subheadlineFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .subheadline)
-    #elseif os(iOS)
-    var headlineFont: Font = .custom("OpenSans-Bold", size: 20, relativeTo: .headline)
-    var subheadlineFont: Font = .custom("OpenSans-Regular", size: 15, relativeTo: .subheadline)
-    #endif
-
     init(viewModel: ServerDetailViewModel) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
     }
@@ -319,19 +302,19 @@ struct ServerDetailHeaderView: View {
                     Image(decorative: "CountryFlag_\(countryCode)")
                 }
                 Text(viewModel.server.displayName)
-                    .font(headlineFont)
+                    .font(verticalSizeClass == .compact ? .title3.bold() : .title.bold())
                     .foregroundColor(Color("BoldUITextColor", bundle: .main))
             }
             if verticalSizeClass != .compact {
                 Text(viewModel.server.displayNameDetail)
-                    .font(subheadlineFont)
+                    .font(.subheadline)
             }
             if viewModel.server.hasSupportContacts {
                 HStack(spacing: 5) {
                     Text("Support:")
                     Text(viewModel.server.supportContactsString)
                 }
-                .font(subheadlineFont)
+                .font(.body)
             }
         }
     }
@@ -348,12 +331,6 @@ struct ServerDetailAdditionalControl: View {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
     }
 
-    #if os(macOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .body)
-    #elseif os(iOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 14, relativeTo: .body)
-    #endif
-
     var body: some View {
         VStack {
             ZStack {
@@ -364,6 +341,7 @@ struct ServerDetailAdditionalControl: View {
                                 await viewModel.renewSession()
                             }
                         }
+                        .font(.body)
                     case (false, .proceedingToConnect), (false, .connecting), (false, .disconnecting), (false, .testingConnection):
                         ProgressView()
                             .progressViewStyle(.circular)
@@ -384,6 +362,7 @@ struct ServerDetailAdditionalControl: View {
                                         Text($0.1.displayName?.stringForCurrentLanguage() ?? "Unknown").tag($0.0)
                                     }
                                 }
+                                .font(.body)
                                 .padding(.horizontal)
                                 #elseif os(iOS)
                                 Divider()
@@ -421,7 +400,7 @@ struct ServerDetailAdditionalControl: View {
                 if (viewModel.state == .connected && viewModel.hasAutomaticallyReconnectedWithTCP) {
                     HStack(alignment: .center) {
                         Text("VPN Protocol has been switched")
-                            .font(textFont)
+                            .font(.caption)
                         if #available(iOS 16.4, macOS 13.3, *) {
                             Button {
                                 isProtocolAutoSwitchedPopoverShown.toggle()
@@ -431,7 +410,7 @@ struct ServerDetailAdditionalControl: View {
                             .buttonStyle(.borderless)
                             .popover(isPresented: $isProtocolAutoSwitchedPopoverShown) {
                                 Text("We have switched to a new VPN protocol as the previous protocol was blocked by the network")
-                                    .font(textFont)
+                                    .font(.body)
                                     .multilineTextAlignment(.center)
                                     .padding()
                                     #if os(iOS)
@@ -460,8 +439,8 @@ struct ServerDetailAdditionalControl: View {
 struct ConnectionInfoView : View {
     @ObservedObject private var viewModel: ServerDetailViewModel
 
-    var fieldNameFont: Font = .custom("OpenSans-Bold", size: 12, relativeTo: .body)
-    var fieldValueFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
+    var fieldNameFont: Font = .callout.bold()
+    var fieldValueFont: Font = .body
 
     init(viewModel: ServerDetailViewModel) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
@@ -520,8 +499,8 @@ struct ConnectionInfoView : View {
 struct ConnectionInfoView : View {
     @ObservedObject private var viewModel: ServerDetailViewModel
 
-    var fieldNameFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
-    var fieldValueFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
+    var fieldNameFont: Font = .callout.bold()
+    var fieldValueFont: Font = .body
 
     init(viewModel: ServerDetailViewModel) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
