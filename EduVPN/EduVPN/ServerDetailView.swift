@@ -10,7 +10,7 @@ import SwiftUI
 
 @MainActor
 struct ServerDetailView: View {
-    @StateObject private var viewModel: ServerDetailViewModel
+    @ObservedObject private var viewModel: ServerDetailViewModel
 
     #if os(macOS)
     @ObservedObject var menuBridge = MenuBridge.shared
@@ -39,7 +39,7 @@ struct ServerDetailView: View {
         self.logger = viewModel.logger
         self.networkMonitor = viewModel.networkMonitor
         self.notificationManager = viewModel.notificationManager
-        self._viewModel = StateObject(wrappedValue: viewModel)
+        self.viewModel = viewModel
         self._isSettingsShown = isSettingsShown
         self._path = path
     }

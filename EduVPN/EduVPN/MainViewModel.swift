@@ -49,6 +49,8 @@ class MainViewModel: ObservableObject {
     var tunnelManager: TunnelManager? = nil
     @ObservedObject var notificationManager: NotificationManager
 
+    var currentServerDetailViewModel: ServerDetailViewModel?
+
     var clientId: String {
         self.eduVPNCommon.clientId
     }
@@ -84,6 +86,25 @@ class MainViewModel: ObservableObject {
                 await self.update()
             }
         }
+    }
+
+    func serverDetailViewModel(server: EduVPNCommon.Server) -> ServerDetailViewModel {
+        if let currentServerDetailViewModel = self.currentServerDetailViewModel {
+            if currentServerDetailViewModel.server.uniqueId != server.uniqueId {
+                self.logger.log("MainViewModel.serverDetailViewModel: Server mismatch (current server: \(currentServerDetailViewModel.server.uniqueId), requested server: \(server.uniqueId))")
+            }
+            return currentServerDetailViewModel
+        }
+        let viewModel = ServerDetailViewModel(
+            server: server,
+            eduVPNCommon: self.eduVPNCommon,
+            logger: self.logger,
+            networkMonitor: self.networkMonitor,
+            tunnelManager: self.tunnelManager!,
+            notificationManager: self.notificationManager
+        )
+        self.currentServerDetailViewModel = viewModel
+        return viewModel
     }
 
     static func createLogger() -> Logger {

@@ -191,16 +191,8 @@ struct MainView: View {
                                         .map { $0.servers }
                                         .flatMap { $0 }
                                     if let server = servers.first(where: { linkName == "server:\($0.uniqueId)" }) {
-                                        let serverDetailViewModel = ServerDetailViewModel(
-                                            server: server,
-                                            eduVPNCommon: self.eduVPNCommon,
-                                            logger: self.logger,
-                                            networkMonitor: self.viewModel.networkMonitor,
-                                            tunnelManager: self.viewModel.tunnelManager!,
-                                            notificationManager: self.viewModel.notificationManager
-                                        )
                                         ServerDetailView(
-                                            viewModel: serverDetailViewModel,
+                                            viewModel: viewModel.serverDetailViewModel(server: server),
                                             isSettingsShown: $isSettingsShown,
                                             path: $path
                                         )
@@ -225,6 +217,7 @@ struct MainView: View {
                 if value.count == 0 {
                     // It's a pop-to-root
                     self.eduVPNCommon.setClientConnectionState(.main)
+                    self.viewModel.currentServerDetailViewModel = nil
                     #if os(macOS)
                     if menuBridge.activeServerId == nil {
                         if let menuSelectedServerId = menuBridge.menuSelectedServerId {
