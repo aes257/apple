@@ -215,16 +215,19 @@ struct MainView: View {
             #endif
             .onChange(of: path) { value in
                 if value.count == 0 {
-                    // It's a pop-to-root
-                    self.eduVPNCommon.setClientConnectionState(.main)
-                    self.viewModel.currentServerDetailViewModel = nil
-                    #if os(macOS)
-                    if menuBridge.activeServerId == nil {
-                        if let menuSelectedServerId = menuBridge.menuSelectedServerId {
-                            path.append("server:\(menuSelectedServerId)")
+                    if let currentServerDetailViewModel = self.viewModel.currentServerDetailViewModel,
+                       currentServerDetailViewModel.state.isOnState {
+                        logger.log("NavigationPath has been set to empty array but currentServerDetailViewModel has a connected server (\(currentServerDetailViewModel.server.uniqueId)) -- resolving the inconsistency by pushing the server to the navigation stack.")
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) {
+                            self.path.append("server:\(currentServerDetailViewModel.server.uniqueId)")
                         }
+                    } else {
+                        // Used pressed back button
+                        self.eduVPNCommon.setClientConnectionState(.main)
+                        self.viewModel.currentServerDetailViewModel = nil
                     }
-                    #endif
                 }
             }
             .onChange(of: viewModel.connectedOnInitServer) { value in
