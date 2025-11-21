@@ -20,7 +20,7 @@ struct StatusMenu: View {
 
     var body: some View {
         Text(menuBridge.activeServerState.description)
-        if menuBridge.activeServerState.isOnState, let displayName = menuBridge.activeServerDetailViewModel?.server.displayName {
+        if menuBridge.activeServerState.isOnState, let displayName = menuBridge.mainViewModel?.currentServerDetailViewModel?.server.displayName {
             Text(displayName)
         }
         Divider()
@@ -124,45 +124,69 @@ struct MenuActions {
     }
 }
 
+@MainActor
 class MenuBridge: ObservableObject {
     @Published var servers: [EduVPNCommon.Server] = []
-    @Published var activeServerId: String?
+    @Published var isNavigationPathUpdateRequired = false
     @Published var activeServerState: ServerDetailViewModel.State = .notStarted
 
-    @Published var menuSelectedServerId: String?
-
-    weak var activeServerDetailViewModel: ServerDetailViewModel?
+    weak var mainViewModel: MainViewModel? = nil
 
     static var shared = MenuBridge()
 
     func binding(uniqueId: String) -> Binding<Bool> {
         Binding<Bool>(
             get: {
-                self.activeServerId == uniqueId && self.activeServerState.isOnState
+                if self.activeServerState.isOnState {
+                    return (self.mainViewModel?.currentServerDetailViewModel?.server.uniqueId == uniqueId)
+                } else {
+                    return false
+                }
             },
             set: { newValue in
                 if newValue {
-                    if self.activeServerId != uniqueId {
-                        Task {
-                            await self.activeServerDetailViewModel?.cancelConnection()
-                            await MainActor.run {
-                                self.activeServerId = nil
-                                self.menuSelectedServerId = uniqueId
+                    // The server corresponding to uniqueId was turned ON through the status menu
+                    if let currentServerDetailViewModel = self.mainViewModel?.currentServerDetailViewModel {
+                        if currentServerDetailViewModel.server.uniqueId == uniqueId {
+                            // Nothing to do
+                        } else {
+                            // We need to connect to a different server
+                            Task { [weak self] in
+                                await currentServerDetailViewModel.cancelConnection()
+                                if let self = self, let mainViewModel = self.mainViewModel {
+                                    mainViewModel.currentServerDetailViewModel = nil
+                                    if let server = self.servers.first(where: { uniqueId == $0.uniqueId }) {
+                                        let newViewModel = mainViewModel.serverDetailViewModel(server: server)
+                                        self.isNavigationPathUpdateRequired = true
+                                        await newViewModel.proceedToConnect()
+                                        self.isNavigationPathUpdateRequired = true
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        // No server is active, and we need to connect to a server
+                        Task { [weak self] in
+                            if let self = self, let mainViewModel = self.mainViewModel {
+                                mainViewModel.currentServerDetailViewModel = nil
+                                if let server = self.servers.first(where: { uniqueId == $0.uniqueId }) {
+                                    let newViewModel = mainViewModel.serverDetailViewModel(server: server)
+                                    self.isNavigationPathUpdateRequired = true
+                                    await newViewModel.proceedToConnect()
+                                }
                             }
                         }
                     }
-                    if self.activeServerId == uniqueId && !self.activeServerState.isOnState {
-                        Task {
-                            await self.activeServerDetailViewModel?.proceedToConnect()
-                        }
-                    }
                 } else {
-                    if self.activeServerId == uniqueId {
-                        Task {
-                            await self.activeServerDetailViewModel?.cancelConnection()
-                            await MainActor.run {
-                                self.activeServerId = nil
-                                self.menuSelectedServerId = nil
+                    // The server corresponding to uniqueId was turned OFF through the status menu
+                    if let currentServerDetailViewModel = self.mainViewModel?.currentServerDetailViewModel {
+                        if (currentServerDetailViewModel.server.uniqueId != uniqueId) {
+                            self.mainViewModel?.logger.log("MenuBridge.binding: currentServerDetailViewModel uniqueId \(currentServerDetailViewModel.server.uniqueId) doesn't match with the uniqueId of the server being turned off \(uniqueId)")
+                        }
+                        Task { [weak self] in
+                            await currentServerDetailViewModel.cancelConnection()
+                            if let self = self {
+                                self.mainViewModel?.currentServerDetailViewModel = nil
                             }
                         }
                     }

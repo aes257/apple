@@ -159,28 +159,10 @@ struct ServerDetailView: View {
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
         .onAppear {
-            let isVPNOn = viewModel.isVPNOn()
-            if !isVPNOn {
+            if viewModel.state == .notStarted {
                 beginConnectionFlow()
             }
-            #if os(macOS)
-            menuBridge.activeServerDetailViewModel = viewModel
-            menuBridge.activeServerId = viewModel.server.uniqueId
-            #endif
         }
-        .onDisappear {
-            #if os(macOS)
-            menuBridge.activeServerDetailViewModel = nil
-            menuBridge.activeServerId = nil
-            #endif
-        }
-        #if os(macOS)
-        .onChange(of: menuBridge.activeServerId) { activeServerId in
-            if activeServerId == nil {
-                dismiss()
-            }
-        }
-        #endif
         .alert(isPresented: $isAlertPresented, error: alertError)
         .sheet(isPresented: $viewModel.shouldShowCountryPicker) {
             NavigationStack {

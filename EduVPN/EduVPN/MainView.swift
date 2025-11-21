@@ -250,21 +250,49 @@ struct MainView: View {
                     }
                 }
             }
-            #if os(macOS)
-            .onChange(of: menuBridge.menuSelectedServerId) { menuSelectedServerId in
-                MainActor.assertIsolated("onChange menuSelectedServerId")
-                if menuBridge.activeServerId == nil {
-                    if let menuSelectedServerId = menuSelectedServerId {
-                        path.append("server:\(menuSelectedServerId)")
+            .onChange(of: menuBridge.isNavigationPathUpdateRequired) { isNavigationPathUpdateRequired in
+                if isNavigationPathUpdateRequired {
+                    if let currentServerDetailViewModel = self.viewModel.currentServerDetailViewModel {
+                        var transaction = Transaction()
+                        transaction.disablesAnimations = true
+                        withTransaction(transaction) {
+                            if path.count > 0 {
+                                path.removeLast()
+                            }
+                            self.path.append("server:\(currentServerDetailViewModel.server.uniqueId)")
+                        }
+                    } else {
+                        if path.count > 0 {
+                            var transaction = Transaction()
+                            transaction.disablesAnimations = true
+                            withTransaction(transaction) {
+                                if path.count > 0 {
+                                    path.removeLast()
+                                }
+                            }
+                        }
                     }
+                    menuBridge.isNavigationPathUpdateRequired = false
                 }
             }
-            #endif
             .opacity(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
             .disabled(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
             .onAppear {
                 if isPrivacyDisclaimerAccepted == false {
                     isPrivacyPolicyShown = true
+                }
+                if let currentServerDetailViewModel = self.viewModel.currentServerDetailViewModel,
+                   currentServerDetailViewModel.state.isOnState {
+                    // If we're already connected, we should ensure we're showing the correct view model.
+                    // The user might have connected through the status menu while the window was closed.
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        if path.count > 0 {
+                            path.removeLast()
+                        }
+                        self.path.append("server:\(currentServerDetailViewModel.server.uniqueId)")
+                    }
                 }
             }
             .sheet(isPresented: $isSettingsShown) {

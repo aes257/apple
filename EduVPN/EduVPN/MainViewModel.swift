@@ -72,6 +72,10 @@ class MainViewModel: ObservableObject {
         eduVPNCommon.listUpdateDelegate = self
         networkMonitor.logger = logger
 
+        #if os(macOS)
+        MenuBridge.shared.mainViewModel = self
+        #endif
+
         let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
         let hasCurrentVersionData = FileManager.default.fileExists(atPath: stateFilePath)
         if !hasCurrentVersionData && DataMigration.hasOldAppData() {
@@ -90,9 +94,6 @@ class MainViewModel: ObservableObject {
 
     func serverDetailViewModel(server: EduVPNCommon.Server) -> ServerDetailViewModel {
         if let currentServerDetailViewModel = self.currentServerDetailViewModel {
-            if currentServerDetailViewModel.server.uniqueId != server.uniqueId {
-                self.logger.log("MainViewModel.serverDetailViewModel: Server mismatch (current server: \(currentServerDetailViewModel.server.uniqueId), requested server: \(server.uniqueId))")
-            }
             return currentServerDetailViewModel
         }
         let viewModel = ServerDetailViewModel(
