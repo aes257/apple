@@ -34,31 +34,12 @@ struct ServerDetailView: View {
     private let logger: Logger
     private let networkMonitor: NetworkMonitor
 
-    init(
-        eduVPNCommon: EduVPNCommon,
-        logger: Logger,
-        networkMonitor: NetworkMonitor,
-        server: EduVPNCommon.Server,
-        tunnelManager: TunnelManager,
-        notificationManager: NotificationManager,
-        isSettingsShown: Binding<Bool>,
-        path: Binding<NavigationPath>
-    ) {
-        self.eduVPNCommon = eduVPNCommon
-        self.logger = logger
-        self.networkMonitor = networkMonitor
-        self.notificationManager = notificationManager
-        self._viewModel = StateObject(
-            wrappedValue:
-                ServerDetailViewModel(
-                    server: server,
-                    eduVPNCommon: eduVPNCommon,
-                    logger: logger,
-                    networkMonitor: networkMonitor,
-                    tunnelManager: tunnelManager,
-                    notificationManager: notificationManager
-                )
-        )
+    init(viewModel: ServerDetailViewModel, isSettingsShown: Binding<Bool>, path: Binding<NavigationPath>) {
+        self.eduVPNCommon = viewModel.eduVPNCommon
+        self.logger = viewModel.logger
+        self.networkMonitor = viewModel.networkMonitor
+        self.notificationManager = viewModel.notificationManager
+        self._viewModel = StateObject(wrappedValue: viewModel)
         self._isSettingsShown = isSettingsShown
         self._path = path
     }

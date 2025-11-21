@@ -72,8 +72,8 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     @Published var server: EduVPNCommon.Server
-    private let eduVPNCommon: EduVPNCommon
-    private let tunnelManager: TunnelManager
+    let eduVPNCommon: EduVPNCommon
+    let tunnelManager: TunnelManager
     @ObservedObject var notificationManager: NotificationManager
     private var connectionInfoHelper: ConnectionInfoHelper?
 
@@ -199,8 +199,8 @@ class ServerDetailViewModel: ObservableObject {
     private var showRenewButtonTimer: Timer?
     private var showValidityMessageTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
-    private let logger: Logger
-    private let networkMonitor: NetworkMonitor
+    let logger: Logger
+    let networkMonitor: NetworkMonitor
     private var vpnProtocol: EduVPNCommon.VPNProtocol? = nil
 
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, logger: Logger, networkMonitor: NetworkMonitor,

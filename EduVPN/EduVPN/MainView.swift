@@ -154,13 +154,16 @@ struct MainView: View {
                                         server = .secureInternetServer(secureInternetServerData)
                                     }
                                 }
-                                return ServerDetailView(
+                                let serverDetailViewModel = ServerDetailViewModel(
+                                    server: server,
                                     eduVPNCommon: self.eduVPNCommon,
                                     logger: self.logger,
-                                    networkMonitor: viewModel.networkMonitor,
-                                    server: server,
+                                    networkMonitor: self.viewModel.networkMonitor,
                                     tunnelManager: self.viewModel.tunnelManager!,
-                                    notificationManager: self.viewModel.notificationManager,
+                                    notificationManager: self.viewModel.notificationManager
+                                )
+                                return ServerDetailView(
+                                    viewModel: serverDetailViewModel,
                                     isSettingsShown: $isSettingsShown,
                                     path: $path
                                 )
@@ -210,13 +213,16 @@ struct MainView: View {
                                         .map { $0.servers }
                                         .flatMap { $0 }
                                     if let server = servers.first(where: { linkName == "server:\($0.uniqueId)" }) {
-                                        ServerDetailView(
+                                        let serverDetailViewModel = ServerDetailViewModel(
+                                            server: server,
                                             eduVPNCommon: self.eduVPNCommon,
                                             logger: self.logger,
-                                            networkMonitor: viewModel.networkMonitor,
-                                            server: server,
+                                            networkMonitor: self.viewModel.networkMonitor,
                                             tunnelManager: self.viewModel.tunnelManager!,
-                                            notificationManager: self.viewModel.notificationManager,
+                                            notificationManager: self.viewModel.notificationManager
+                                        )
+                                        ServerDetailView(
+                                            viewModel: serverDetailViewModel,
                                             isSettingsShown: $isSettingsShown,
                                             path: $path
                                         )
