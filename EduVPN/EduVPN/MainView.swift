@@ -90,7 +90,7 @@ struct MainView: View {
                             List(viewModel.sections) { section in
                                 Section {
                                     ForEach(section.servers, id: \.rowId) { server in
-                                        NavigationLink(value: server) {
+                                        NavigationLink(value: "server:\(server.uniqueId)") {
                                             HStack {
                                                 Text(server.displayName)
                                                     .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
@@ -146,28 +146,6 @@ struct MainView: View {
 #if os(iOS)
                             .navigationBarTitle("", displayMode: .inline)
 #endif
-                            .navigationDestination(for: EduVPNCommon.Server.self) { _server in
-                                var server = _server
-                                // Fix stale server struct getting passed in here as navigation destination
-                                if case .secureInternetServer = server {
-                                    if let secureInternetServerData = viewModel.secureInternetServerData {
-                                        server = .secureInternetServer(secureInternetServerData)
-                                    }
-                                }
-                                let serverDetailViewModel = ServerDetailViewModel(
-                                    server: server,
-                                    eduVPNCommon: self.eduVPNCommon,
-                                    logger: self.logger,
-                                    networkMonitor: self.viewModel.networkMonitor,
-                                    tunnelManager: self.viewModel.tunnelManager!,
-                                    notificationManager: self.viewModel.notificationManager
-                                )
-                                return ServerDetailView(
-                                    viewModel: serverDetailViewModel,
-                                    isSettingsShown: $isSettingsShown,
-                                    path: $path
-                                )
-                            }
                             .navigationDestination(for: String.self) { linkName in
                                 if linkName == "add" {
                                     if ClientConfiguration.isDiscoveryEnabled() {
