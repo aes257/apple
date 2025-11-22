@@ -230,7 +230,7 @@ struct MainView: View {
             .onChange(of: viewModel.connectedOnInitServer) { value in
                 if let value = value {
                     // VPN is on at app launch -- push the server detail view
-                    path.append(value)
+                    path.append("server:\(value.uniqueId)")
                 }
             }
             .onChange(of: viewModel.shouldAutoPushAddServer) { value in
