@@ -9,6 +9,7 @@
 import AuthenticationServices
 #endif
 
+import Combine
 import EduVPNCommon
 import SwiftUI
 
@@ -60,6 +61,8 @@ class MainViewModel: ObservableObject {
     public let logger: Logger
     public let networkMonitor: NetworkMonitor
 
+    private var navigationPathObserver: AnyCancellable?
+
     init() {
         self.eduVPNCommon = EduVPNCommon.shared
         self.logger = Self.createLogger()
@@ -89,6 +92,25 @@ class MainViewModel: ObservableObject {
         } else {
             Task {
                 await self.update()
+            }
+        }
+
+        self.navigationPathObserver = self.$navigationPath.sink { [weak self] path in
+            guard let self = self else { return }
+            if path.count == 0 {
+                if let currentServerDetailViewModel = self.currentServerDetailViewModel,
+                   currentServerDetailViewModel.state.isOnState {
+                    logger.log("NavigationPath has been set to empty array but currentServerDetailViewModel has a connected server (\(currentServerDetailViewModel.server.uniqueId)) -- resolving the inconsistency by pushing the server to the navigation stack.")
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        self.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
+                    }
+                } else {
+                    // Used pressed back button
+                    self.eduVPNCommon.setClientConnectionState(.main)
+                    self.currentServerDetailViewModel = nil
+                }
             }
         }
     }

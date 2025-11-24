@@ -212,23 +212,6 @@ struct MainView: View {
             #if os(macOS)
             .frame(minWidth: 320, minHeight: 580)
             #endif
-            .onChange(of: viewModel.navigationPath) { value in
-                if value.count == 0 {
-                    if let currentServerDetailViewModel = self.viewModel.currentServerDetailViewModel,
-                       currentServerDetailViewModel.state.isOnState {
-                        logger.log("NavigationPath has been set to empty array but currentServerDetailViewModel has a connected server (\(currentServerDetailViewModel.server.uniqueId)) -- resolving the inconsistency by pushing the server to the navigation stack.")
-                        var transaction = Transaction()
-                        transaction.disablesAnimations = true
-                        withTransaction(transaction) {
-                            viewModel.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
-                        }
-                    } else {
-                        // Used pressed back button
-                        self.eduVPNCommon.setClientConnectionState(.main)
-                        self.viewModel.currentServerDetailViewModel = nil
-                    }
-                }
-            }
             .onChange(of: viewModel.connectedOnInitServer) { value in
                 if let value = value {
                     // VPN is on at app launch -- push the server detail view
