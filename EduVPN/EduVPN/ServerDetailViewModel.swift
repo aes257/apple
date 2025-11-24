@@ -28,7 +28,7 @@ class ServerDetailViewModel: ObservableObject {
             switch self {
                 case .notStarted: return "Not connected"
                 case .proceedingToConnect: return NSLocalizedString("Contacting the server...", comment: "connection flow status")
-                case .waitingForProfileSelection: return NSLocalizedString("Select a profile and turn on the VPN", comment: "connection flow status")
+                case .waitingForProfileSelection: return NSLocalizedString("Select a profile", comment: "connection flow status")
                 case .configuring: return NSLocalizedString("Configuring...", comment: "connection flow status")
                 case .notConnected: return NSLocalizedString("Not connected", comment: "connection flow status")
                 case .connecting: return NSLocalizedString("Connecting...", comment: "connection flow status")
