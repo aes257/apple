@@ -21,7 +21,6 @@ struct MainView: View {
     @Binding var isSettingsShown: Bool
 
     @State private var isTunnelManagerInitialized = false
-    @State private var path = NavigationPath()
     @State private var isResetConfirmationAlertShown = false
     @State private var isPrivacyPolicyShown = false
 
@@ -83,7 +82,7 @@ struct MainView: View {
             }
             .opacity(viewModel.isMigratingDataFromPreviousVersion ? 1 : 0)
             VStack {
-                NavigationStack(path: $path) {
+                NavigationStack(path: $viewModel.navigationPath) {
                     VStack {
                         NetworkMonitorView(networkMonitor: viewModel.networkMonitor)
                         ScrollViewReader { proxy in
@@ -156,9 +155,9 @@ struct MainView: View {
                                             isAnyServerAdded: self.viewModel.hasServers,
                                             isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
                                             isSettingsShown: $isSettingsShown,
-                                            path: $path,
+                                            path: $viewModel.navigationPath,
                                             dismissWith: { serverType, serverId in
-                                                path.removeLast()
+                                                viewModel.navigationPath.removeLast()
                                                 Task {
                                                     await self.viewModel.update()
                                                     // Ensure the just-added row is visible
@@ -175,11 +174,11 @@ struct MainView: View {
                                             networkMonitor: viewModel.networkMonitor,
                                             isAnyServerAdded: viewModel.hasServers,
                                             isSettingsShown: $isSettingsShown,
-                                            path: $path,
+                                            path: $viewModel.navigationPath,
                                             shouldAutoFocusURLField: !viewModel.shouldAutoPushAddServer,
                                             dismissWith: {
                                                 viewModel.shouldAutoPushAddServer = false
-                                                path.removeLast()
+                                                viewModel.navigationPath.removeLast()
                                                 Task {
                                                     await self.viewModel.update()
                                                 }
@@ -194,7 +193,7 @@ struct MainView: View {
                                         ServerDetailView(
                                             viewModel: viewModel.serverDetailViewModel(server: server),
                                             isSettingsShown: $isSettingsShown,
-                                            path: $path
+                                            path: $viewModel.navigationPath
                                         )
                                     }
                                 }
@@ -203,7 +202,7 @@ struct MainView: View {
                                 MainToolBarContent(
                                     clientId: self.eduVPNCommon.clientId,
                                     isSettingsShown: $isSettingsShown,
-                                    path: $path
+                                    path: $viewModel.navigationPath
                                 )
                             }
                         }
@@ -213,7 +212,7 @@ struct MainView: View {
             #if os(macOS)
             .frame(minWidth: 320, minHeight: 580)
             #endif
-            .onChange(of: path) { value in
+            .onChange(of: viewModel.navigationPath) { value in
                 if value.count == 0 {
                     if let currentServerDetailViewModel = self.viewModel.currentServerDetailViewModel,
                        currentServerDetailViewModel.state.isOnState {
@@ -221,7 +220,7 @@ struct MainView: View {
                         var transaction = Transaction()
                         transaction.disablesAnimations = true
                         withTransaction(transaction) {
-                            self.path.append("server:\(currentServerDetailViewModel.server.uniqueId)")
+                            viewModel.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
                         }
                     } else {
                         // Used pressed back button
@@ -233,13 +232,13 @@ struct MainView: View {
             .onChange(of: viewModel.connectedOnInitServer) { value in
                 if let value = value {
                     // VPN is on at app launch -- push the server detail view
-                    path.append("server:\(value.uniqueId)")
+                    viewModel.navigationPath.append("server:\(value.uniqueId)")
                 }
             }
             .onChange(of: viewModel.shouldAutoPushAddServer) { value in
                 if value {
                     viewModel.shouldAutoPushAddServer = false
-                    path.append("add")
+                    viewModel.navigationPath.append("add")
                 }
             }
             .onChange(of: viewModel.selectedSecureInternetCountryCode) { value in
@@ -256,18 +255,18 @@ struct MainView: View {
                         var transaction = Transaction()
                         transaction.disablesAnimations = true
                         withTransaction(transaction) {
-                            if path.count > 0 {
-                                path.removeLast()
+                            if viewModel.navigationPath.count > 0 {
+                                viewModel.navigationPath.removeLast()
                             }
-                            self.path.append("server:\(currentServerDetailViewModel.server.uniqueId)")
+                            viewModel.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
                         }
                     } else {
-                        if path.count > 0 {
+                        if viewModel.navigationPath.count > 0 {
                             var transaction = Transaction()
                             transaction.disablesAnimations = true
                             withTransaction(transaction) {
-                                if path.count > 0 {
-                                    path.removeLast()
+                                if viewModel.navigationPath.count > 0 {
+                                    viewModel.navigationPath.removeLast()
                                 }
                             }
                         }
@@ -288,10 +287,10 @@ struct MainView: View {
                     var transaction = Transaction()
                     transaction.disablesAnimations = true
                     withTransaction(transaction) {
-                        if path.count > 0 {
-                            path.removeLast()
+                        if viewModel.navigationPath.count > 0 {
+                            viewModel.navigationPath.removeLast()
                         }
-                        self.path.append("server:\(currentServerDetailViewModel.server.uniqueId)")
+                        viewModel.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
                     }
                 }
             }
@@ -338,11 +337,11 @@ struct MainView: View {
                                 try eduVPNCommon.deregister()
                                 AppDataRemover.removeAllData()
                                 eduVPNCommon.register()
-                                if path.count > 0 {
+                                if viewModel.navigationPath.count > 0 {
                                     var transaction = Transaction()
                                     transaction.disablesAnimations = true
                                     withTransaction(transaction) {
-                                        path.removeLast()
+                                        viewModel.navigationPath.removeLast()
                                     }
                                 }
                                 await viewModel.update()

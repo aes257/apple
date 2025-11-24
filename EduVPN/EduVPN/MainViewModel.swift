@@ -29,6 +29,7 @@ class MainViewModel: ObservableObject {
     @Published var isTunnelManagerInitialized: Bool = false
     @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
+    @Published var navigationPath = NavigationPath()
 
     @Published var isAuthInProgress: Bool = false
     @Published var isMigratingDataFromPreviousVersion: Bool = false
