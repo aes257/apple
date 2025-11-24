@@ -28,7 +28,6 @@ class MainViewModel: ObservableObject {
     @Published var shouldAutoPushAddServer: Bool = false
     @Published var hasSecureInternetServer: Bool = false
     @Published var isTunnelManagerInitialized: Bool = false
-    @Published var connectedOnInitServer: EduVPNCommon.Server? = nil
     @Published var urlToOpen: URL? = nil
     @Published var navigationPath = NavigationPath()
 
@@ -176,13 +175,13 @@ class MainViewModel: ObservableObject {
                         if (serverInfo.serverType == currentServer.serverType),
                            (serverInfo.serverId == currentServer.serverId) {
                             isCurrentServerValid = true
-                            connectedOnInitServer = currentServer
+                            // VPN is on at app launch -- push the server detail view
+                            self.navigationPath.append("server:\(currentServer.uniqueId)")
                         }
                     }
                 }
                 if !isCurrentServerValid {
                     try await tunnelManager.disableVPN()
-                    connectedOnInitServer = nil
                 }
             }
         } catch {

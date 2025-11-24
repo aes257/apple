@@ -212,12 +212,6 @@ struct MainView: View {
             #if os(macOS)
             .frame(minWidth: 320, minHeight: 580)
             #endif
-            .onChange(of: viewModel.connectedOnInitServer) { value in
-                if let value = value {
-                    // VPN is on at app launch -- push the server detail view
-                    viewModel.navigationPath.append("server:\(value.uniqueId)")
-                }
-            }
             .onChange(of: viewModel.shouldAutoPushAddServer) { value in
                 if value {
                     viewModel.shouldAutoPushAddServer = false
