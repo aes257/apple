@@ -490,6 +490,7 @@ class ServerDetailViewModel: ObservableObject {
 
     func cancelConnection(forRenewal: Bool = false) async {
         logger.log("ServerDetailViewModel: \(#function)")
+        self.isConnectionToggleEnabled = false
         do {
             let isAlreadyExpired = ((self.sessionExpiresAt?.timeIntervalSinceNow ?? 0) < 0)
             switch state {
@@ -537,7 +538,9 @@ class ServerDetailViewModel: ObservableObject {
                     logger.log("ServerDetailViewModel: \(#function): Nothing to do")
                     break
             }
+            self.isConnectionToggleEnabled = true
         } catch {
+            self.isConnectionToggleEnabled = true
             self.alertError = logged(#function, AlertError(error))
         }
     }
