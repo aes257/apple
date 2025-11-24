@@ -545,20 +545,6 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    private func resumeConnection() async throws {
-        logger.log("ServerDetailViewModel: \(#function)")
-        guard case .connected = state else {
-            return
-        }
-        try await tunnelManager.enableVPN()
-
-        if tunnelManager.isVPNOn() {
-            let expiryTimes = try eduVPNCommon.getExpiryTimes()
-            let buttonShowTime = Date(timeIntervalSince1970: TimeInterval(expiryTimes.buttonTime))
-            scheduleShowRenewSessionButton(at: buttonShowTime)
-        }
-    }
-
     private func scheduleShowRenewSessionButton(at showTime: Date) {
         let now = Date().timeIntervalSince1970
         let showAt = showTime.timeIntervalSince1970
