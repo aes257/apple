@@ -316,14 +316,13 @@ class ServerDetailViewModel: ObservableObject {
         tunnelManager.isVPNOn()
     }
 
+    @MainActor
     func proceedToConnect(shouldPreferTCP: Bool = false) async {
         logger.log("\(#function): shouldPreferTCP = \(shouldPreferTCP), state = \(state)")
         do {
             switch state {
                 case .notStarted, .notConnected:
-                    await MainActor.run {
-                        self.state = .proceedingToConnect
-                    }
+                    self.state = .proceedingToConnect
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
                     let currentProfileId = try eduVPNCommon.getCurrentServer().profiles.current
                     self.state = .configuring
