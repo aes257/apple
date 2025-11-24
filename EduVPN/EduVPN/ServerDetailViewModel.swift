@@ -316,6 +316,7 @@ class ServerDetailViewModel: ObservableObject {
                         self.state = .proceedingToConnect
                     }
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
+                    let currentProfileId = try eduVPNCommon.getCurrentServer().profiles.current
                     self.state = .configuring
                     self.vpnProtocol = vpnConfigInfo.vpnProtocol
                     logger.log("\(#function): Got \(vpnConfigInfo.vpnProtocol) VPN config with shouldFailover = \(vpnConfigInfo.shouldFailover)")
@@ -324,7 +325,7 @@ class ServerDetailViewModel: ObservableObject {
                         vpnConfigInfo: vpnConfigInfo,
                         serverType: server.serverType,
                         serverId: server.serverId,
-                        profileId: selectedProfileId,
+                        profileId: currentProfileId,
                         canReconnectWithTCP: canReconnectWithTCP
                     )
                     try updateControlsWhenVPNTurnsOn()

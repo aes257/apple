@@ -24,6 +24,7 @@ enum TunnelManagerError: Error {
 struct CurrentServerInfo {
     let serverType: EduVPNCommon.ServerType
     let serverId: String
+    let profileId: String
 }
 
 @MainActor
@@ -464,13 +465,15 @@ extension TunnelManagerProtocol {
               let providerConfiguration = tunnelProviderProtocol.providerConfiguration,
               let stringValue = providerConfiguration[ProviderConfigurationKeys.serverType.rawValue] as? String,
               let serverType = EduVPNCommon.ServerType(rawValue: stringValue),
-              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String
+              let serverId = providerConfiguration[ProviderConfigurationKeys.serverId.rawValue] as? String,
+              let profileId = providerConfiguration[ProviderConfigurationKeys.profileId.rawValue] as? String
         else {
             return nil
         }
         return CurrentServerInfo(
             serverType: serverType,
-            serverId: serverId
+            serverId: serverId,
+            profileId: profileId
         )
     }
 
