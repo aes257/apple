@@ -100,11 +100,7 @@ class MainViewModel: ObservableObject {
                 if let currentServerDetailViewModel = self.currentServerDetailViewModel,
                    currentServerDetailViewModel.state.isOnState {
                     logger.log("NavigationPath has been set to empty array but currentServerDetailViewModel has a connected server (\(currentServerDetailViewModel.server.uniqueId)) -- resolving the inconsistency by pushing the server to the navigation stack.")
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) {
-                        self.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
-                    }
+                    self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServerDetailViewModel.server.uniqueId)")
                 } else {
                     // Used pressed back button
                     self.eduVPNCommon.setClientConnectionState(.main)
@@ -176,7 +172,7 @@ class MainViewModel: ObservableObject {
                            (serverInfo.serverId == currentServer.serverId) {
                             isCurrentServerValid = true
                             // VPN is on at app launch -- push the server detail view
-                            self.navigationPath.append("server:\(currentServer.uniqueId)")
+                            self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
                         }
                     }
                 }
