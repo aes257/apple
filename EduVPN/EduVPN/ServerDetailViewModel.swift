@@ -368,6 +368,7 @@ class ServerDetailViewModel: ObservableObject {
                 if !wqQuickConfigData.interfaceAddresses.isEmpty {
                     self.isFailoverInProgress = true
                     self.state = .testingConnection
+                    logger.log("ServerDetailViewModel: \(#function): Performing connection test")
                     let hasConnectivity = try await doWeHaveConnectivityOverVPN(
                         interfaceAddresses: wqQuickConfigData.interfaceAddresses,
                         mtu: wqQuickConfigData.mtu,
@@ -376,7 +377,10 @@ class ServerDetailViewModel: ObservableObject {
                         }
                     )
                     self.isFailoverInProgress = false
-                    if !hasConnectivity {
+                    if hasConnectivity {
+                        logger.log("ServerDetailViewModel: \(#function): Connection test passed")
+                    } else {
+                        logger.log("ServerDetailViewModel: \(#function): Connection test failed. Trying to reconnect with TCP.")
                         await reconnectWithTCP()
                         if self.vpnProtocol == .wireguardProxy {
                             self.hasAutomaticallyReconnectedWithTCP = true
