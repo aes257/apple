@@ -97,15 +97,9 @@ class MainViewModel: ObservableObject {
         self.navigationPathObserver = self.$navigationPath.sink { [weak self] path in
             guard let self = self else { return }
             if path.count == 0 {
-                if let currentServerDetailViewModel = self.currentServerDetailViewModel,
-                   currentServerDetailViewModel.state.isOnState {
-                    logger.log("NavigationPath has been set to empty array but currentServerDetailViewModel has a connected server (\(currentServerDetailViewModel.server.uniqueId)) -- resolving the inconsistency by pushing the server to the navigation stack.")
-                    self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServerDetailViewModel.server.uniqueId)")
-                } else {
-                    // Used pressed back button
-                    self.eduVPNCommon.setClientConnectionState(.main)
-                    self.currentServerDetailViewModel = nil
-                }
+                // Used pressed back button
+                self.eduVPNCommon.setClientConnectionState(.main)
+                self.currentServerDetailViewModel = nil
             }
         }
     }
