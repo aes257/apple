@@ -28,7 +28,6 @@ class MainViewModel: ObservableObject {
     @Published var shouldAutoPushAddServer: Bool = false
     @Published var hasSecureInternetServer: Bool = false
     @Published var isTunnelManagerInitialized: Bool = false
-    @Published var urlToOpen: URL? = nil
     @Published var navigationPath = NavigationPath()
 
     @Published var isAuthInProgress: Bool = false
@@ -61,6 +60,8 @@ class MainViewModel: ObservableObject {
     public let networkMonitor: NetworkMonitor
 
     private var navigationPathObserver: AnyCancellable?
+
+    public var urlOpener: ((URL) -> Void)? = nil
 
     init() {
         self.eduVPNCommon = EduVPNCommon.shared
@@ -307,7 +308,7 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
     nonisolated func openOAuthURL(_ url: URL) {
         Task {
             await MainActor.run {
-                self.urlToOpen = url
+                self.urlOpener?(url)
             }
         }
     }
@@ -360,7 +361,6 @@ extension MainViewModel: EduVPNCommonOAuthDelegate {
         Task {
             await MainActor.run {
                 self.isAuthInProgress = false
-                self.urlToOpen = nil
                 #if os(macOS)
                 NSApp.activate(ignoringOtherApps: true)
                 #endif

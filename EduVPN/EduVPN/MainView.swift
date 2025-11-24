@@ -229,6 +229,9 @@ struct MainView: View {
             .opacity(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
             .disabled(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
             .onAppear {
+                viewModel.urlOpener = { url in
+                    openURL(url)
+                }
                 if isPrivacyDisclaimerAccepted == false {
                     isPrivacyPolicyShown = true
                 }
@@ -313,13 +316,6 @@ struct MainView: View {
             )
         }
         .disabled(!viewModel.isTunnelManagerInitialized)
-        .onChange(of: viewModel.urlToOpen) { url in
-            if let url = url {
-                #if os(macOS)
-                openURL(url)
-                #endif
-            }
-        }
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
             if let alertError = alertError, alertError.shouldShowToUser {
