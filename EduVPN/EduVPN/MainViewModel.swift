@@ -283,6 +283,25 @@ class MainViewModel: ObservableObject {
             self.alertError = logged(#function, AlertError(error))
         }
     }
+
+    func resetNavigationPathWithoutAnimation() {
+        if self.navigationPath.count > 0 {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                self.navigationPath.removeLast()
+            }
+        }
+    }
+
+    func pushToNavigationPathWithoutAnimation(pathComponent: String) {
+        precondition(self.navigationPath.count == 0)
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            self.navigationPath.append(pathComponent)
+        }
+    }
 }
 
 extension MainViewModel: EduVPNCommonListUpdateDelegate {

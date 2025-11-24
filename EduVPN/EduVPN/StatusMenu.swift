@@ -127,7 +127,6 @@ struct MenuActions {
 @MainActor
 class MenuBridge: ObservableObject {
     @Published var servers: [EduVPNCommon.Server] = []
-    @Published var isNavigationPathUpdateRequired = false
     @Published var activeServerState: ServerDetailViewModel.State = .notStarted
 
     weak var mainViewModel: MainViewModel? = nil
@@ -148,18 +147,22 @@ class MenuBridge: ObservableObject {
                     // The server corresponding to uniqueId was turned ON through the status menu
                     if let currentServerDetailViewModel = self.mainViewModel?.currentServerDetailViewModel {
                         if currentServerDetailViewModel.server.uniqueId == uniqueId {
-                            // Nothing to do
+                            if !currentServerDetailViewModel.isVPNOn() {
+                                Task {
+                                    await currentServerDetailViewModel.proceedToConnect()
+                                }
+                            }
                         } else {
                             // We need to connect to a different server
                             Task { [weak self] in
                                 await currentServerDetailViewModel.cancelConnection()
                                 if let self = self, let mainViewModel = self.mainViewModel {
-                                    mainViewModel.currentServerDetailViewModel = nil
+                                    mainViewModel.resetNavigationPathWithoutAnimation()
+                                    assert(mainViewModel.currentServerDetailViewModel == nil)
                                     if let server = self.servers.first(where: { uniqueId == $0.uniqueId }) {
                                         let newViewModel = mainViewModel.serverDetailViewModel(server: server)
-                                        self.isNavigationPathUpdateRequired = true
+                                        mainViewModel.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(server.uniqueId)")
                                         await newViewModel.proceedToConnect()
-                                        self.isNavigationPathUpdateRequired = true
                                     }
                                 }
                             }
@@ -168,10 +171,11 @@ class MenuBridge: ObservableObject {
                         // No server is active, and we need to connect to a server
                         Task { [weak self] in
                             if let self = self, let mainViewModel = self.mainViewModel {
-                                mainViewModel.currentServerDetailViewModel = nil
+                                mainViewModel.resetNavigationPathWithoutAnimation()
+                                assert(mainViewModel.currentServerDetailViewModel == nil)
                                 if let server = self.servers.first(where: { uniqueId == $0.uniqueId }) {
                                     let newViewModel = mainViewModel.serverDetailViewModel(server: server)
-                                    self.isNavigationPathUpdateRequired = true
+                                    mainViewModel.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(server.uniqueId)")
                                     await newViewModel.proceedToConnect()
                                 }
                             }
@@ -183,11 +187,8 @@ class MenuBridge: ObservableObject {
                         if (currentServerDetailViewModel.server.uniqueId != uniqueId) {
                             self.mainViewModel?.logger.log("MenuBridge.binding: currentServerDetailViewModel uniqueId \(currentServerDetailViewModel.server.uniqueId) doesn't match with the uniqueId of the server being turned off \(uniqueId)")
                         }
-                        Task { [weak self] in
+                        Task {
                             await currentServerDetailViewModel.cancelConnection()
-                            if let self = self {
-                                self.mainViewModel?.currentServerDetailViewModel = nil
-                            }
                         }
                     }
                 }

@@ -226,31 +226,6 @@ struct MainView: View {
                     }
                 }
             }
-            .onChange(of: menuBridge.isNavigationPathUpdateRequired) { isNavigationPathUpdateRequired in
-                if isNavigationPathUpdateRequired {
-                    if let currentServerDetailViewModel = self.viewModel.currentServerDetailViewModel {
-                        var transaction = Transaction()
-                        transaction.disablesAnimations = true
-                        withTransaction(transaction) {
-                            if viewModel.navigationPath.count > 0 {
-                                viewModel.navigationPath.removeLast()
-                            }
-                            viewModel.navigationPath.append("server:\(currentServerDetailViewModel.server.uniqueId)")
-                        }
-                    } else {
-                        if viewModel.navigationPath.count > 0 {
-                            var transaction = Transaction()
-                            transaction.disablesAnimations = true
-                            withTransaction(transaction) {
-                                if viewModel.navigationPath.count > 0 {
-                                    viewModel.navigationPath.removeLast()
-                                }
-                            }
-                        }
-                    }
-                    menuBridge.isNavigationPathUpdateRequired = false
-                }
-            }
             .opacity(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
             .disabled(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
             .onAppear {
