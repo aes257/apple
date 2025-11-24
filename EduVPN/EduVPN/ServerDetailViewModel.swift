@@ -192,9 +192,11 @@ class ServerDetailViewModel: ObservableObject {
 
     private var connectionToggleObserver: AnyCancellable?
     private var connectionStatusObserver: AnyCancellable?
+    private var profileSelectionObserver: AnyCancellable?
     private var shouldNotifyToggleValueObserver: AnyCancellable?
     private var isAuthorizedForNotificationsObserver: AnyCancellable?
     private var isChangingVPNToggleInCode = false
+    private var isChangingProfileSelectionInCode = false
     private var isReconnectingWithTCP = false
     private var showRenewButtonTimer: Timer?
     private var showValidityMessageTimer: Timer?
@@ -267,6 +269,13 @@ class ServerDetailViewModel: ObservableObject {
                     }
                 }
             }
+        }
+
+        self.profileSelectionObserver = $selectedProfileId.sink { newValue in
+            if self.isChangingProfileSelectionInCode {
+                return
+            }
+            self.handleProfileSelectionChange(profileId: newValue)
         }
 
         self.shouldNotifyToggleValueObserver = notificationManager.$shouldNotifyToggleValue.sink { newValue in
@@ -414,7 +423,9 @@ class ServerDetailViewModel: ObservableObject {
             let currentProfileId = currentServer.profiles.current
             currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName
             self.availableProfiles = currentServer.profiles.map?.map { ($0, $1) } ?? []
+            self.isChangingProfileSelectionInCode = true
             self.selectedProfileId = currentProfileId
+            self.isChangingProfileSelectionInCode = false
         }
 
         self.canReconnectWithTCP = tunnelManager.canReconnectWithTCP()
@@ -604,16 +615,36 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
-    func commitSelectedProfileId() async {
-        logger.log("ServerDetailViewModel: \(#function)")
-        do {
-            if state == .connected || state == .connecting {
-                await self.cancelConnection()
+    func handleProfileSelectionChange(profileId: String) {
+        logger.log("ServerDetailViewModel.handleProfileSelectionChange(profileId: '\(profileId)')")
+        if profileId == "" {
+            return
+        }
+        if tunnelManager.isVPNOn() {
+            if let currentServerInfo = tunnelManager.currentServerInfo() {
+                if currentServerInfo.serverId == server.serverId && currentServerInfo.profileId == profileId {
+                    // Nothing to do
+                } else {
+                    Task {
+                        do {
+                            await self.cancelConnection()
+                            try self.eduVPNCommon.setProfileId(self.selectedProfileId)
+                            await self.proceedToConnect()
+                        } catch {
+                            self.alertError = logged(#function, AlertError(error))
+                        }
+                    }
+                }
             }
-            try self.eduVPNCommon.setProfileId(self.selectedProfileId)
-            await self.proceedToConnect()
-        } catch {
-            self.alertError = logged(#function, AlertError(error))
+        } else {
+            Task {
+                do {
+                    try self.eduVPNCommon.setProfileId(self.selectedProfileId)
+                    await self.proceedToConnect()
+                } catch {
+                    self.alertError = logged(#function, AlertError(error))
+                }
+            }
         }
     }
 
@@ -650,6 +681,7 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
                 // But if priority is the same, alphabetical order of id
                 return $0.0 < $1.0
             }
+        self.isChangingProfileSelectionInCode = true
         self.selectedProfileId = {
             if !profiles.current.isEmpty {
                 if profilesMap.contains(where: { $0.key == profiles.current }) {
@@ -658,6 +690,7 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
             }
             return availableProfiles.first?.0 ?? ""
         }()
+        self.isChangingProfileSelectionInCode = false
         self.availableProfiles = availableProfiles
         self.state = .waitingForProfileSelection
     }

@@ -342,13 +342,6 @@ struct ServerDetailAdditionalControl: View {
                                 Divider()
                                 #endif
                             }
-                            .onChange(of: viewModel.selectedProfileId) { value in
-                                if viewModel.state != .waitingForProfileSelection {
-                                    Task {
-                                        await viewModel.commitSelectedProfileId()
-                                    }
-                                }
-                            }
                             .disabled(viewModel.state == .connecting ||
                                       viewModel.state == .testingConnection ||
                                       viewModel.state == .disconnecting ||
