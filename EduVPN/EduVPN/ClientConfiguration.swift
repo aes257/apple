@@ -71,7 +71,17 @@ class ClientConfiguration {
 
         "govVPN" :
             """
-            TBD
+            This privacy statement applies to the open source govVPN VPN software. References to 'we', 'our' and 'us' refer to foundation Government Roaming Nederland, while 'you' and 'your' refer to the user of the govVPN client.
+
+            **Principles and values**
+
+            We believe (the opportunity to have) privacy in a secure way is fundamental but unfortunately also increasingly scarce. govVPN has been developed with privacy and security in mind since the very beginning of the project because we think privacy and security are inseparable within govVPN. Governmental organisations can deploy their own govVPN server and be in control of security and privacy aspects.
+
+            The govVPN client doesn’t log ANY personal data. Only when apps crash we might get crash logging from for example the Apple App Store.
+
+            **Be aware**
+
+            This app is used to create VPN tunnels to govVPN servers. We don’t have control of these govVPN servers,  we only provide open-source software with sane privacy and security defaults. Before you connect a VPN tunnel to an govVPN server, it is your responsibility to check the privacy and security policy of that particular server.
             """
         ]
 
