@@ -1,6 +1,13 @@
 # Changelog
 
-## 4.0.3
+## 4.0.4
+
+- Show "Authorization Required" message when doing auth during connecting (#554)
+- Increase the font sizes in the connection screen to be visually consistent with v3.x (#551)
+- Fix profile mixup when app window gets closed (#552)
+- Connection switch uses a custom look to appear green even when window is not in focus (#549)
+
+## 4.0.3 (Unreleased)
 
 - Fix the issue where some institute access servers were migrated as custom servers (#543)
 - Fix stale configuration error while in the main screen (#544)
