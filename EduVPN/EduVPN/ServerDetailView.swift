@@ -77,10 +77,11 @@ struct ServerDetailView: View {
                     .opacity(viewModel.isValidityMessageShown ? 1 : 0)
             }.frame(minHeight: verticalSizeClass == .compact ? nil : 60)
             Toggle("", isOn: $viewModel.isConnectionToggleOn)
-                .toggleStyle(SwitchToggleStyle(tint: .green))
+                .toggleStyle(TunnelSwitchToggleStyle())
                 .labelsHidden()
                 .frame(minHeight: 16, maxHeight: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
+                .padding([.top, .bottom], 3)
             Spacer()
             #if os(macOS)
             ServerDetailAdditionalControl(viewModel: viewModel)
@@ -536,3 +537,18 @@ struct ConnectionInfoView : View {
     }
 }
 #endif
+
+struct TunnelSwitchToggleStyle: ToggleStyle {
+    @Environment(\.isEnabled) var isTunnelSwitchToggleEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack {
+                Image(configuration.isOn ? "VPNSwitchOn" : "VPNSwitchOff")
+                    .opacity(isTunnelSwitchToggleEnabled ? 1.0 : 0.5)
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+}
