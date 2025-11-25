@@ -82,7 +82,9 @@ struct ServerDetailView: View {
                 .frame(minHeight: 16, maxHeight: 30)
                 .disabled(!viewModel.isConnectionToggleEnabled)
                 .padding([.top, .bottom], 3)
+                #if os(macOS)
                 .focusable(false)
+                #endif
             Spacer()
             #if os(macOS)
             ServerDetailAdditionalControl(viewModel: viewModel)
