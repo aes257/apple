@@ -554,6 +554,7 @@ class ServerDetailViewModel: ObservableObject {
                 guard let self = self else { return }
                 Task {
                     await MainActor.run {
+                        self.logger.log("Showing renew button")
                         self.isRenewButtonShown = true
                     }
                 }
@@ -561,6 +562,7 @@ class ServerDetailViewModel: ObservableObject {
             RunLoop.main.add(timer, forMode: .common)
             self.showRenewButtonTimer = timer
         } else {
+            self.logger.log("Showing renew button already")
             self.isRenewButtonShown = true
             self.showRenewButtonTimer = nil
         }
@@ -574,6 +576,7 @@ class ServerDetailViewModel: ObservableObject {
                 guard let self = self else { return }
                 Task {
                     await MainActor.run {
+                        self.logger.log("Showing session validity message")
                         self.isValidityMessageShown = true
                     }
                 }
@@ -581,6 +584,7 @@ class ServerDetailViewModel: ObservableObject {
             RunLoop.main.add(timer, forMode: .common)
             self.showValidityMessageTimer = timer
         } else {
+            self.logger.log("Showing session validity message already")
             self.isValidityMessageShown = true
             self.showValidityMessageTimer = nil
         }
