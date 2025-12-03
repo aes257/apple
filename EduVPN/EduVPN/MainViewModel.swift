@@ -286,10 +286,19 @@ class MainViewModel: ObservableObject {
     }
 
     func pushToNavigationPathWithoutAnimation(pathComponent: String) {
-        precondition(self.navigationPath.count == 0)
+        if self.navigationPath.count == 1 {
+            if self.navigationPath == NavigationPath([pathComponent]) {
+                // Nothing to do
+                return
+            }
+        }
+        assert(self.navigationPath.count == 0)
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
+            while self.navigationPath.count > 0 {
+                self.navigationPath.removeLast()
+            }
             self.navigationPath.append(pathComponent)
         }
     }
