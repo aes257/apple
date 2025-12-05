@@ -143,13 +143,13 @@ class ServerDetailViewModel: ObservableObject {
                     }
             }
             switch state {
-                case .connected:
+                case .connected, .testingConnection:
                     break
                 default:
                     isRenewButtonShown = false
             }
             switch state {
-                case .connected:
+                case .connected, .testingConnection:
                     self.eduVPNCommon.setClientConnectionState(.connected)
                 case .connecting:
                     self.eduVPNCommon.setClientConnectionState(.connecting)
