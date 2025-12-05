@@ -147,6 +147,7 @@ class ServerDetailViewModel: ObservableObject {
                     break
                 default:
                     isRenewButtonShown = false
+                    isValidityMessageShown = false
             }
             switch state {
                 case .connected, .testingConnection:
