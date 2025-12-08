@@ -422,12 +422,30 @@ class ServerDetailViewModel: ObservableObject {
         await proceedToConnect(shouldPreferTCP: true)
     }
 
+    @MainActor
+    func configureProfilePicker(with profilesMap: [String:EduVPNCommon.Profile], selectedProfileId: String) {
+        let availableProfiles = profilesMap
+            .map { ($0.key, $0.value) }
+            .sorted {
+                // Descending order of priority
+                if $0.1.priority != $1.1.priority {
+                    return $0.1.priority > $1.1.priority
+                }
+                // But if priority is the same, alphabetical order of id
+                return $0.0 < $1.0
+            }
+        self.availableProfiles = availableProfiles
+        self.isChangingProfileSelectionInCode = true
+        self.selectedProfileId = selectedProfileId
+        self.isChangingProfileSelectionInCode = false
+    }
+
     private func updateControlsWhenVPNTurnsOn() throws {
         var currentProfileName: EduVPNCommon.LanguageMappedString?
         if let currentServer = try? eduVPNCommon.getCurrentServer() {
             let currentProfileId = currentServer.profiles.current
             currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName
-            self.availableProfiles = currentServer.profiles.map?.map { ($0, $1) } ?? []
+            self.configureProfilePicker(with: currentServer.profiles.map ?? [:], selectedProfileId: currentProfileId)
             self.isChangingProfileSelectionInCode = true
             self.selectedProfileId = currentProfileId
             self.isChangingProfileSelectionInCode = false
@@ -679,27 +697,15 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
 
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) {
         let profilesMap = (profiles.map ?? [:])
-        let availableProfiles = profilesMap
-            .map { ($0.key, $0.value) }
-            .sorted {
-                // Descending order of priority
-                if $0.1.priority != $1.1.priority {
-                    return $0.1.priority > $1.1.priority
-                }
-                // But if priority is the same, alphabetical order of id
-                return $0.0 < $1.0
-            }
-        self.isChangingProfileSelectionInCode = true
-        self.selectedProfileId = {
+        let selectedProfileId = {
             if !profiles.current.isEmpty {
                 if profilesMap.contains(where: { $0.key == profiles.current }) {
                     return profiles.current
                 }
             }
-            return availableProfiles.first?.0 ?? ""
+            return profilesMap.first?.0 ?? ""
         }()
-        self.isChangingProfileSelectionInCode = false
-        self.availableProfiles = availableProfiles
+        configureProfilePicker(with: profilesMap, selectedProfileId: selectedProfileId)
         self.state = .waitingForProfileSelection
     }
 
