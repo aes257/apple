@@ -557,6 +557,7 @@ class ServerDetailViewModel: ObservableObject {
                     await MainActor.run {
                         self.logger.log("Showing renew button")
                         self.isRenewButtonShown = true
+                        self.showRenewButtonTimer = nil
                     }
                 }
             }
@@ -583,6 +584,7 @@ class ServerDetailViewModel: ObservableObject {
                     await MainActor.run {
                         self.logger.log("Showing session validity message")
                         self.isValidityMessageShown = true
+                        self.showValidityMessageTimer = nil
                     }
                 }
             }
