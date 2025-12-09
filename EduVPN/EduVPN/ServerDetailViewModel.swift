@@ -516,7 +516,7 @@ class ServerDetailViewModel: ObservableObject {
             switch state {
                 case .proceedingToConnect:
                     eduVPNCommon.cancelCurrentOperation()
-                case .connected:
+                case .connected, .testingConnection:
                     try await tunnelManager.disableVPN()
                     if tunnelManager.isVPNOn() == false {
                         self.sessionValidityMessageHelper = nil
