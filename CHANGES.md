@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.5
+
+- Fix crash when launching the app when a tunnel is on (#559)
+- Handle profile priority while showing profiles when connected (#545)
+- Attempt to ensure renew button and validity message don't disappear (#557)
+- Attempt to fix blank app window on launch (#558)
+
 ## 4.0.4
 
 - Show "Authorization Required" message when doing auth during connecting (#554)
