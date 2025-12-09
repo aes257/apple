@@ -175,9 +175,8 @@ struct MainView: View {
                                             isAnyServerAdded: viewModel.hasServers,
                                             isSettingsShown: $isSettingsShown,
                                             path: $viewModel.navigationPath,
-                                            shouldAutoFocusURLField: !viewModel.shouldAutoPushAddServer,
+                                            shouldAutoFocusURLField: viewModel.hasServers,
                                             dismissWith: {
-                                                viewModel.shouldAutoPushAddServer = false
                                                 viewModel.navigationPath.removeLast()
                                                 Task {
                                                     await self.viewModel.update()
@@ -212,12 +211,6 @@ struct MainView: View {
             #if os(macOS)
             .frame(minWidth: 320, minHeight: 580)
             #endif
-            .onChange(of: viewModel.shouldAutoPushAddServer) { value in
-                if value {
-                    viewModel.shouldAutoPushAddServer = false
-                    viewModel.navigationPath.append("add")
-                }
-            }
             .onChange(of: viewModel.selectedSecureInternetCountryCode) { value in
                 if value != nil {
                     viewModel.updateSecureInternetLocation()

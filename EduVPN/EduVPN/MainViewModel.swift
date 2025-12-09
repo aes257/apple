@@ -25,7 +25,6 @@ class MainViewModel: ObservableObject {
 
     @Published var sections: [Section] = []
     @Published var hasServers: Bool = false
-    @Published var shouldAutoPushAddServer: Bool = false
     @Published var hasSecureInternetServer: Bool = false
     @Published var isTunnelManagerInitialized: Bool = false
     @Published var navigationPath = NavigationPath()
@@ -240,7 +239,7 @@ class MainViewModel: ObservableObject {
             self.hasSecureInternetServer = (secureInternetServer != nil)
             if !self.hasServers {
                 DispatchQueue.main.async {
-                    self.shouldAutoPushAddServer = true
+                    self.pushToNavigationPathWithoutAnimation(pathComponent: "add")
                 }
             }
         } catch {
