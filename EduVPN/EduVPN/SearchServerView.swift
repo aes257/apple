@@ -238,6 +238,7 @@ struct SearchServerView: View {
                 }
             case .searchInProgress(let inProgressQuery):
                 if inProgressQuery != searchQuery {
+                    try? eduVPNCommon.cancelDiscoverySearch()
                     try? await Task.sleep(for: .milliseconds(200))
                     await self.update()
                 }
@@ -246,34 +247,21 @@ struct SearchServerView: View {
                 break
         }
 
-        let isInitialSearch: Bool = {
-            if case .searchNotStarted = self.searchStatus {
-                return true
-            } else {
-                return false
-            }
-        }()
-
         self.searchStatus = .searchInProgress(query: searchQuery)
 
-        if isInitialSearch {
-            // Search with only cached data, so that we get some results quickly.
-            // We'll do a network-enabled search immediately after this and update our results.
-            do {
-                let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
-                    searchQuery: searchQuery,
-                    isSecureInternetServerAdded: self.isSecureInternetServerAdded,
-                    shouldUseCachedDataOnly: true
-                )
-                self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
-                self.organizations = discoveryInfo.organizations
-            } catch {
-                let alertError = AlertError(error)
-                logger.log("Error: SearchServerViewModel: Networkless search error: \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
-            }
-        }
-
         do {
+            // First, search with only cached data, so that we get some results quickly.
+            logger.log("Searching for discovery servers with cached data")
+            let discoveryInfoNoNetwork = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
+                searchQuery: searchQuery,
+                isSecureInternetServerAdded: self.isSecureInternetServerAdded,
+                shouldUseCachedDataOnly: true
+            )
+            self.instituteAccessServers = discoveryInfoNoNetwork.servers.filter { $0.serverType == .instituteAccess }
+            self.organizations = discoveryInfoNoNetwork.organizations
+
+            // Next, we'll do a network-enabled search and update our results.
+            logger.log("Searching for discovery servers with data from the network")
             let discoveryInfo = try await eduVPNCommon.getDiscoveryServersAndOrganizations(
                 searchQuery: searchQuery,
                 isSecureInternetServerAdded: self.isSecureInternetServerAdded,
@@ -282,13 +270,13 @@ struct SearchServerView: View {
             self.instituteAccessServers = discoveryInfo.servers.filter { $0.serverType == .instituteAccess }
             self.organizations = discoveryInfo.organizations
             self.searchStatus = .searchFinished(query: searchQuery)
-        } catch {
-            self.searchStatus = .searchErrored
 
+        } catch {
             let alertError = AlertError(error)
-            logger.log("Error: SearchServerViewModel: \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
-            self.alertError = alertError
-            self.isAlertPresented = alertError.shouldShowToUser
+            logger.log("Error: SearchServerViewModel: Search error: \(alertError.errorDescription ?? ""): \(alertError.failureReason ?? "")")
+            if alertError.shouldShowToUser {
+                self.searchStatus = .searchErrored
+            }
         }
     }
 }
