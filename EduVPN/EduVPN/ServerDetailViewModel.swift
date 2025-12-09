@@ -423,7 +423,7 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     @MainActor
-    func configureProfilePicker(with profilesMap: [String:EduVPNCommon.Profile], selectedProfileId: String) {
+    func configureProfilePicker(with profilesMap: [String:EduVPNCommon.Profile], selectedProfileId: String?) {
         let availableProfiles = profilesMap
             .map { ($0.key, $0.value) }
             .sorted {
@@ -436,7 +436,7 @@ class ServerDetailViewModel: ObservableObject {
             }
         self.availableProfiles = availableProfiles
         self.isChangingProfileSelectionInCode = true
-        self.selectedProfileId = selectedProfileId
+        self.selectedProfileId = selectedProfileId ?? availableProfiles.first?.0 ?? ""
         self.isChangingProfileSelectionInCode = false
     }
 
@@ -697,13 +697,13 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
 
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) {
         let profilesMap = (profiles.map ?? [:])
-        let selectedProfileId = {
+        let selectedProfileId: String? = {
             if !profiles.current.isEmpty {
                 if profilesMap.contains(where: { $0.key == profiles.current }) {
                     return profiles.current
                 }
             }
-            return profilesMap.first?.0 ?? ""
+            return nil
         }()
         configureProfilePicker(with: profilesMap, selectedProfileId: selectedProfileId)
         self.state = .waitingForProfileSelection
