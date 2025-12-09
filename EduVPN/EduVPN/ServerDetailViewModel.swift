@@ -417,7 +417,6 @@ class ServerDetailViewModel: ObservableObject {
         logger.log("ServerDetailViewModel: \(#function)")
         self.isReconnectingWithTCP = true
         await cancelConnection()
-        try? await Task.sleep(for: .milliseconds(500))
         self.isReconnectingWithTCP = false
         await proceedToConnect(shouldPreferTCP: true)
     }
