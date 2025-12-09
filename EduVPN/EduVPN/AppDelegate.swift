@@ -20,8 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
 
-    var tunnelManager: TunnelManager? = nil
-    var logger: Logger? = nil
+    var mainViewModel: MainViewModel? = nil
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         if showInDock {
@@ -32,7 +31,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let tunnelManager = tunnelManager else {
+        guard let tunnelManager = mainViewModel?.tunnelManager else {
             return .terminateNow
         }
 
@@ -55,7 +54,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         do {
             try EduVPNCommon.shared.deregister()
         } catch {
-            logger?.log("Error while deregistering: \(#function): \(error.localizedDescription)")
+            mainViewModel?.logger.log("Error while deregistering: \(#function): \(error.localizedDescription)")
         }
     }
 }
@@ -83,13 +82,13 @@ extension AppDelegate {
             do {
                 try service.register()
             } catch {
-                logger?.log("Error registering as login item: \(error)")
+                mainViewModel?.logger.log("Error registering as login item: \(error)")
             }
         } else {
             do {
                 try service.unregister()
             } catch {
-                logger?.log("Error deregistering as login item: \(error)")
+                mainViewModel?.logger.log("Error deregistering as login item: \(error)")
             }
         }
     }
@@ -121,7 +120,7 @@ extension AppDelegate {
                                 try await tunnelManager.disableVPN()
                                 NSApp.reply(toApplicationShouldTerminate: true)
                             } catch {
-                                logger?.log("Error turning off VPN: \(#function): \(error)")
+                                mainViewModel?.logger.log("Error turning off VPN: \(#function): \(error)")
                             }
                         }
                     } else {
@@ -151,7 +150,7 @@ extension AppDelegate {
                     try await tunnelManager.disableVPN()
                     NSApp.reply(toApplicationShouldTerminate: true)
                 } catch {
-                    logger?.log("Error turning off VPN: \(#function): \(error)")
+                    mainViewModel?.logger.log("Error turning off VPN: \(#function): \(error)")
                 }
             }
             return .terminateLater

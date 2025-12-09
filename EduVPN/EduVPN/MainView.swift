@@ -39,15 +39,8 @@ struct MainView: View {
         self.logger = viewModel.logger
 
         #if os(macOS)
-        (appDelegate as? AppDelegate)?.logger = viewModel.logger
+        (appDelegate as? AppDelegate)?.mainViewModel = viewModel
         #endif
-
-        Task {
-            await viewModel.initializeTunnelManager()
-            #if os(macOS)
-            (appDelegate as? AppDelegate)?.tunnelManager = viewModel.tunnelManager
-            #endif
-        }
     }
 
     var body: some View {

@@ -81,15 +81,18 @@ class MainViewModel: ObservableObject {
 
         let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
         let hasCurrentVersionData = FileManager.default.fileExists(atPath: stateFilePath)
-        if !hasCurrentVersionData && DataMigration.hasOldAppData() {
-            self.isMigratingDataFromPreviousVersion = true
-            Task {
+        Task {
+            await self.initializeTunnelManager()
+            if !hasCurrentVersionData && DataMigration.hasOldAppData() {
+                await MainActor.run {
+                    self.isMigratingDataFromPreviousVersion = true
+                }
                 try await DataMigration.migrate(logger: logger)
                 await self.update()
-                self.isMigratingDataFromPreviousVersion = false
-            }
-        } else {
-            Task {
+                await MainActor.run {
+                    self.isMigratingDataFromPreviousVersion = false
+                }
+            } else {
                 await self.update()
             }
         }
