@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.6
+
+- Select highest priority profile when no previous selection exists (#545)
+- Make reconnecting with TCP work (#565)
+- Delay calling into common-lib in iOS to avoid crash (#566)
+
 ## 4.0.5
 
 - Fix crash when launching the app when a tunnel is on (#559)
