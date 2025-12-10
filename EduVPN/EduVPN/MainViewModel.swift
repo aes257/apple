@@ -162,14 +162,20 @@ class MainViewModel: ObservableObject {
             self.tunnelManager = tunnelManager
             self.isTunnelManagerInitialized = true
             if tunnelManager.isVPNOn() {
+                logger.log("initializeTunnelManager: VPN is on")
                 var isCurrentServerValid: Bool = false
                 if let currentServer = try? eduVPNCommon.getCurrentServer() {
+                    logger.log("initializeTunnelManager: Have current server: (\(currentServer.serverType), \(currentServer.serverId))")
                     if let serverInfo = tunnelManager.currentServerInfo() {
+                        logger.log("initializeTunnelManager: tunnelManagerServerInfo: (\(serverInfo.serverType), \(serverInfo.serverId))")
                         if (serverInfo.serverType == currentServer.serverType),
                            (serverInfo.serverId == currentServer.serverId) {
+                            logger.log("Same server")
                             isCurrentServerValid = true
                             // VPN is on at app launch -- push the server detail view
                             self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
+                        } else {
+                            logger.log("Different server")
                         }
                     }
                 }
