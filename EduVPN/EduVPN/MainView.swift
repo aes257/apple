@@ -277,7 +277,7 @@ struct MainView: View {
                             do {
                                 try eduVPNCommon.deregister()
                                 AppDataRemover.removeAllData()
-                                eduVPNCommon.register()
+                                await eduVPNCommon.register()
                                 if viewModel.navigationPath.count > 0 {
                                     var transaction = Transaction()
                                     transaction.disablesAnimations = true

@@ -542,12 +542,16 @@ public class EduVPNCommon {
         let storagePath = eduVPNCommonConfigStorageURL()?.path ?? ""
         self.eduVPNCommonConfigStoragePath = storagePath
         self.eduVPNCommonConfigStateFilePath = storagePath.appending("/state.json")
-
-        self.register()
     }
 
-    public func register() {
+    public func register() async {
         let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
+
+        #if os(iOS)
+        // We sometimes observe a Go runtime crash in iOS on app launch,
+        // so we delay making our first Go call
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        #endif
 
         do {
             try register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
