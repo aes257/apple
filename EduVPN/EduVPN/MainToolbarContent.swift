@@ -21,6 +21,7 @@ struct MainToolBarContent: ToolbarContent {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(maxHeight: 24)
+                .padding(7)
         }
         ToolbarItemGroup(placement: .navigation) {
             if path.count == 0 {
