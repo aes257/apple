@@ -116,11 +116,16 @@ extension AppDelegate {
                 if case .alertFirstButtonReturn = result {
                     if tunnelManager.isVPNOn() {
                         Task {
-                            do {
-                                try await tunnelManager.disableVPN()
+                            if let currentServerDetailViewModel = mainViewModel?.currentServerDetailViewModel {
+                                await currentServerDetailViewModel.cancelConnection()
                                 NSApp.reply(toApplicationShouldTerminate: true)
-                            } catch {
-                                mainViewModel?.logger.log("Error turning off VPN: \(#function): \(error)")
+                            } else {
+                                do {
+                                    try await tunnelManager.disableVPN()
+                                    NSApp.reply(toApplicationShouldTerminate: true)
+                                } catch {
+                                    mainViewModel?.logger.log("Error turning off VPN: \(#function): \(error)")
+                                }
                             }
                         }
                     } else {
