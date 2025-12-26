@@ -31,20 +31,16 @@ struct MainToolBarContent: ToolbarContent {
             }
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            Button {
+            Button("Settings", systemImage: "gearshape") {
                 isSettingsShown = true
-            } label: {
-                Image(systemName: "gearshape")
             }
-            Button {
+            Button("Help", systemImage: "questionmark.circle") {
                 if let urlString = ClientConfiguration.supportURLString[clientId],
                    let url = URL(string: urlString) {
                     openURL(url)
                 } else {
                     NSLog("App support URL not found")
                 }
-            } label: {
-                Image(systemName: "questionmark.circle")
             }
         }
 
