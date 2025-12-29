@@ -103,6 +103,7 @@ final class TunnelManager: TunnelManagerProtocol {
 
                 let status = session.status
                 MainActor.assumeIsolated {
+                    self.logger?.log("Connection status: \(status)")
                     self.connectionStatus = status
                     if status == .connected {
                         self.startTunnelContinuation?
@@ -610,5 +611,19 @@ extension TunnelManagerProtocol {
         #elseif os(iOS)
         return "group.\(appBundleId)"
         #endif
+    }
+}
+
+extension NEVPNStatus: @retroactive CustomDebugStringConvertible {
+    public var debugDescription: String {
+        switch self {
+            case .invalid: return "invalid"
+            case .disconnected: return "disconnected"
+            case .connecting: return "connecting"
+            case .connected: return "connected"
+            case .reasserting: return "reasserting"
+            case .disconnecting: return "diconnecting"
+            @unknown default: return "unknown"
+        }
     }
 }
