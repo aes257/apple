@@ -202,6 +202,7 @@ class ServerDetailViewModel: ObservableObject {
     private var showRenewButtonTimer: Timer?
     private var showValidityMessageTimer: Timer?
     private var sessionValidityMessageHelper: SessionValidityMessageHelper?
+    private var isTurningOnVPNWithinApp = false
     let logger: Logger
     let networkMonitor: NetworkMonitor
     private var vpnProtocol: EduVPNCommon.VPNProtocol? = nil
@@ -228,12 +229,18 @@ class ServerDetailViewModel: ObservableObject {
                 case .connecting:
                     self.state = .connecting
                 case .connected:
-                    if !self.canReconnectWithTCP {
+                    if self.isTurningOnVPNWithinApp {
+                        if !self.canReconnectWithTCP { // Account for testing state
+                            self.state = .connected
+                        }
+                    } else {
                         self.state = .connected
                     }
+                    self.isTurningOnVPNWithinApp = false
                 case .disconnecting:
                     self.state = .disconnecting
                 case .disconnected:
+                    self.isTurningOnVPNWithinApp = false
                     if self.state != .notStarted {
                         self.state = .notConnected
                     }
@@ -331,6 +338,7 @@ class ServerDetailViewModel: ObservableObject {
                     logger.log("\(#function): Got \(vpnConfigInfo.vpnProtocol) VPN config with shouldFailover = \(vpnConfigInfo.shouldFailover)")
                     let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
                     self.canReconnectWithTCP = canReconnectWithTCP
+                    self.isTurningOnVPNWithinApp = true
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
                         serverType: server.serverType,
