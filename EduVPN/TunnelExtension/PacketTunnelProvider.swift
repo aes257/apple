@@ -11,10 +11,7 @@ enum PacketTunnelProviderError: Error {
     case unableToGetSharedLogLocation
     case savedProtocolConfigurationIsInvalid
     case adapterError(Error)
-
-#if os(macOS)
     case connectionAttemptFromOSNotAllowed
-#endif
 }
 
 protocol TunnelAdapterInterface: AnyObject {

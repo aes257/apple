@@ -384,13 +384,18 @@ extension TunnelManagerProtocol {
                     )
         }
 
+        // Allow turning on the tunnel outside the app only for OpenVPN, because we rely on
+        // on-demand to turn on the tunnel if TunnelKit fails or cancels the tunnel.
+        let shouldPreventConnectionInitiatedOutsideApp = (vpnProtocol != .openVPN)
+
         var providerConfiguration: [String: Any] = [
             ProviderConfigurationKeys.vpnProtocol.rawValue: vpnProtocol.rawValue,
             ProviderConfigurationKeys.appGroup.rawValue: Self.appGroup,
             ProviderConfigurationKeys.serverType.rawValue: serverType.rawValue,
             ProviderConfigurationKeys.serverId.rawValue: serverId,
             ProviderConfigurationKeys.profileId.rawValue: profileId,
-            ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP
+            ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP,
+            ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue: shouldPreventConnectionInitiatedOutsideApp
         ]
         switch vpnProtocol {
             case .openVPN:
