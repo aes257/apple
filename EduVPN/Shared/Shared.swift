@@ -76,7 +76,6 @@ enum ProviderConfigurationKeys: String {
     case serverId
     case profileId
     case canReconnectWithTCP // Bool
-    case shouldPreventAutomaticConnections // Bool as NSNumber
 }
 
 struct StartTunnelOptions {
@@ -107,27 +106,6 @@ struct StartTunnelOptions {
 }
 
 extension NETunnelProviderProtocol {
-
-    // shouldPreventAutomaticConnections:
-    // If set, the tunnel connects only when triggered from the app.
-    // When TunnelKit tries to reconnect, or when the OS triggers a
-    // connection because of on-demand, the connection fails early.
-
-#if os(macOS)
-    var shouldPreventAutomaticConnections: Bool {
-        get {
-            if let boolNumber = providerConfiguration?[ProviderConfigurationKeys.shouldPreventAutomaticConnections.rawValue] as? NSNumber {
-                return boolNumber.boolValue
-            }
-            return false
-        }
-        set(value) {
-            let boolNumber = NSNumber(value: value)
-            providerConfiguration?[ProviderConfigurationKeys.shouldPreventAutomaticConnections.rawValue] = boolNumber
-        }
-    }
-#endif
-
     // vpnProtocol:
     // The VPN protocol used. Either .wireGuard or .openVPN.
 

@@ -35,15 +35,6 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override var reasserting: Bool {
         didSet {
-            #if os(macOS)
-            if reasserting {
-                if let tunnelProtocol = protocolConfiguration as? NETunnelProviderProtocol {
-                    if tunnelProtocol.shouldPreventAutomaticConnections {
-                        stopTunnel(with: .none, completionHandler: {})
-                    }
-                }
-            }
-            #endif
             if reasserting {
                 connectedDate = nil
             } else {
@@ -62,16 +53,6 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
 
         let startTunnelOptions = StartTunnelOptions(options: options ?? [:])
-
-#if os(macOS)
-        if !startTunnelOptions.isStartedByApp {
-            if protocolConfiguration.shouldPreventAutomaticConnections {
-                Darwin.sleep(3) // Prevent rapid connect-disconnect cycles
-                completionHandler(PacketTunnelProviderError.connectionAttemptFromOSNotAllowed)
-                return
-            }
-        }
-#endif
 
         guard let parentURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else {
             completionHandler(PacketTunnelProviderError.unableToGetSharedLogLocation)
