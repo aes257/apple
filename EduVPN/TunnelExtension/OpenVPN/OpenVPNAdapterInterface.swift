@@ -80,18 +80,6 @@ class OpenVPNAdapterInterface: TunnelAdapterInterface {
 
         adapter.flushLogHandler = { [weak self] in self?.logger.flush() }
 
-        if !options.isStartedByApp {
-            adapter.authFailShutdownHandler = { [weak packetTunnelProvider] in
-                // Using deprecated call because there's no alternative
-                packetTunnelProvider?.displayMessage(
-                    """
-                    VPN authentication failed. You can re-authenticate your VPN
-                    connection in the app by turning it off, and then back on.
-                    """,
-                    completionHandler: { _ in })
-            }
-        }
-
         adapter.start(
             providerConfiguration: self.configuration,
             credentials: self.credentials, completionHandler: completionHandler)
