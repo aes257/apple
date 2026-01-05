@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Remove "on-demand" for WireGuard tunnels (#570)
+- Show "About eduVPN" instead of "About app" in the app menu (#577)
+- Improve error when the user doesn't allow app to create VPN (#579)
+- Prevent users from enabling a WireGuard VPN through settings outside the app (#539)
+- When quitting with the tunnel on, disable notifications
+- Make the app look fine when building with Xcode 26's liquid-glass UI
+- Remove use of custom fonts in the app
+- Avoid showing 'Renew' button when disconnected
+
 ## 4.0.7
 
 - Use ASWebAuthenticationSession in macOS as well (#555)
