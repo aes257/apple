@@ -76,6 +76,7 @@ enum ProviderConfigurationKeys: String {
     case serverId
     case profileId
     case canReconnectWithTCP // Bool
+    case preventConnectionInitiatedOutsideApp // Bool as NSNumber
 }
 
 struct StartTunnelOptions {
@@ -106,6 +107,27 @@ struct StartTunnelOptions {
 }
 
 extension NETunnelProviderProtocol {
+
+    // preventConnectionInitiatedOutsideApp:
+    // If set, the tunnel connects only when triggered from the app.
+    // When turned on from OS Settings > VPN, or when the OS triggers a
+    // connection because of on-demand, the connection fails early.
+
+#if os(macOS)
+    var preventConnectionInitiatedOutsideApp: Bool {
+        get {
+            if let boolNumber = providerConfiguration?[ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue] as? NSNumber {
+                return boolNumber.boolValue
+            }
+            return false
+        }
+        set(value) {
+            let boolNumber = NSNumber(value: value)
+            providerConfiguration?[ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue] = boolNumber
+        }
+    }
+#endif
+
     // vpnProtocol:
     // The VPN protocol used. Either .wireGuard or .openVPN.
 

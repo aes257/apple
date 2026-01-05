@@ -68,6 +68,19 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         logger.logAppVersion()
         self.logger = logger
 
+        let vpnProtocolString = providerConfiguration[ProviderConfigurationKeys.vpnProtocol.rawValue] as? String
+        logger.log("VPN protocol is \(vpnProtocolString ?? "unknown")")
+
+        if !startTunnelOptions.isStartedByApp {
+            if protocolConfiguration.preventConnectionInitiatedOutsideApp {
+                Darwin.sleep(1) // Show "Connecting..." state
+                logger.log("Not allowing connection from outside the app")
+                completionHandler(PacketTunnelProviderError.connectionAttemptFromOSNotAllowed)
+                return
+            }
+        }
+
+
         let adapterInterface: TunnelAdapterInterface
         switch protocolConfiguration.vpnProtocol {
             case .wireGuard, .wireGuardProxy:
