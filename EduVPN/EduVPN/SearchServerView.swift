@@ -74,7 +74,7 @@ struct SearchServerView: View {
             Spacer()
                 .frame(height: isWaitingForUserToTapOnSearchField ? 40 : 10)
             Text("Find your institute")
-                .font(.custom("OpenSans-Bold", size: 20, relativeTo: .headline))
+                .font(.title)
                 .foregroundColor(Color("BoldUITextColor", bundle: .main))
             Spacer()
                 .frame(height: isWaitingForUserToTapOnSearchField ? 40 : 10)
@@ -82,7 +82,7 @@ struct SearchServerView: View {
                 .padding([.leading, .trailing])
                 .focused($isSearchFieldFocused)
                 .textFieldStyle(.roundedBorder)
-                .font(.custom("OpenSans-Regular", size: 14, relativeTo: .body))
+                .font(.body)
                 .controlSize(.large)
                 #if os(iOS)
                 .autocorrectionDisabled()
@@ -124,7 +124,7 @@ struct SearchServerView: View {
                                 }
                             }
                         }
-                        .font(.custom("OpenSans-Regular", size: 14, relativeTo: .body))
+                        .font(.caption)
                     default:
                         EmptyView()
                 }
@@ -331,7 +331,7 @@ struct SearchResultListRow: View {
             }
         }, label: {
             Text(serverName?.stringForCurrentLanguage() ?? "Unknown")
-                .font(.custom("OpenSans-Regular", size: 16, relativeTo: .body))
+                .font(.body)
                 .foregroundColor(Color("RegularUITextColor", bundle: .main))
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -347,7 +347,7 @@ struct SearchResultListSectionHeader: View {
         HStack(alignment: .center, spacing: 18) {
             Image(decorative: serverType.sectionHeaderImageResourceName)
             Text(serverType.description)
-                .font(.custom("OpenSans-Regular", size: 20, relativeTo: .headline))
+                .font(.title3)
                 .foregroundColor(Color("BoldUITextColor", bundle: .main))
                 .textCase(.none)
             Spacer()
