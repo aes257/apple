@@ -25,16 +25,6 @@ struct SettingsView: View {
     @State private var isResetAppPopoverShown: Bool = false
     @State private var isLogUnavailableAlertShown: Bool = false
 
-    #if os(macOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 13, relativeTo: .body)
-    var boldTextFont: Font = .custom("OpenSans-Bold", size: 13, relativeTo: .body)
-    var smallTextFont: Font = .custom("OpenSans-Regular", size: 12, relativeTo: .caption)
-    #elseif os(iOS)
-    var textFont: Font = .custom("OpenSans-Regular", size: 16, relativeTo: .body)
-    var boldTextFont: Font = .custom("OpenSans-Bold", size: 15, relativeTo: .body)
-    var smallTextFont: Font = .custom("OpenSans-Regular", size: 14, relativeTo: .caption)
-    #endif
-
     private let appName: String
     private let appVersionString: String
     private let logger: Logger
@@ -65,13 +55,13 @@ struct SettingsView: View {
         NavigationStack {
             VStack {
                 Text("Settings")
-                    .font(boldTextFont)
+                    .font(.headline)
                 Divider()
                     .padding(.top)
                     .padding(.bottom, 5)
                 VStack(alignment: .leading) {
                     Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
-                        .font(textFont)
+                        .font(.body)
                         .padding(.horizontal)
                         .disabled(!notificationManager.isShouldNotifyToggleEnabled || notificationManager.isOSPromptingToEnableNotifications)
                     VStack {
@@ -79,20 +69,20 @@ struct SettingsView: View {
                             Text("""
                                 Notifications can be enabled here only if notifications are enabled in: 'System Settings > Notifications > \(appName)'
                                 """)
-                            .font(smallTextFont)
+                            .font(.body)
                             .padding()
                         } else if notificationManager.isOSPromptingToEnableNotifications {
                                 Text("""
                                     At the top-right of your screen, in the notification about **\(appName) Notifications**, please choose: "Options" > "Allow".
                                     """)
                                 .foregroundColor(.red)
-                                .font(smallTextFont)
+                                .font(.body)
                                 .padding()
                         } else {
                             Text("""
                                 If enabled, notifications are shown before and at expiry of the VPN session.
                                 """)
-                            .font(smallTextFont)
+                            .font(.body)
                             .padding()
                         }
                     }
@@ -100,7 +90,7 @@ struct SettingsView: View {
                         .padding(.vertical, 5)
                     HStack {
                         Text("Application Log")
-                            .font(textFont)
+                            .font(.body)
                         Spacer()
                         Button("View Log") {
                             showAppLog()
@@ -108,7 +98,7 @@ struct SettingsView: View {
                     }
                     HStack {
                         Text("Common Library Log")
-                            .font(textFont)
+                            .font(.body)
                         Spacer()
                         Button("View Log") {
                             showEduVPNCommonLog()
@@ -116,7 +106,7 @@ struct SettingsView: View {
                     }
                     HStack {
                         Text("Connection Log")
-                            .font(textFont)
+                            .font(.body)
                         Spacer()
                         Button("View Log") {
                             showTunnelLog()
@@ -126,21 +116,21 @@ struct SettingsView: View {
                         .padding(.vertical, 5)
                     HStack {
                         Toggle("Show in status bar", isOn: $showInStatusBar)
-                            .font(textFont)
+                            .font(.body)
                         Picker("", selection: $isStatusItemInColor) {
                             Text("in grayscale").tag(false)
                             Text("in color").tag(true)
                         }
                     }
                     Toggle("Show in dock", isOn: $showInDock)
-                        .font(textFont)
+                        .font(.body)
                     Toggle("Launch at login", isOn: $launchAtLogin)
-                        .font(textFont)
+                        .font(.body)
                     Divider()
                         .padding(.vertical, 5)
                     HStack {
                         Text("Reset Application")
-                            .font(textFont)
+                            .font(.body)
                         Button {
                             isResetAppPopoverShown.toggle()
                         } label: {
@@ -189,19 +179,19 @@ struct SettingsView: View {
 
                 Section("Notifications") {
                     Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
-                        .font(textFont)
+                        .font(.body)
                         .disabled(!notificationManager.isShouldNotifyToggleEnabled)
                     VStack {
                         if notificationManager.shouldShowNotificationsDisabledMessage {
                             Text("""
                                 Notifications can be enabled here only if notifications are enabled in: 'Settings > Notifications > \(appName)'
                                 """)
-                            .font(smallTextFont)
+                            .font(.body)
                         } else {
                             Text("""
                                 If enabled, notifications are shown before and at expiry of the VPN session.
                                 """)
-                            .font(smallTextFont)
+                            .font(.body)
                         }
                     }
                 }
@@ -213,7 +203,7 @@ struct SettingsView: View {
                         }
                     } label: {
                         Text("Application Log")
-                            .font(textFont)
+                            .font(.body)
                     }
                     NavigationLink {
                         LogView(title: "Common Library Log") {
@@ -221,7 +211,7 @@ struct SettingsView: View {
                         }
                     } label: {
                         Text("Common Library Log")
-                            .font(textFont)
+                            .font(.body)
                     }
                     NavigationLink {
                         LogView(title: "Connection Log") {
@@ -229,26 +219,26 @@ struct SettingsView: View {
                         }
                     } label: {
                         Text("Connection Log")
-                            .font(textFont)
+                            .font(.body)
                     }
                 }
 
                 Section("About") {
                     HStack {
                         Text(self.appName)
-                            .font(textFont)
+                            .font(.body)
                         Spacer()
                         Text(self.appVersionString)
-                            .font(textFont)
+                            .font(.body)
                             .foregroundColor(.secondary)
                     }
                     Text(
                     """
-                    For license information, please see the source code at:\n
+                    For license information, please see the source code at:
                     https://codeberg.org/eduVPN/apple/
                     """
                     )
-                    .font(smallTextFont)
+                    .font(.caption)
                     Button {
                         isSettingsShown.wrappedValue = false
                         self.onViewPrivacyStatementClicked()
@@ -256,7 +246,7 @@ struct SettingsView: View {
                         HStack {
                             Spacer()
                             Text("View Privacy Statement")
-                                .font(textFont)
+                                .font(.body)
                             Spacer()
                         }
                     }
@@ -270,13 +260,13 @@ struct SettingsView: View {
                         HStack {
                             Spacer()
                             Text("Reset Application")
-                                .font(textFont)
+                                .font(.body)
                                 .foregroundColor(.red)
                             Spacer()
                         }
                     }
                     Text("Resetting the app removes all user data and resets preferences.")
-                        .font(smallTextFont)
+                        .font(.body)
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
