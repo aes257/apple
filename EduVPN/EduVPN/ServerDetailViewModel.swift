@@ -523,26 +523,7 @@ class ServerDetailViewModel: ObservableObject {
             switch state {
                 case .proceedingToConnect:
                     eduVPNCommon.cancelCurrentOperation()
-                case .connected, .testingConnection:
-                    try await tunnelManager.disableVPN()
-                    if tunnelManager.isVPNOn() == false {
-                        self.sessionValidityMessageHelper = nil
-                        self.sessionValidityMessage = ""
-                        self.connectionInfoHelper = nil
-                        self.sessionAuthenticatedAt = nil
-                        self.sessionExpiresAt = nil
-                        self.canReconnectWithTCP = false
-                        self.hasAutomaticallyReconnectedWithTCP = false
-                        self.notificationManager.descheduleSessionExpiryNotifications()
-                    }
-                    if !forRenewal && !isAlreadyExpired {
-                        do {
-                            try await self.eduVPNCommon.cleanup()
-                        } catch {
-                            logger.log("ServerDetailViewModel: \(#function): Error from eduVPNCommon.cleanup(): \(error)")
-                        }
-                    }
-                case .connecting, .disconnecting:
+                case .connected, .testingConnection, .connecting, .disconnecting:
                     try await tunnelManager.disableVPN()
                     if tunnelManager.isVPNOn() == false {
                         self.sessionValidityMessageHelper = nil
