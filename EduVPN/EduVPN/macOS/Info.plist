@@ -10,8 +10,6 @@
 	<string>$(TeamIdentifierPrefix)</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(APP_NAME)</string>
-	<key>ATSApplicationFontsPath</key>
-	<string></string>
         <key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 </dict>
