@@ -103,7 +103,7 @@ class ServerDetailViewModel: ObservableObject {
             logger.log("State changed to \(state.description) (from \(oldValue.description))")
             self.isChangingVPNToggleInCode = true
             switch state {
-                case .proceedingToConnect, .configuring:
+                case .proceedingToConnect, .configuring, .connecting, .connected, .testingConnection, .reconnecting:
                     self.isConnectionToggleOn = true
                 case .waitingForProfileSelection, .notStarted:
                     self.isConnectionToggleOn = false
