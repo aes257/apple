@@ -534,6 +534,8 @@ class ServerDetailViewModel: ObservableObject {
                         self.canReconnectWithTCP = false
                         self.hasAutomaticallyReconnectedWithTCP = false
                         self.notificationManager.descheduleSessionExpiryNotifications()
+                        self.isRenewButtonShown = false
+                        self.showRenewButtonTimer = nil
                     }
                     if !forRenewal && !isAlreadyExpired {
                         do {
