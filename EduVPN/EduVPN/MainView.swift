@@ -50,7 +50,7 @@ struct MainView: View {
                 Text("Authorization Required")
                     .font(.title2)
                     .foregroundColor(Color("BoldUITextColor", bundle: .main))
-                Text("This app needs authorization and will open your web browser. It will proceed when you have completed authorization in the browser.")
+                Text("This app needs authorization and will open a web browser window. It will proceed when you have completed authorization in the web browser window.")
                     .font(.title3)
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
                     .multilineTextAlignment(.center)
