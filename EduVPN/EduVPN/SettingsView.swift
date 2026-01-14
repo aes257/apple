@@ -59,33 +59,31 @@ struct SettingsView: View {
                 Divider()
                     .padding(.top)
                     .padding(.bottom, 5)
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 5) {
                     Toggle("Notify when the session is about to expire", isOn: $notificationManager.shouldNotifyToggleValue)
                         .font(.body)
-                        .padding(.horizontal)
+                        .padding([.horizontal], 10)
                         .disabled(!notificationManager.isShouldNotifyToggleEnabled || notificationManager.isOSPromptingToEnableNotifications)
                     VStack {
                         if notificationManager.shouldShowNotificationsDisabledMessage {
                             Text("""
                                 Notifications can be enabled here only if notifications are enabled in: 'System Settings > Notifications > \(appName)'
                                 """)
-                            .font(.body)
-                            .padding()
                         } else if notificationManager.isOSPromptingToEnableNotifications {
                                 Text("""
                                     At the top-right of your screen, in the notification about **\(appName) Notifications**, please choose: "Options" > "Allow".
                                     """)
                                 .foregroundColor(.red)
-                                .font(.body)
-                                .padding()
                         } else {
                             Text("""
-                                If enabled, notifications are shown before and at expiry of the VPN session.
+                                Notifications are shown before the session expires, and when the session expires.
                                 """)
-                            .font(.body)
-                            .padding()
                         }
                     }
+                    .font(.body)
+                    .padding([.leading], 30)
+                    .padding([.trailing], 10)
+
                     Divider()
                         .padding(.vertical, 5)
                     HStack {
@@ -186,14 +184,13 @@ struct SettingsView: View {
                             Text("""
                                 Notifications can be enabled here only if notifications are enabled in: 'Settings > Notifications > \(appName)'
                                 """)
-                            .font(.body)
                         } else {
                             Text("""
                                 If enabled, notifications are shown before and at expiry of the VPN session.
                                 """)
-                            .font(.body)
                         }
                     }
+                    .font(.body)
                 }
 
                 Section("Logs") {
