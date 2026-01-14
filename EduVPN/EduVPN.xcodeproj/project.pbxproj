@@ -2446,7 +2446,7 @@
 			repositoryURL = "https://codeberg.org/roopc/tunnelkit.git";
 			requirement = {
 				kind = revision;
-				revision = 9379a2fb6481063314ad50851fbbbecf85f23f33;
+				revision = 4f2efc33b728cf9d627dcae1ee52dcf65f416d30;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

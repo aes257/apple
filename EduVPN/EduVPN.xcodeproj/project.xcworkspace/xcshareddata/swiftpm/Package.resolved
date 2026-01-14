@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/roopc/openssl-apple",
       "state" : {
-        "revision" : "75cef9e2f41bb23db04c996e5a374dfef092e4a1",
-        "version" : "3.5.403"
+        "revision" : "8cb39efce87d77cfd3aae059d52ae7bc2106bfc7",
+        "version" : "3.5.404"
       }
     },
     {
@@ -24,7 +24,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/roopc/tunnelkit.git",
       "state" : {
-        "revision" : "9379a2fb6481063314ad50851fbbbecf85f23f33"
+        "revision" : "4f2efc33b728cf9d627dcae1ee52dcf65f416d30"
       }
     },
     {
