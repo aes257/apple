@@ -35,8 +35,13 @@ class SessionValidityMessageHelper {
         self.authenticatedAt = authenticatedAt
         self.handler = handler
         self.sessionDuration = expiresAt.timeIntervalSince(authenticatedAt)
-        self.refreshTimes = Self.computeRefreshTimes(from: Date(), to: expiresAt)
-        self.scheduleNextRefresh()
+        if Date() >= expiresAt {
+            self.refreshTimes = []
+            handler(SessionStatus.expired)
+        } else {
+            self.refreshTimes = Self.computeRefreshTimes(from: Date(), to: expiresAt)
+            self.scheduleNextRefresh()
+        }
     }
 
     deinit {
