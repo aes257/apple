@@ -56,11 +56,15 @@ struct ServerDetailView: View {
                     .frame(minHeight: 80, maxHeight: 100)
                 Spacer()
                     .frame(minHeight: 5, maxHeight: 10)
-                Image(viewModel.state.imageResource)
+                if viewModel.isSessionExpired {
+                    Image(ImageResource(name: "StatusExpired", bundle: .main))
+                } else {
+                    Image(viewModel.state.imageResource)
+                }
             }
             VStack(spacing: verticalSizeClass == .compact ? 0 : nil) {
                 HStack {
-                    Text(viewModel.state.description)
+                    Text(viewModel.isSessionExpired ? "Session Expired" : viewModel.state.description)
                         .font(verticalSizeClass == .compact ? .headline : .title)
                         .multilineTextAlignment(.center)
                     if viewModel.state == .testingConnection {

@@ -328,6 +328,7 @@ class ServerDetailViewModel: ObservableObject {
     func proceedToConnect(shouldPreferTCP: Bool = false) async {
         logger.log("\(#function): shouldPreferTCP = \(shouldPreferTCP), state = \(state)")
         do {
+            self.isSessionExpired = false
             switch state {
                 case .notStarted, .notConnected:
                     self.state = .proceedingToConnect
