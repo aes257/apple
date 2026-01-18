@@ -133,12 +133,7 @@ final class TunnelManager: TunnelManagerProtocol {
     func saveTunnelProviderProtocolConfiguration(_ protocolConfiguration: NETunnelProviderProtocol) async throws {
         tunnelProviderManager.protocolConfiguration = protocolConfiguration
         tunnelProviderManager.isEnabled = true
-        if protocolConfiguration.vpnProtocol == .openVPN {
-            // We use on-demand only for OpenVPN because TunnelKit
-            // can drop connections and doesn't reconnect by itself
-            tunnelProviderManager.isOnDemandEnabled = true
-            tunnelProviderManager.onDemandRules = [NEOnDemandRuleConnect()]
-        }
+        tunnelProviderManager.isOnDemandEnabled = false
         do {
             try await tunnelProviderManager.saveToPreferences()
         } catch {
@@ -384,10 +379,6 @@ extension TunnelManagerProtocol {
                     )
         }
 
-        // Allow turning on the tunnel outside the app only for OpenVPN, because we rely on
-        // on-demand to turn on the tunnel if TunnelKit fails or cancels the tunnel.
-        let shouldPreventConnectionInitiatedOutsideApp = (vpnProtocol != .openVPN)
-
         var providerConfiguration: [String: Any] = [
             ProviderConfigurationKeys.vpnProtocol.rawValue: vpnProtocol.rawValue,
             ProviderConfigurationKeys.appGroup.rawValue: Self.appGroup,
@@ -395,7 +386,7 @@ extension TunnelManagerProtocol {
             ProviderConfigurationKeys.serverId.rawValue: serverId,
             ProviderConfigurationKeys.profileId.rawValue: profileId,
             ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP,
-            ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue: shouldPreventConnectionInitiatedOutsideApp
+            ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue: true
         ]
         switch vpnProtocol {
             case .openVPN:
@@ -411,19 +402,12 @@ extension TunnelManagerProtocol {
         protocolConfiguration.providerConfiguration = providerConfiguration
         try await saveTunnelProviderProtocolConfiguration(protocolConfiguration)
 
-        do {
-            switch getConnectionStatus() {
-                case .connected, .connecting, .reasserting:
-                    try await self.stopTunnel()
-                    try await self.startTunnel()
-                default:
-                    try await self.startTunnel()
-            }
-        } catch {
-            if protocolConfiguration.vpnProtocol == .openVPN {
-                try await disableOnDemand()
-            }
-            throw error
+        switch getConnectionStatus() {
+            case .connected, .connecting, .reasserting:
+                try await self.stopTunnel()
+                try await self.startTunnel()
+            default:
+                try await self.startTunnel()
         }
     }
 
@@ -439,45 +423,16 @@ extension TunnelManagerProtocol {
     }
 
     public func enableVPN() async throws {
-        let shouldUseOnDemand = {
-            if let tunnelProviderProtocol = retrieveTunnelProviderProtocolConfiguration() {
-                return (tunnelProviderProtocol.vpnProtocol == .openVPN)
-            }
-            return false
-        }()
-
-        if shouldUseOnDemand {
-            try await enableOnDemand()
-        }
-
-        do {
-            switch getConnectionStatus() {
-                case .connected, .connecting, .reasserting:
-                    try await self.stopTunnel()
-                    try await self.startTunnel()
-                default:
-                    try await self.startTunnel()
-            }
-        } catch {
-            if shouldUseOnDemand {
-                try await disableOnDemand()
-            }
-            throw error
+        switch getConnectionStatus() {
+            case .connected, .connecting, .reasserting:
+                try await self.stopTunnel()
+                try await self.startTunnel()
+            default:
+                try await self.startTunnel()
         }
     }
 
     public func disableVPN() async throws {
-        let shouldUseOnDemand = {
-            if let tunnelProviderProtocol = retrieveTunnelProviderProtocolConfiguration() {
-                return (tunnelProviderProtocol.vpnProtocol == .openVPN)
-            }
-            return false
-        }()
-
-        if shouldUseOnDemand {
-            try await disableOnDemand()
-        }
-
         do {
             switch getConnectionStatus() {
                 case .connected, .connecting, .reasserting:
