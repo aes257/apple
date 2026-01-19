@@ -5,6 +5,7 @@
 //  Copyright © 2020-2021 The Commons Conservancy. All rights reserved.
 //
 
+import Foundation
 import NetworkExtension
 
 enum PacketTunnelProviderError: Error {
@@ -12,6 +13,7 @@ enum PacketTunnelProviderError: Error {
     case savedProtocolConfigurationIsInvalid
     case adapterError(Error)
     case connectionAttemptFromOSNotAllowed
+    case sessionExpired
 }
 
 protocol TunnelAdapterInterface: AnyObject {
@@ -29,6 +31,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     var adapterInterface: TunnelAdapterInterface?
     var logger: Logger?
     var connectedDate: Date?
+
+    private var timer: DispatchSourceTimer?
+    private var timerQueue = DispatchQueue(label: "StopTunnelOnExpiryTimerQueue", qos: .background)
 
     override var reasserting: Bool {
         didSet {
@@ -117,6 +122,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         adapterInterface.start(packetTunnelProvider: self, options: startTunnelOptions) { error in
             if let error = error {
                 logger.log("Error while starting tunnel: \(error.localizedDescription)")
+            } else {
+                self.scheduleStopTunnelOnSessionExpiry()
             }
             self.connectedDate = Date()
             completionHandler(error)
@@ -125,7 +132,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
         logger?.log("Stopping tunnel")
-
+        descheduleStopTunnelOnSessionExpiry()
         adapterInterface?.stop { error in
             if let error = error {
                 self.logger?.log("Failed to stop adapter: \(error.localizedDescription)")
@@ -141,10 +148,12 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func wake() {
+        scheduleStopTunnelOnSessionExpiry()
         adapterInterface?.wake()
     }
 
     override func sleep(completionHandler: @escaping () -> Void) {
+        descheduleStopTunnelOnSessionExpiry()
         adapterInterface?.sleep(completionHandler: completionHandler)
     }
 
@@ -174,6 +183,48 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         case .getConnectedDate:
             completionHandler?(connectedDate?.toData())
         }
+    }
+
+    func scheduleStopTunnelOnSessionExpiry() {
+        guard let protocolConfiguration = self.protocolConfiguration as? NETunnelProviderProtocol,
+              let providerConfiguration = protocolConfiguration.providerConfiguration,
+              let sessionExpiresAtUnixTimeStamp = providerConfiguration[ProviderConfigurationKeys.sessionExpiresAt.rawValue] as? Int64 else {
+                  logger?.log("Cannot find session expiry time. Not scheduling stop tunnel on session expiry.")
+                  return
+        }
+        let sessionExpiresAt = Date(timeIntervalSince1970: TimeInterval(sessionExpiresAtUnixTimeStamp))
+        let timeIntervalToSessionExpiry = sessionExpiresAt.timeIntervalSinceNow
+        if timeIntervalToSessionExpiry < 1 {
+            logger?.log("Stopping tunnel because the session expired already")
+            self.cancelTunnelWithError(PacketTunnelProviderError.sessionExpired)
+        } else {
+            // We don't use an NSTimer here because:
+            // https://developer.apple.com/forums/thread/687170
+            let timer = DispatchSource.makeTimerSource(queue: self.timerQueue)
+            timer.schedule(deadline: .now() + sessionExpiresAt.timeIntervalSinceNow, leeway: .seconds(1))
+            timer.setEventHandler { [weak self] in
+                guard let self = self else { return }
+                self.timer = nil
+                logger?.log("Stopping tunnel because the session expired")
+                self.cancelTunnelWithError(PacketTunnelProviderError.sessionExpired)
+            }
+            timer.resume()
+            self.timer = timer
+            logger?.log("Scheduled stop tunnel on session expiry at \(sessionExpiresAt) (local time \(localTime(date: sessionExpiresAt)))")
+        }
+    }
+
+    func descheduleStopTunnelOnSessionExpiry() {
+        self.timer?.cancel()
+        self.timer = nil
+        logger?.log("Descheduled stop tunnel on session expiry")
+    }
+
+    func localTime(date: Date) -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.timeZone = TimeZone.current
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZ"
+        return dateFormatter.string(from: date)
     }
 }
 #endif

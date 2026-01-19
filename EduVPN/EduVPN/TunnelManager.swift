@@ -368,7 +368,8 @@ extension TunnelManagerProtocol {
         serverType: EduVPNCommon.ServerType,
         serverId: String,
         profileId: String,
-        canReconnectWithTCP: Bool
+        canReconnectWithTCP: Bool,
+        sessionExpiresAt: Date
     ) async throws -> Void {
         let vpnProtocol: VPNProtocol
         switch vpnConfigInfo.vpnProtocol {
@@ -389,7 +390,8 @@ extension TunnelManagerProtocol {
             ProviderConfigurationKeys.serverId.rawValue: serverId,
             ProviderConfigurationKeys.profileId.rawValue: profileId,
             ProviderConfigurationKeys.canReconnectWithTCP.rawValue: canReconnectWithTCP,
-            ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue: true
+            ProviderConfigurationKeys.preventConnectionInitiatedOutsideApp.rawValue: true,
+            ProviderConfigurationKeys.sessionExpiresAt.rawValue: Int64(sessionExpiresAt.timeIntervalSince1970)
         ]
         switch vpnProtocol {
             case .openVPN:

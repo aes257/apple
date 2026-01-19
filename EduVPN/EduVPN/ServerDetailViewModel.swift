@@ -334,8 +334,12 @@ class ServerDetailViewModel: ObservableObject {
                     self.state = .proceedingToConnect
                     let vpnConfigInfo = try await eduVPNCommon.getConfig(serverType: server.serverType, serverId: server.serverId, shouldPreferTCP: shouldPreferTCP)
                     let currentProfileId = try eduVPNCommon.getCurrentServer().profiles.current
+                    let expiryTimes = try eduVPNCommon.getExpiryTimes()
+
                     self.state = .configuring
                     self.vpnProtocol = vpnConfigInfo.vpnProtocol
+                    let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime))
+
                     logger.log("\(#function): Got \(vpnConfigInfo.vpnProtocol) VPN config with shouldFailover = \(vpnConfigInfo.shouldFailover)")
                     let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
                     self.canReconnectWithTCP = canReconnectWithTCP
@@ -345,7 +349,8 @@ class ServerDetailViewModel: ObservableObject {
                         serverType: server.serverType,
                         serverId: server.serverId,
                         profileId: currentProfileId,
-                        canReconnectWithTCP: canReconnectWithTCP
+                        canReconnectWithTCP: canReconnectWithTCP,
+                        sessionExpiresAt: expiresAt
                     )
                     try updateControlsWhenVPNTurnsOn()
                     if canReconnectWithTCP {
