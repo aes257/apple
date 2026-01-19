@@ -148,11 +148,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func wake() {
+        logger?.log("Wake")
         scheduleStopTunnelOnSessionExpiry()
         adapterInterface?.wake()
     }
 
     override func sleep(completionHandler: @escaping () -> Void) {
+        logger?.log("Sleep")
         descheduleStopTunnelOnSessionExpiry()
         adapterInterface?.sleep(completionHandler: completionHandler)
     }
