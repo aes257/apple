@@ -131,6 +131,9 @@ final class TunnelManager: TunnelManagerProtocol {
     }
 
     func saveTunnelProviderProtocolConfiguration(_ protocolConfiguration: NETunnelProviderProtocol) async throws {
+        if let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String {
+            tunnelProviderManager.localizedDescription = "\(appName) (Please use the app to turn on this VPN)"
+        }
         tunnelProviderManager.protocolConfiguration = protocolConfiguration
         tunnelProviderManager.isEnabled = true
         tunnelProviderManager.isOnDemandEnabled = false
