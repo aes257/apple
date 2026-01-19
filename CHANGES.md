@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Build 2326 (on top of 4.0.6):
+
 - Remove "on-demand" for WireGuard tunnels (#570)
 - Show "About eduVPN" instead of "About app" in the app menu (#577)
 - Improve error when the user doesn't allow app to create VPN (#579)
@@ -10,6 +12,14 @@
 - Make the app look fine when building with Xcode 26's liquid-glass UI
 - Remove use of custom fonts in the app
 - Avoid showing 'Renew' button when disconnected
+
+Build 2344:
+
+- Update OpenSSL used in TunnelKit (#583)
+- Use ASWebAuthenticationSession in macOS as well (#555)
+- Show session expired state more prominently (#582)
+- Remove "on-demand" for OpenVPN tunnels (#570)
+- Stop tunnel on session expiry (#564)
 
 ## 4.0.7
 
