@@ -24,7 +24,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/roopc/tunnelkit.git",
       "state" : {
-        "revision" : "4f2efc33b728cf9d627dcae1ee52dcf65f416d30"
+        "revision" : "15c3ba55d5f57c07ce57c3b6f8a52feac77f417d"
       }
     },
     {
