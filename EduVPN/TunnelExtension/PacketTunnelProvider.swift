@@ -136,7 +136,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
-        logger?.log("Stopping tunnel")
+        logger?.log("Stopping tunnel with reason code \(reason.rawValue)")
         descheduleStopTunnelOnSessionExpiry()
         adapterInterface?.stop { error in
             if let error = error {
