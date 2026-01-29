@@ -155,9 +155,14 @@ class MainViewModel: ObservableObject {
         do {
             let tunnelManager = try await TunnelManager.create()
             tunnelManager.logger = self.logger
+            let isVPNOn = tunnelManager.isVPNOn()
+            if tunnelManager.isOnDemandEnabled() == true {
+                logger.log("initializeTunnelManager: On-demand is on -- the tunnel was probably saved by a previous version of the app -- disabling on-demand")
+                try? await tunnelManager.disableOnDemand()
+            }
             self.tunnelManager = tunnelManager
             self.isTunnelManagerInitialized = true
-            if tunnelManager.isVPNOn() {
+            if isVPNOn {
                 logger.log("initializeTunnelManager: VPN is on")
                 var isCurrentServerValid: Bool = false
                 if let currentServer = try? eduVPNCommon.getCurrentServer() {
@@ -178,6 +183,8 @@ class MainViewModel: ObservableObject {
                 if !isCurrentServerValid {
                     try await tunnelManager.disableVPN()
                 }
+            } else {
+                logger.log("initializeTunnelManager: VPN is off")
             }
         } catch {
             self.alertError = logged(#function, AlertError(error))

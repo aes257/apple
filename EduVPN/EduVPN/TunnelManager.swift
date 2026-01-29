@@ -182,6 +182,9 @@ final class TunnelManager: TunnelManagerProtocol {
 
     func disableOnDemand() async throws {
         if tunnelProviderManager.isOnDemandEnabled {
+            if let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String {
+                tunnelProviderManager.localizedDescription = "\(appName) (Please use the app to turn on this VPN)"
+            }
             tunnelProviderManager.isOnDemandEnabled = false
             tunnelProviderManager.onDemandRules = []
             do {
@@ -237,7 +240,7 @@ final class TunnelManager: TunnelManagerProtocol {
     }
 
     func isOnDemandEnabled() -> Bool {
-        tunnelProviderManager.isEnabled && tunnelProviderManager.isOnDemandEnabled
+        tunnelProviderManager.isOnDemandEnabled
     }
 
     func getConnectionStatus() -> NEVPNStatus {
@@ -438,6 +441,10 @@ extension TunnelManagerProtocol {
     }
 
     public func disableVPN() async throws {
+        if isOnDemandEnabled() {
+            // This can be true if the tunnel was saved by a previous version of the app
+            try await disableOnDemand()
+        }
         do {
             switch getConnectionStatus() {
                 case .connected, .connecting, .reasserting:
