@@ -68,6 +68,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                             shouldTruncateTillLogSeparator: true,
                             canAppendLogSeparatorOnInit: true)
         logger.logAppVersion()
+
+        // We don't log VendorData because it could contain sensitive info
+        let optionsString = (options == nil) ? "nil" : String(describing: options!.filter { $0.key != "VendorData" })
+        logger.log("startTunnel (options: \(optionsString))")
+
         self.logger = logger
 
         let vpnProtocolString = providerConfiguration[ProviderConfigurationKeys.vpnProtocol.rawValue] as? String
@@ -136,7 +141,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
-        logger?.log("Stopping tunnel with reason code \(reason.rawValue)")
+        logger?.log("stopTunnel (reason code: \(reason.rawValue))")
         descheduleStopTunnelOnSessionExpiry()
         adapterInterface?.stop { error in
             if let error = error {
