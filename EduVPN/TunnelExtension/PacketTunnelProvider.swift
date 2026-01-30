@@ -159,6 +159,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override func wake() {
         logger?.log("Wake")
+        if self.stopTunnelIfSessionHasExpired() {
+            // If tunnel is getting killed, no need to wake the adapter
+            return
+        }
         adapterInterface?.wake()
     }
 
@@ -193,6 +197,24 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         case .getConnectedDate:
             completionHandler?(connectedDate?.toData())
         }
+    }
+
+    func stopTunnelIfSessionHasExpired() -> Bool {
+        guard let protocolConfiguration = self.protocolConfiguration as? NETunnelProviderProtocol,
+              let providerConfiguration = protocolConfiguration.providerConfiguration,
+              let sessionExpiresAtUnixTimeStamp = providerConfiguration[ProviderConfigurationKeys.sessionExpiresAt.rawValue] as? Int64 else {
+                  return false
+        }
+        let sessionExpiresAt = Date(timeIntervalSince1970: TimeInterval(sessionExpiresAtUnixTimeStamp))
+        let timeIntervalToSessionExpiry = sessionExpiresAt.timeIntervalSinceNow
+        if timeIntervalToSessionExpiry < 1 {
+            logger?.log("stopTunnelIfSessionHasExpired: Stopping tunnel since session has expired")
+            self.cancelTunnelWithError(PacketTunnelProviderError.sessionExpired)
+            return true
+        } else {
+            logger?.log("stopTunnelIfSessionHasExpired: Session has not expired")
+        }
+        return false
     }
 
     func scheduleStopTunnelOnSessionExpiry() {
