@@ -147,7 +147,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             if let error = error {
                 self.logger?.log("Failed to stop adapter: \(error.localizedDescription)")
             }
-            self.logger?.flush()
+            self.logger?.closeLogFile()
             completionHandler()
 
             #if os(macOS)
@@ -158,6 +158,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func wake() {
+        logger?.reopenLogFile()
         logger?.log("Wake")
         if self.stopTunnelIfSessionHasExpired() {
             // If tunnel is getting killed, no need to wake the adapter
@@ -169,6 +170,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     override func sleep(completionHandler: @escaping () -> Void) {
         logger?.log("Sleep")
         adapterInterface?.sleep(completionHandler: completionHandler)
+        logger?.closeLogFile()
     }
 
     override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)? = nil) {
@@ -209,6 +211,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         let timeIntervalToSessionExpiry = sessionExpiresAt.timeIntervalSinceNow
         if timeIntervalToSessionExpiry < 1 {
             logger?.log("stopTunnelIfSessionHasExpired: Stopping tunnel since session has expired")
+            logger?.flush()
             self.cancelTunnelWithError(PacketTunnelProviderError.sessionExpired)
             return true
         } else {
@@ -228,6 +231,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         let timeIntervalToSessionExpiry = sessionExpiresAt.timeIntervalSinceNow
         if timeIntervalToSessionExpiry < 1 {
             logger?.log("Stopping tunnel because the session expired already")
+            logger?.flush()
             self.cancelTunnelWithError(PacketTunnelProviderError.sessionExpired)
         } else {
             // We don't use an NSTimer here because:
@@ -238,6 +242,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 guard let self = self else { return }
                 self.timer = nil
                 logger?.log("Stopping tunnel because the session expired")
+                logger?.flush()
                 self.cancelTunnelWithError(PacketTunnelProviderError.sessionExpired)
             }
             timer.resume()

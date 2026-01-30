@@ -85,6 +85,25 @@ class Logger: ObservableObject {
         }
     }
 
+    func closeLogFile() {
+        if let logFileHandle = self.logFileHandle {
+            log("Closing log file")
+            self.close(logFileHandle)
+            self.logFileHandle = nil
+        }
+    }
+
+    func reopenLogFile() {
+        if let logFileURL = self.logFileURL {
+            if let fileHandle = fopen(logFileURL.path, "a") {
+                self.logFileHandle = fileHandle
+                log("Re-opened log file")
+            } else {
+                log("Error re-opening log file")
+            }
+        }
+    }
+
     func logAppVersion() {
         var appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
         if let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
