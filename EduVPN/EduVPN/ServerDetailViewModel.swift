@@ -71,6 +71,12 @@ class ServerDetailViewModel: ObservableObject {
         }
     }
 
+    enum LaunchBehaviour {
+        case autoPush
+        case autoPushAndConnect
+        case noPush
+    }
+
     @Published var server: EduVPNCommon.Server
     let eduVPNCommon: EduVPNCommon
     let tunnelManager: TunnelManager
@@ -273,7 +279,7 @@ class ServerDetailViewModel: ObservableObject {
             } else {
                 Task {
                     if self.isVPNOn() {
-                        await self.cancelConnection()
+                        await self.cancelConnection(nextLaunchBehaviour: .noPush)
                     }
                 }
             }
@@ -521,7 +527,7 @@ class ServerDetailViewModel: ObservableObject {
         return false
     }
 
-    func cancelConnection(forRenewal: Bool = false) async {
+    func cancelConnection(forRenewal: Bool = false, nextLaunchBehaviour: LaunchBehaviour = .autoPush) async {
         logger.log("ServerDetailViewModel: \(#function)")
         self.isConnectionToggleEnabled = false
         do {
@@ -549,6 +555,22 @@ class ServerDetailViewModel: ObservableObject {
                         } catch {
                             logger.log("ServerDetailViewModel: \(#function): Error from eduVPNCommon.cleanup(): \(error)")
                         }
+                    }
+                    switch nextLaunchBehaviour {
+                        case .noPush:
+                            do {
+                                try await self.tunnelManager.saveEmptyTunnelProviderProtocolConfiguration()
+                            } catch {
+                                logger.log("ServerDetailViewModel: \(#function): Error from tunnelManager.saveEmptyTunnelProviderProtocolConfiguration(): \(error)")
+                            }
+                        case .autoPushAndConnect:
+                            do {
+                                try await self.tunnelManager.setAutoConnect(enabled: true)
+                            } catch {
+                                logger.log("ServerDetailViewModel: \(#function): Error from tunnelManager.addAutoConnectToTunnelProtocolConfig(): \(error)")
+                            }
+                        case .autoPush:
+                            break
                     }
                 default:
                     logger.log("ServerDetailViewModel: \(#function): Nothing to do")

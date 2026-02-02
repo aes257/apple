@@ -117,7 +117,7 @@ extension AppDelegate {
                     if tunnelManager.isVPNOn() {
                         Task {
                             if let currentServerDetailViewModel = mainViewModel?.currentServerDetailViewModel {
-                                await currentServerDetailViewModel.cancelConnection()
+                                await currentServerDetailViewModel.cancelConnection(nextLaunchBehaviour: .autoPushAndConnect)
                                 NSApp.reply(toApplicationShouldTerminate: true)
                             } else {
                                 do {

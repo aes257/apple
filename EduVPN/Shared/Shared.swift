@@ -78,6 +78,7 @@ enum ProviderConfigurationKeys: String {
     case canReconnectWithTCP // Bool
     case preventConnectionInitiatedOutsideApp // Bool as NSNumber
     case sessionExpiresAt // Int64 timeIntervalSince1970
+    case autoConnect // Bool
 }
 
 struct StartTunnelOptions {

@@ -458,6 +458,28 @@ extension TunnelManagerProtocol {
     func isVPNOn() -> Bool {
         getConnectionStatus() == .connected
     }
+
+    func saveEmptyTunnelProviderProtocolConfiguration() async throws {
+        let protocolConfiguration = NETunnelProviderProtocol()
+        protocolConfiguration.providerBundleIdentifier = Self.tunnelExtensionBundleId
+        protocolConfiguration.serverAddress = ""
+        protocolConfiguration.providerConfiguration = [:]
+        try await saveTunnelProviderProtocolConfiguration(protocolConfiguration)
+    }
+
+    func setAutoConnect(enabled: Bool) async throws {
+        guard let tunnelProviderProtocol = retrieveTunnelProviderProtocolConfiguration(),
+              let providerConfiguration = tunnelProviderProtocol.providerConfiguration else {
+            return
+        }
+        if ((providerConfiguration[ProviderConfigurationKeys.autoConnect.rawValue] as? Bool) ?? false) != enabled {
+            let tunnelProviderProtocolCopy = tunnelProviderProtocol
+            var providerConfigurationCopy = providerConfiguration
+            providerConfigurationCopy[ProviderConfigurationKeys.autoConnect.rawValue] = enabled
+            tunnelProviderProtocolCopy.providerConfiguration = providerConfigurationCopy
+            try await saveTunnelProviderProtocolConfiguration(tunnelProviderProtocolCopy)
+        }
+    }
 }
 
 extension TunnelManagerProtocol {

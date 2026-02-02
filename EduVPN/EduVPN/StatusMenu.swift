@@ -188,7 +188,7 @@ class MenuBridge: ObservableObject {
                             self.mainViewModel?.logger.log("MenuBridge.binding: currentServerDetailViewModel uniqueId \(currentServerDetailViewModel.server.uniqueId) doesn't match with the uniqueId of the server being turned off \(uniqueId)")
                         }
                         Task {
-                            await currentServerDetailViewModel.cancelConnection()
+                            await currentServerDetailViewModel.cancelConnection(nextLaunchBehaviour: .autoPushAndConnect)
                         }
                     }
                 }
