@@ -160,7 +160,7 @@ class MenuBridge: ObservableObject {
                                     mainViewModel.resetNavigationPathWithoutAnimation()
                                     assert(mainViewModel.currentServerDetailViewModel == nil)
                                     if let server = self.servers.first(where: { uniqueId == $0.uniqueId }) {
-                                        let newViewModel = mainViewModel.serverDetailViewModel(server: server)
+                                        let newViewModel = mainViewModel.serverDetailViewModel(server: server, shouldAutoConnect: false)
                                         mainViewModel.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(server.uniqueId)")
                                         await newViewModel.proceedToConnect()
                                     }
@@ -174,7 +174,7 @@ class MenuBridge: ObservableObject {
                                 mainViewModel.resetNavigationPathWithoutAnimation()
                                 assert(mainViewModel.currentServerDetailViewModel == nil)
                                 if let server = self.servers.first(where: { uniqueId == $0.uniqueId }) {
-                                    let newViewModel = mainViewModel.serverDetailViewModel(server: server)
+                                    let newViewModel = mainViewModel.serverDetailViewModel(server: server, shouldAutoConnect: false)
                                     mainViewModel.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(server.uniqueId)")
                                     await newViewModel.proceedToConnect()
                                 }

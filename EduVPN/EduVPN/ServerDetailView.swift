@@ -166,11 +166,6 @@ struct ServerDetailView: View {
             )
         }
         .navigationBarBackButtonHidden(!viewModel.canGoBack)
-        .onAppear {
-            if viewModel.state == .notStarted {
-                beginConnectionFlow()
-            }
-        }
         .alert(isPresented: $isAlertPresented, error: alertError)
         .sheet(isPresented: $viewModel.shouldShowCountryPicker) {
             NavigationStack {
@@ -247,13 +242,6 @@ struct ServerDetailView: View {
             )
         }
         #endif
-    }
-
-    func beginConnectionFlow() {
-        logger.log("ServerDetailView: \(#function)")
-        Task {
-            await self.viewModel.proceedToConnect()
-        }
     }
 }
 

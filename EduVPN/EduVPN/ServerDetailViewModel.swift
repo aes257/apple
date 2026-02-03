@@ -214,7 +214,7 @@ class ServerDetailViewModel: ObservableObject {
     private var vpnProtocol: EduVPNCommon.VPNProtocol? = nil
 
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, logger: Logger, networkMonitor: NetworkMonitor,
-         tunnelManager: TunnelManager, notificationManager: NotificationManager) {
+         tunnelManager: TunnelManager, notificationManager: NotificationManager, shouldAutoConnect: Bool) {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
@@ -258,7 +258,11 @@ class ServerDetailViewModel: ObservableObject {
             }
         }
 
-        if tunnelManager.isVPNOn() {
+        if shouldAutoConnect {
+            Task {
+                await self.proceedToConnect()
+            }
+        } else {
             do {
                 try updateControlsWhenVPNTurnsOn()
             } catch {
@@ -459,7 +463,9 @@ class ServerDetailViewModel: ObservableObject {
         self.isChangingProfileSelectionInCode = false
     }
 
+    @MainActor
     private func updateControlsWhenVPNTurnsOn() throws {
+        logger.log("\(#function)")
         var currentProfileName: EduVPNCommon.LanguageMappedString?
         if let currentServer = try? eduVPNCommon.getCurrentServer() {
             let currentProfileId = currentServer.profiles.current

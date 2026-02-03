@@ -82,7 +82,7 @@ struct MainView: View {
                             List(viewModel.sections) { section in
                                 Section {
                                     ForEach(section.servers, id: \.rowId) { server in
-                                        NavigationLink(value: "server:\(server.uniqueId)") {
+                                        NavigationLink(value: "server-autoconnect:\(server.uniqueId)") {
                                             HStack {
                                                 Text(server.displayName)
                                                     .font(.body)
@@ -183,7 +183,18 @@ struct MainView: View {
                                         .flatMap { $0 }
                                     if let server = servers.first(where: { linkName == "server:\($0.uniqueId)" }) {
                                         ServerDetailView(
-                                            viewModel: viewModel.serverDetailViewModel(server: server),
+                                            viewModel: viewModel.serverDetailViewModel(server: server, shouldAutoConnect: false),
+                                            isSettingsShown: $isSettingsShown,
+                                            path: $viewModel.navigationPath
+                                        )
+                                    }
+                                } else if linkName.hasPrefix("server-autoconnect:") {
+                                    let servers: [EduVPNCommon.Server] = viewModel.sections
+                                        .map { $0.servers }
+                                        .flatMap { $0 }
+                                    if let server = servers.first(where: { linkName == "server-autoconnect:\($0.uniqueId)" }) {
+                                        ServerDetailView(
+                                            viewModel: viewModel.serverDetailViewModel(server: server, shouldAutoConnect: true),
                                             isSettingsShown: $isSettingsShown,
                                             path: $viewModel.navigationPath
                                         )

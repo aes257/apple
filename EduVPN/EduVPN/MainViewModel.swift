@@ -103,7 +103,7 @@ class MainViewModel: ObservableObject {
         }
     }
 
-    func serverDetailViewModel(server: EduVPNCommon.Server) -> ServerDetailViewModel {
+    func serverDetailViewModel(server: EduVPNCommon.Server, shouldAutoConnect: Bool) -> ServerDetailViewModel {
         if let currentServerDetailViewModel = self.currentServerDetailViewModel {
             return currentServerDetailViewModel
         }
@@ -113,7 +113,8 @@ class MainViewModel: ObservableObject {
             logger: self.logger,
             networkMonitor: self.networkMonitor,
             tunnelManager: self.tunnelManager!,
-            notificationManager: self.notificationManager
+            notificationManager: self.notificationManager,
+            shouldAutoConnect: shouldAutoConnect
         )
         self.currentServerDetailViewModel = viewModel
         return viewModel
@@ -155,36 +156,39 @@ class MainViewModel: ObservableObject {
         do {
             let tunnelManager = try await TunnelManager.create()
             tunnelManager.logger = self.logger
-            let isVPNOn = tunnelManager.isVPNOn()
+
             if tunnelManager.isOnDemandEnabled() == true {
                 logger.log("initializeTunnelManager: On-demand is on -- the tunnel was probably saved by a previous version of the app -- disabling on-demand")
                 try? await tunnelManager.disableOnDemand()
             }
+
             self.tunnelManager = tunnelManager
             self.isTunnelManagerInitialized = true
-            if isVPNOn {
-                logger.log("initializeTunnelManager: VPN is on")
+            if let tunnelManagerSavedServerInfo = tunnelManager.currentServerInfo() {
+                logger.log("initializeTunnelManager: tunnelManager has saved server info")
                 var isCurrentServerValid: Bool = false
                 if let currentServer = try? eduVPNCommon.getCurrentServer() {
-                    logger.log("initializeTunnelManager: Have current server: (\(currentServer.serverType), \(currentServer.serverId))")
-                    if let serverInfo = tunnelManager.currentServerInfo() {
-                        logger.log("initializeTunnelManager: tunnelManagerServerInfo: (\(serverInfo.serverType), \(serverInfo.serverId))")
-                        if (serverInfo.serverType == currentServer.serverType),
-                           (serverInfo.serverId == currentServer.serverId) {
-                            logger.log("Same server")
-                            isCurrentServerValid = true
-                            // VPN is on at app launch -- push the server detail view
-                            self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
+                    logger.log("initializeTunnelManager: Have eduvpn-common-stored current server: (\(currentServer.serverType), \(currentServer.serverId))")
+                    logger.log("initializeTunnelManager: tunnelManagerServerInfo: (\(tunnelManagerSavedServerInfo.serverType), \(tunnelManagerSavedServerInfo.serverId))")
+                    if (tunnelManagerSavedServerInfo.serverType == currentServer.serverType),
+                       (tunnelManagerSavedServerInfo.serverId == currentServer.serverId) {
+                        logger.log("Same server")
+                        isCurrentServerValid = true
+                        // Push the server detail view
+                        if tunnelManager.isAutoConnectEnabled() {
+                            self.pushToNavigationPathWithoutAnimation(pathComponent: "server-autoconnect:\(currentServer.uniqueId)")
                         } else {
-                            logger.log("Different server")
+                            self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
                         }
+                    } else {
+                        logger.log("Different server")
                     }
                 }
                 if !isCurrentServerValid {
                     try await tunnelManager.disableVPN()
                 }
             } else {
-                logger.log("initializeTunnelManager: VPN is off")
+                logger.log("initializeTunnelManager: tunnelManager does not have saved server info")
             }
         } catch {
             self.alertError = logged(#function, AlertError(error))

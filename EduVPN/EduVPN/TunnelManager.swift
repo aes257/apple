@@ -25,6 +25,7 @@ struct CurrentServerInfo {
     let serverType: EduVPNCommon.ServerType
     let serverId: String
     let profileId: String
+    let autoConnect: Bool
 }
 
 @MainActor
@@ -459,6 +460,14 @@ extension TunnelManagerProtocol {
         getConnectionStatus() == .connected
     }
 
+    func isAutoConnectEnabled() -> Bool {
+        if let protocolConfig = retrieveTunnelProviderProtocolConfiguration(),
+           let providerConfig = protocolConfig.providerConfiguration {
+            return (providerConfig[ProviderConfigurationKeys.autoConnect.rawValue] as? Bool) ?? false
+        }
+        return false
+    }
+
     func saveEmptyTunnelProviderProtocolConfiguration() async throws {
         let protocolConfiguration = NETunnelProviderProtocol()
         protocolConfiguration.providerBundleIdentifier = Self.tunnelExtensionBundleId
@@ -493,10 +502,12 @@ extension TunnelManagerProtocol {
         else {
             return nil
         }
+        let autoConnect = (providerConfiguration[ProviderConfigurationKeys.autoConnect.rawValue] as? Bool) ?? false
         return CurrentServerInfo(
             serverType: serverType,
             serverId: serverId,
-            profileId: profileId
+            profileId: profileId,
+            autoConnect: autoConnect
         )
     }
 
