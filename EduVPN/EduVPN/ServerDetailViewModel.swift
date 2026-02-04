@@ -470,6 +470,8 @@ class ServerDetailViewModel: ObservableObject {
         }
 
         self.canReconnectWithTCP = tunnelManager.canReconnectWithTCP()
+        self.isConnectionToggleEnabled = true
+
         self.isSessionExpired = false
         let expiryTimes = try eduVPNCommon.getExpiryTimes()
         let authenticatedAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.startTime))
