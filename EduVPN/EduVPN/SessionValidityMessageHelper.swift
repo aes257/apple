@@ -11,7 +11,7 @@ class SessionValidityMessageHelper {
 
     enum SessionStatus: Equatable {
         case validFor(total: TimeInterval, remaining: TimeInterval)
-        case expired
+        case expired(at: Date)
     }
 
     let browserSessionValidity: TimeInterval = 60 * 32 // 32 minutes
@@ -37,7 +37,7 @@ class SessionValidityMessageHelper {
         self.sessionDuration = expiresAt.timeIntervalSince(authenticatedAt)
         if Date() >= expiresAt {
             self.refreshTimes = []
-            handler(SessionStatus.expired)
+            handler(SessionStatus.expired(at: expiresAt))
         } else {
             self.refreshTimes = Self.computeRefreshTimes(from: Date(), to: expiresAt)
             self.scheduleNextRefresh()
@@ -132,7 +132,7 @@ private extension SessionValidityMessageHelper {
         if timeToExpiry >= 0 {
             return .validFor(total: sessionDuration, remaining: timeToExpiry)
         } else {
-            return .expired
+            return .expired(at: expiryDate)
         }
     }
 }
@@ -190,9 +190,10 @@ extension SessionValidityMessageHelper.SessionStatus {
                               NSLocalizedString(
                                 "an unknown amount of time",
                                 comment: "Connection screen session validity suffix"))
-        case .expired:
+        case .expired(let expiryDate):
+            let expiryDateString = DateFormatter.localizedString(from: expiryDate, dateStyle: .medium, timeStyle: .medium)
             return NSLocalizedString(
-                "This session has expired",
+                "Session expired on \(expiryDateString)",
                 comment: "Connection screen session expired")
         }
     }

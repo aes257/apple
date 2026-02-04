@@ -152,8 +152,10 @@ class ServerDetailViewModel: ObservableObject {
                 case .connected, .testingConnection:
                     break
                 default:
-                    isRenewButtonShown = false
-                    isValidityMessageShown = false
+                    if !self.isSessionExpired {
+                        isRenewButtonShown = false
+                        isValidityMessageShown = false
+                    }
             }
             switch state {
                 case .connected, .testingConnection:
