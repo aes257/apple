@@ -264,7 +264,7 @@ class ServerDetailViewModel: ObservableObject {
             }
         } else {
             do {
-                try updateControlsWhenVPNTurnsOn()
+                try updateControlsWithCurrentServer()
             } catch {
                 self.alertError = logged(#function, AlertError(error))
             }
@@ -355,7 +355,7 @@ class ServerDetailViewModel: ObservableObject {
                         canReconnectWithTCP: canReconnectWithTCP,
                         sessionExpiresAt: expiresAt
                     )
-                    try updateControlsWhenVPNTurnsOn()
+                    try updateControlsWithCurrentServer()
                     if canReconnectWithTCP {
                         await performFailover(wgQuickConfig: vpnConfigInfo.config)
                     }
@@ -457,7 +457,7 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     @MainActor
-    private func updateControlsWhenVPNTurnsOn() throws {
+    private func updateControlsWithCurrentServer() throws {
         logger.log("\(#function)")
         var currentProfileName: EduVPNCommon.LanguageMappedString?
         if let currentServer = try? eduVPNCommon.getCurrentServer() {
