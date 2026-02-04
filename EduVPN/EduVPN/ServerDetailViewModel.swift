@@ -203,7 +203,7 @@ class ServerDetailViewModel: ObservableObject {
     private var shouldNotifyToggleValueObserver: AnyCancellable?
     private var isAuthorizedForNotificationsObserver: AnyCancellable?
     private var isChangingVPNToggleInCode = false
-    private var isChangingProfileSelectionInCode = false
+    internal var isChangingProfileSelectionInCode = false
     private var isReconnectingWithTCP = false
     private var showRenewButtonTimer: Timer?
     private var showValidityMessageTimer: Timer?
@@ -287,13 +287,6 @@ class ServerDetailViewModel: ObservableObject {
                     }
                 }
             }
-        }
-
-        self.profileSelectionObserver = $selectedProfileId.sink { newValue in
-            if self.isChangingProfileSelectionInCode {
-                return
-            }
-            self.handleProfileSelectionChange(profileId: newValue)
         }
 
         self.shouldNotifyToggleValueObserver = notificationManager.$shouldNotifyToggleValue.sink { newValue in

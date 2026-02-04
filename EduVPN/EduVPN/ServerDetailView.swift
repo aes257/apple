@@ -342,6 +342,12 @@ struct ServerDetailAdditionalControl: View {
                                       viewModel.state == .testingConnection ||
                                       viewModel.state == .disconnecting ||
                                       viewModel.state == .reconnecting)
+                            .onChange(of: viewModel.selectedProfileId) { value in
+                                if viewModel.isChangingProfileSelectionInCode {
+                                    return
+                                }
+                                viewModel.handleProfileSelectionChange(profileId: value)
+                            }
                         }
                     default:
                         EmptyView()
