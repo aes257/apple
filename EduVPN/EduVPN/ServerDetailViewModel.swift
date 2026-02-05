@@ -139,7 +139,7 @@ class ServerDetailViewModel: ObservableObject {
                             self?.isConnectionToggleEnabled = true
                         }
                     }
-                case .testingConnection, .configuring:
+                case .configuring:
                     self.isConnectionToggleEnabled = false
                 default:
                     if self.isReconnectingWithTCP {
@@ -285,6 +285,9 @@ class ServerDetailViewModel: ObservableObject {
             } else {
                 Task {
                     if self.isVPNOn() {
+                        if self.state == .testingConnection {
+                            self.cancelConnectionTesting()
+                        }
                         await self.cancelConnection(nextLaunchBehaviour: .noPush)
                     }
                 }
