@@ -20,6 +20,8 @@ class MainViewModel: ObservableObject {
         var id: EduVPNCommon.ServerType { serverType }
     }
 
+    @AppStorage(UserDefaultsKeys.disableAutoConnectAtLaunchKey.rawValue) private var disableAutoConnectAtLaunch: Bool = false
+
     @Published var sections: [Section] = []
     @Published var hasServers: Bool = false
     @Published var hasSecureInternetServer: Bool = false
@@ -175,7 +177,8 @@ class MainViewModel: ObservableObject {
                         logger.log("Same server")
                         isCurrentServerValid = true
                         // Push the server detail view
-                        if tunnelManager.isAutoConnectEnabled() {
+                        let autoConnect = (!self.disableAutoConnectAtLaunch) && (!tunnelManager.isVPNOn()) && tunnelManager.isAutoConnectEnabled()
+                        if autoConnect {
                             self.pushToNavigationPathWithoutAnimation(pathComponent: "server-autoconnect:\(currentServer.uniqueId)")
                         } else {
                             self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
