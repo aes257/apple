@@ -68,7 +68,8 @@ struct ServerDetailView: View {
                         .font(verticalSizeClass == .compact ? .headline : .title)
                         .multilineTextAlignment(.center)
                     if viewModel.state == .testingConnection {
-                        Button("Cancel") {
+                        Button("Switch to TCP") {
+                            viewModel.shouldReconnectWithTCPIgnoringConnectionTestResult = true
                             viewModel.cancelConnectionTesting()
                         }
                         .controlSize(.small)

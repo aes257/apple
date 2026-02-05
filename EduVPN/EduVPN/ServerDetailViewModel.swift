@@ -103,6 +103,8 @@ class ServerDetailViewModel: ObservableObject {
         didSet { processChangeInRequirementOfConnectionInfoUpdates() }
     }
 
+    var shouldReconnectWithTCPIgnoringConnectionTestResult = false
+
     @Published var state: State = .notStarted {
         didSet(oldValue) {
             guard state != oldValue else { return }
@@ -403,10 +405,12 @@ class ServerDetailViewModel: ObservableObject {
                     self.isFailoverInProgress = false
                     if hasConnectivity {
                         logger.log("ServerDetailViewModel: \(#function): Connection test passed")
-                    } else {
-                        logger.log("ServerDetailViewModel: \(#function): Connection test failed. Trying to reconnect with TCP.")
+                    }
+                    if self.shouldReconnectWithTCPIgnoringConnectionTestResult || !hasConnectivity {
+                        logger.log("ServerDetailViewModel: \(#function): Trying to reconnect with TCP.")
                         await reconnectWithTCP()
-                        if self.vpnProtocol == .wireguardProxy {
+                        self.shouldReconnectWithTCPIgnoringConnectionTestResult = false
+                        if self.vpnProtocol == .wireguardProxy && !hasConnectivity {
                             self.hasAutomaticallyReconnectedWithTCP = true
                         }
                     }
