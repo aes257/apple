@@ -151,11 +151,16 @@ extension AppDelegate {
     private func silentlyStopVPNAndQuit(tunnelManager: TunnelManager) -> NSApplication.TerminateReply {
         if tunnelManager.isVPNOn() {
             Task {
-                do {
-                    try await tunnelManager.disableVPN()
+                if let currentServerDetailViewModel = mainViewModel?.currentServerDetailViewModel {
+                    await currentServerDetailViewModel.cancelConnection(nextLaunchBehaviour: .autoPushAndConnect)
                     NSApp.reply(toApplicationShouldTerminate: true)
-                } catch {
-                    mainViewModel?.logger.log("Error turning off VPN: \(#function): \(error)")
+                } else {
+                    do {
+                        try await tunnelManager.disableVPN()
+                        NSApp.reply(toApplicationShouldTerminate: true)
+                    } catch {
+                        mainViewModel?.logger.log("Error turning off VPN: \(#function): \(error)")
+                    }
                 }
             }
             return .terminateLater
