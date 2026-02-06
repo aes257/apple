@@ -176,12 +176,15 @@ class MainViewModel: ObservableObject {
                        (tunnelManagerSavedServerInfo.serverId == currentServer.serverId) {
                         logger.log("Same server")
                         isCurrentServerValid = true
+
                         // Push the server detail view
+                        let newViewModel = self.serverDetailViewModel(server: currentServer, shouldAutoConnect: false)
+                        self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
+                        await newViewModel.proceedToConnect()
+
                         let autoConnect = (!self.disableAutoConnectAtLaunch) && (!tunnelManager.isVPNOn()) && tunnelManager.isAutoConnectEnabled()
                         if autoConnect {
-                            self.pushToNavigationPathWithoutAnimation(pathComponent: "server-autoconnect:\(currentServer.uniqueId)")
-                        } else {
-                            self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
+                            await newViewModel.proceedToConnect()
                         }
                     } else {
                         logger.log("Different server")
