@@ -57,8 +57,13 @@ class MainViewModel: ObservableObject {
 
     private var navigationPathObserver: AnyCancellable?
     private var alertErrorObserver: AnyCancellable?
+    private var networkMonitorAutoConnectObserver: AnyCancellable?
 
     public var urlOpener: ((URL) -> Void)? = nil
+
+    enum PublisherError: Error {
+        case timeoutWaitingForNetworkConnectivity
+    }
 
     init() {
         self.eduVPNCommon = EduVPNCommon.shared
@@ -102,6 +107,7 @@ class MainViewModel: ObservableObject {
                 // Used pressed back button
                 self.eduVPNCommon.setClientConnectionState(.main)
                 self.currentServerDetailViewModel = nil
+                self.networkMonitorAutoConnectObserver = nil
             }
         }
 
@@ -133,6 +139,7 @@ class MainViewModel: ObservableObject {
             shouldAutoConnect: shouldAutoConnect
         )
         self.currentServerDetailViewModel = viewModel
+        self.networkMonitorAutoConnectObserver = nil
         return viewModel
     }
 
@@ -194,11 +201,36 @@ class MainViewModel: ObservableObject {
                         // Push the server detail view
                         let newViewModel = self.serverDetailViewModel(server: currentServer, shouldAutoConnect: false)
                         self.pushToNavigationPathWithoutAnimation(pathComponent: "server:\(currentServer.uniqueId)")
-                        await newViewModel.proceedToConnect()
 
-                        let autoConnect = (!self.disableAutoConnectAtLaunch) && (!tunnelManager.isVPNOn()) && tunnelManager.isAutoConnectEnabled()
-                        if autoConnect {
-                            await newViewModel.proceedToConnect()
+                        if self.disableAutoConnectAtLaunch {
+                            logger.log("disableAutoConnectAtLaunch is set")
+                        } else if tunnelManager.isVPNOn() {
+                            logger.log("VPN is already on")
+                        } else {
+                            let autoConnect = tunnelManager.isAutoConnectEnabled()
+                            logger.log("Tunnel has autoConnect = \(autoConnect)")
+                            if autoConnect {
+                                if networkMonitor.isConnectedToNetwork {
+                                    logger.log("Auto-connecting to server")
+                                    await newViewModel.proceedToConnect()
+                                } else {
+                                    let maxWaitSeconds = 10
+                                    logger.log("Auto-connect is waiting for network to become available (will wait \(maxWaitSeconds) seconds max)")
+                                    let start = Date()
+                                    self.networkMonitorAutoConnectObserver = networkMonitor.$isConnectedToNetwork
+                                        .timeout(.seconds(maxWaitSeconds), scheduler: DispatchQueue.main)
+                                        .merge(with: Just(false).delay(for: .seconds(maxWaitSeconds), scheduler: DispatchQueue.main))
+                                        .sink { [weak self] value in
+                                            if value || Date().timeIntervalSince(start) > (Double(maxWaitSeconds) - 0.1) {
+                                                self?.logger.log("Auto-connecting to server (isConnectedToNetwork=\(value))")
+                                                Task {
+                                                    await newViewModel.proceedToConnect()
+                                                }
+                                                self?.networkMonitorAutoConnectObserver = nil
+                                            }
+                                        }
+                                }
+                            }
                         }
                     } else {
                         logger.log("Different server")
