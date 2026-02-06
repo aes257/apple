@@ -56,6 +56,7 @@ class MainViewModel: ObservableObject {
     public let networkMonitor: NetworkMonitor
 
     private var navigationPathObserver: AnyCancellable?
+    private var alertErrorObserver: AnyCancellable?
 
     public var urlOpener: ((URL) -> Void)? = nil
 
@@ -103,6 +104,19 @@ class MainViewModel: ObservableObject {
                 self.currentServerDetailViewModel = nil
             }
         }
+
+        #if os(macOS)
+        self.alertErrorObserver = self.$alertError.sink { alertError in
+            if let alertError = alertError {
+                if alertError.shouldShowToUser && NSApp.mainWindow == nil {
+                    let alert = NSAlert()
+                    alert.messageText = alertError.errorDescription ?? "Error"
+                    alert.informativeText = alertError.failureReason ?? ""
+                    alert.runModal()
+                }
+            }
+        }
+        #endif
     }
 
     func serverDetailViewModel(server: EduVPNCommon.Server, shouldAutoConnect: Bool) -> ServerDetailViewModel {

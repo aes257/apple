@@ -206,6 +206,8 @@ class ServerDetailViewModel: ObservableObject {
     private var profileSelectionObserver: AnyCancellable?
     private var shouldNotifyToggleValueObserver: AnyCancellable?
     private var isAuthorizedForNotificationsObserver: AnyCancellable?
+    private var alertErrorObserver: AnyCancellable?
+
     private var isChangingVPNToggleInCode = false
     internal var isChangingProfileSelectionInCode = false
     private var isReconnectingWithTCP = false
@@ -319,6 +321,19 @@ class ServerDetailViewModel: ObservableObject {
                 }
             }
         }
+
+        #if os(macOS)
+        self.alertErrorObserver = self.$alertError.sink { alertError in
+            if let alertError = alertError {
+                if alertError.shouldShowToUser && NSApp.mainWindow == nil {
+                    let alert = NSAlert()
+                    alert.messageText = alertError.errorDescription ?? "Error"
+                    alert.informativeText = alertError.failureReason ?? ""
+                    alert.runModal()
+                }
+            }
+        }
+        #endif
     }
 
     func logged(_ functionName: String, _ alertError: AlertError) -> AlertError {
