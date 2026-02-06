@@ -21,6 +21,15 @@ Build 2344:
 - Remove "on-demand" for OpenVPN tunnels (#570)
 - Stop tunnel on session expiry (#564)
 
+Build 2366:
+
+- Kill tunnel on wakeup if session had expired during sleep
+- Auto-connect on launch (#571)
+- Auto-push to last server on launch if tunnel quit on expiry or unexpectedly
+- After session expires, show when it expired
+- When TunnelKit session is shutdown for sleep, clear caches
+- Improve UX during connection testing (#563)
+
 ## 4.0.7
 
 - Use ASWebAuthenticationSession in macOS as well (#555)
