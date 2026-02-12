@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.7
+
+- Use ASWebAuthenticationSession in macOS as well (#555)
+- When quitting with the tunnel on, disable notifications
+
 ## 4.0.6
 
 - Select highest priority profile when no previous selection exists (#545)
