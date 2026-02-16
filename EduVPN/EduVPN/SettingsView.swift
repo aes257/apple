@@ -75,9 +75,15 @@ struct SettingsView: View {
                                     """)
                                 .foregroundColor(.red)
                         } else {
+                            #if os(macOS)
                             Text("""
-                                Notifications are shown before the session expires, and when the session expires.
+                                To keep the notifications visible until dismissed, choose 'Persistent' under 'System Settings > Notifications > \(appName) > Alert style'.
                                 """)
+                            #elseif os(iOS)
+                            Text("""
+                                To keep the notifications visible until dismissed, choose 'Persistent' under 'iOS Settings > Notifications > \(appName) > Banner style'.
+                                """)
+                            #endif
                         }
                     }
                     .font(.body)
