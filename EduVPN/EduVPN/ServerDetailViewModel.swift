@@ -535,6 +535,7 @@ class ServerDetailViewModel: ObservableObject {
         self.sessionExpiresAt = expiresAt
         self.sessionNotificationsAt = notificationsAt
 
+        self.notificationManager.removeAllDisplayedNotifications()
         Task {
             _ = await self.attemptSchedulingSessionExpiryNotifications()
         }
@@ -546,7 +547,9 @@ class ServerDetailViewModel: ObservableObject {
         if let sessionExpiresAt = self.sessionExpiresAt {
             return await self.notificationManager.attemptSchedulingSessionExpiryNotifications(
                 expiresAt: sessionExpiresAt,
-                notificationsAt: self.sessionNotificationsAt
+                notificationsAt: self.sessionNotificationsAt,
+                serverUniqueId: self.server.uniqueId,
+                serverDisplayName: self.server.displayName
             )
         }
         return false

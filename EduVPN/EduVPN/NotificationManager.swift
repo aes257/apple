@@ -132,14 +132,19 @@ class NotificationManager: NSObject, ObservableObject {
     }
 
     @MainActor
-    func attemptSchedulingSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async -> Bool {
+    func attemptSchedulingSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date], serverUniqueId: String, serverDisplayName: String) async -> Bool {
         // Called when the user connects to VPN
         logger.log("NotificationManager.attemptSchedulingSessionExpiryNotifications()")
         logger.log("  shouldNotifySavedValue = \(shouldNotifySavedValue)")
         logger.log("  shouldNotifyToggleValue = \(shouldNotifyToggleValue)")
         logger.log("  hasAskedUserOnNotifyBeforeSessionExpiry = \(hasAskedUserOnNotifyBeforeSessionExpiry)")
         if shouldNotifyToggleValue {
-            return await scheduleSessionExpiryNotifications(expiresAt: expiresAt, notificationsAt: notificationsAt)
+            return await scheduleSessionExpiryNotifications(
+                expiresAt: expiresAt,
+                notificationsAt: notificationsAt,
+                serverUniqueId: serverUniqueId,
+                serverDisplayName: serverDisplayName
+            )
         } else if !hasAskedUserOnNotifyBeforeSessionExpiry {
             // We haven't shown the prompt, and user hasn't enabled
             // notifications in Preferences.
@@ -165,7 +170,7 @@ class NotificationManager: NSObject, ObservableObject {
         hasAskedUserOnNotifyBeforeSessionExpiry = true
     }
 
-    func scheduleSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date]) async -> Bool {
+    func scheduleSessionExpiryNotifications(expiresAt: Date, notificationsAt: [Date], serverUniqueId: String, serverDisplayName: String) async -> Bool {
         logger.log("NotificationManager.scheduleSessionExpiryNotifications()")
         if self.isAuthorizationForNotificationInProgress {
             logger.log("  Authorization in progress. Not scheduling notifications.")
@@ -175,7 +180,9 @@ class NotificationManager: NSObject, ObservableObject {
         logger.log("NotificationManager.scheduleSessionExpiryNotifications(): isAuthorized = \(isAuthorized)")
         if isAuthorized {
             await Self.scheduleSessionExpiryNotifications(
-                expiresAt: expiresAt, notificationsAt: notificationsAt, logger: logger)
+                expiresAt: expiresAt, notificationsAt: notificationsAt,
+                serverUniqueId: serverUniqueId, serverDisplayName: serverDisplayName,
+                logger: logger)
             return true
         } else {
             await MainActor.run {
@@ -188,6 +195,11 @@ class NotificationManager: NSObject, ObservableObject {
     func descheduleSessionExpiryNotifications() {
         logger.log("NotificationManager.descheduleSessionExpiryNotifications()")
         Self.notificationCenter.removeAllPendingNotificationRequests()
+    }
+
+    func removeAllDisplayedNotifications() {
+        logger.log("NotificationManager.removeAllDisplayedNotifications()")
+        Self.notificationCenter.removeAllDeliveredNotifications()
     }
 
     private func setNotificiationCategories() {
@@ -242,7 +254,7 @@ class NotificationManager: NSObject, ObservableObject {
         }
     }
 
-    private static func scheduleSessionExpiryNotifications(expiresAt expiryDate: Date, notificationsAt: [Date], logger: Logger) async {
+    private static func scheduleSessionExpiryNotifications(expiresAt expiryDate: Date, notificationsAt: [Date], serverUniqueId: String, serverDisplayName: String, logger: Logger) async {
         logger.log("Scheduling \(notificationsAt.count) notifications")
         for (index, notificationAt) in notificationsAt.enumerated() {
             if notificationAt < expiryDate {
@@ -250,44 +262,66 @@ class NotificationManager: NSObject, ObservableObject {
                     index: index,
                     expiryDate: expiryDate,
                     timeIntervalToNotification: notificationAt.timeIntervalSinceNow,
+                    serverUniqueId: serverUniqueId,
+                    serverDisplayName: serverDisplayName,
                     logger: logger
                 )
             } else {
                 await self.addSessionHasExpiredNotificationRequest(
                     index: index,
                     expiryDate: expiryDate,
-                    timeIntervalToNotification: notificationAt.timeIntervalSinceNow, logger: logger)
+                    timeIntervalToNotification: notificationAt.timeIntervalSinceNow,
+                    serverUniqueId: serverUniqueId,
+                    serverDisplayName: serverDisplayName,
+                    logger: logger)
             }
         }
     }
 
+    // We're not using localizedUserNotificationString to set UNMutableNotificationContent.title and
+    // UNMutableNotificationContent.body because:
+    //   - we need the server name and timestamp to be as per the current locale and
+    //     consistent with language of the body string
+    //   - when arguments: is not nil, the notifications don't seem to fire.
+    //     See: https://openradar.appspot.com/43007245
+
     private static func addSessionAboutToExpireNotificationRequest(
-        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval, logger: Logger) async {
+        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval, serverUniqueId: String, serverDisplayName: String, logger: Logger) async {
 
         guard timeIntervalToNotification > 0 else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = NSString.localizedUserNotificationString(
-            forKey: "Your VPN session is expiring",
-            arguments: nil)
 
-        // We're not using localizedUserNotificationString below becuse:
-        //   - we need the timestamp to be as per the current locale and
-        //     consistent with language of the body string
-        //   - when arguments: is not nil, the notifications don't seem to fire.
-        //     See: https://openradar.appspot.com/43007245
+        let timeLeftFormatter = DateComponentsFormatter()
+        timeLeftFormatter.allowedUnits = [.hour, .minute, .second]
+        timeLeftFormatter.unitsStyle = .abbreviated
+
+        if let timeLeftString = timeLeftFormatter.string(from: expiryDate.timeIntervalSinceNow - timeIntervalToNotification + 1) {
+            content.title = String(
+                format: NSLocalizedString(
+                    "Your VPN session is expiring in %@",
+                    comment: "macOS user notification title"),
+                timeLeftString)
+        } else {
+            content.title = NSLocalizedString(
+                "Your VPN session is expiring",
+                comment: "macOS user notification title")
+        }
+
         let formatter = DateFormatter()
         formatter.dateStyle = .none
         formatter.timeStyle = .short
         content.body = String(
             format: NSLocalizedString(
-                "Session expires at %@",
+                "The VPN connection to %@ will expire at %@",
                 comment: "macOS user notification detail"),
+            serverDisplayName,
             formatter.string(from: expiryDate))
 
         content.sound = UNNotificationSound.default
 
         content.categoryIdentifier = NotificationCategory.certificateExpiry.rawValue
+        content.threadIdentifier = "\(serverUniqueId)-\(expiryDate.timeIntervalSince1970)"
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: timeIntervalToNotification, repeats: false)
         let request = UNNotificationRequest(identifier: "\(sessionAboutToExpireNotificationId)-\(index)", content: content, trigger: trigger)
@@ -300,32 +334,29 @@ class NotificationManager: NSObject, ObservableObject {
     }
 
     private static func addSessionHasExpiredNotificationRequest(
-        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval, logger: Logger) async {
+        index: Int, expiryDate: Date, timeIntervalToNotification: TimeInterval, serverUniqueId: String, serverDisplayName: String, logger: Logger) async {
 
         guard timeIntervalToNotification > 0 else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = NSString.localizedUserNotificationString(
-            forKey: "Your VPN session has expired",
-            arguments: nil)
+        content.title = NSLocalizedString(
+            "Your VPN session has expired",
+            comment: "macOS user notification title")
 
-        // We're not using localizedUserNotificationString below becuse:
-        //   - we need the timestamp to be as per the current locale and
-        //     consistent with language of the body string
-        //   - when arguments: is not nil, the notifications don't seem to fire.
-        //     See: https://openradar.appspot.com/43007245
         let formatter = DateFormatter()
         formatter.dateStyle = .none
         formatter.timeStyle = .short
         content.body = String(
             format: NSLocalizedString(
-                "Session expired at %@",
+                "The VPN connection to %@ expired at %@",
                 comment: "macOS user notification detail"),
+            serverDisplayName,
             formatter.string(from: expiryDate))
 
         content.sound = UNNotificationSound.default
 
         content.categoryIdentifier = NotificationCategory.certificateExpiry.rawValue
+        content.threadIdentifier = "\(serverUniqueId)-\(expiryDate.timeIntervalSince1970)"
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: timeIntervalToNotification, repeats: false)
         let request = UNNotificationRequest(identifier: "\(sessionHasExpiredNotificationId)-\(index)", content: content, trigger: trigger)
