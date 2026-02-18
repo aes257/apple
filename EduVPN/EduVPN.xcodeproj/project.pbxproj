@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6F3286642F4C453B00A1139E /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
 		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
 		6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16C2D4B5ED400FE9E22 /* TunnelKit */; };
@@ -20,11 +21,32 @@
 		6FBA09D72D96750D00A46C53 /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09CC2D96750D00A46C53 /* TunnelKit */; };
 		6FBA09DA2D96750D00A46C53 /* TunnelExtension-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FBA09DB2D96750D00A46C53 /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6FC5C4F02F46C15E00775A51 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
+		6FC5C4FA2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 6FC5C4EF2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1B12D48CF8E006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1FB2D48D2B5006107CF /* TunnelExtension-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
+		6FD53DE32F484CA1000C95CF /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E22D49E936000E2D4F /* Logger.swift */; };
+		6FD53DE42F484CA1000C95CF /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E32D49E936000E2D4F /* Shared.swift */; };
+		6FD53DE72F484D61000C95CF /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53DE62F484D61000C95CF /* TunnelKitOpenVPN */; };
+		6FD53DE92F484D68000C95CF /* EduVPNCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53DE82F484D68000C95CF /* EduVPNCommon */; };
+		6FD53DEB2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53DEA2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension */; };
+		6FD53DED2F484D71000C95CF /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53DEC2F484D71000C95CF /* TunnelKit */; };
+		6FD53DFC2F484F44000C95CF /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FD53DF82F484F44000C95CF /* main.swift */; };
+		6FD53DFE2F484F78000C95CF /* OpenVPNAdapterInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3BF2D49E5F8000E2D4F /* OpenVPNAdapterInterface.swift */; };
+		6FD53DFF2F484F78000C95CF /* String+ArrayConversion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C12D49E5F8000E2D4F /* String+ArrayConversion.swift */; };
+		6FD53E002F484F78000C95CF /* TunnelConfiguration+UapiConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C22D49E5F8000E2D4F /* TunnelConfiguration+UapiConfig.swift */; };
+		6FD53E012F484F78000C95CF /* TunnelConfiguration+WgQuickConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C32D49E5F8000E2D4F /* TunnelConfiguration+WgQuickConfig.swift */; };
+		6FD53E022F484F78000C95CF /* WireGuardAdapterInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C42D49E5F8000E2D4F /* WireGuardAdapterInterface.swift */; };
+		6FD53E032F484F78000C95CF /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
+		6FD53E042F484F84000C95CF /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E22D49E936000E2D4F /* Logger.swift */; };
+		6FD53E052F484F84000C95CF /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E32D49E936000E2D4F /* Shared.swift */; };
+		6FD53E072F484FA5000C95CF /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E062F484FA5000C95CF /* TunnelKitOpenVPNAppExtension */; };
+		6FD53E092F484FA9000C95CF /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E082F484FA9000C95CF /* TunnelKitOpenVPN */; };
+		6FD53E0B2F484FAD000C95CF /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E0A2F484FAD000C95CF /* TunnelKit */; };
+		6FD53E0D2F484FB1000C95CF /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E0C2F484FB1000C95CF /* WireGuardKit */; };
 		6FE9C3C82D49E658000E2D4F /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
 		6FE9C3C92D49E658000E2D4F /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
 		6FE9C3CA2D49E665000E2D4F /* TunnelConfiguration+WgQuickConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C32D49E5F8000E2D4F /* TunnelConfiguration+WgQuickConfig.swift */; };
@@ -51,6 +73,7 @@
 		6FE9C3EC2D49E96F000E2D4F /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE9C3EB2D49E96F000E2D4F /* TunnelKitOpenVPNAppExtension */; };
 		6FE9C3EE2D49EA79000E2D4F /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE9C3ED2D49EA79000E2D4F /* TunnelKitOpenVPN */; };
 		6FE9C3F02D49EA7C000E2D4F /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE9C3EF2D49EA7C000E2D4F /* TunnelKitOpenVPNAppExtension */; };
+		6FF8C3C52F4847B900072E5E /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09C92D96750D00A46C53 /* WireGuardKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +112,13 @@
 			remoteGlobalIDString = 6FC8D1F12D48D2B5006107CF;
 			remoteInfo = TunnelExtensioniOS;
 		};
+		6FC5C4F82F46C15E00775A51 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FC5C4EE2F46C15E00775A51;
+			remoteInfo = "TunnelExtension-macOS-Dev-ID";
+		};
 		6FC8D1B72D48CF8E006107CF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
@@ -109,6 +139,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = 6FD0BC862D54A27F00C78717;
 			remoteInfo = "BuildEduVPNCommon-macOS";
+		};
+		6FD53DC82F484C74000C95CF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FD0BC862D54A27F00C78717;
+			remoteInfo = "BuildEduVPNCommon-macOS";
+		};
+		6FD53DF52F484EB4000C95CF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FC1A4F52D421C59005DF64E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6FC8D2282D48D3E8006107CF;
+			remoteInfo = "WireGuardGoBridge-macOS";
 		};
 		6FE9C3DC2D49E6EC000E2D4F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -139,6 +183,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6FC5C4C92F46C11400775A51 /* Embed System Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				6FC5C4FA2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID.systemextension in Embed System Extensions */,
+			);
+			name = "Embed System Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6FC8D1BA2D48CF8E006107CF /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -160,12 +215,17 @@
 		6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "GovVPN-macOS.xcconfig"; path = "xcconfig/GovVPN-macOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-iOS.xcconfig"; path = "xcconfig/LetsConnect-iOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-macOS.xcconfig"; path = "xcconfig/LetsConnect-macOS.xcconfig"; sourceTree = "<group>"; };
-		6FBA09E32D96750D00A46C53 /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FBA09E32D96750D00A46C53 /* .app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = .app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC1A4FD2D421C59005DF64E /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FC5C4AB2F46C07600775A51 /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FC5C4EF2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = "TunnelExtension-macOS-Dev-ID.systemextension"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
 		6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libeduvpn_common.a; path = EduVPNCommon/Sources/CEduVPNCommon/macosx/libeduvpn_common.a; sourceTree = "<group>"; };
+		6FD53DF72F484F44000C95CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6FD53DF82F484F44000C95CF /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		6FD53DF92F484F44000C95CF /* TunnelExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TunnelExtension.entitlements; sourceTree = "<group>"; };
 		6FE9C3B92D49E5F8000E2D4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6FE9C3BA2D49E5F8000E2D4F /* TunnelExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TunnelExtension.entitlements; sourceTree = "<group>"; };
 		6FE9C3BC2D49E5F8000E2D4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -185,7 +245,9 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				iOS/Info.plist,
+				"macOS-Dev-ID/Info.plist",
 				macOS/Info.plist,
+				"Preview Content/Preview Assets.xcassets",
 				"Resources/iOS/Assets-Common.xcassets",
 				"Resources/iOS/Assets-eduVPN.xcassets",
 				"Resources/iOS/Assets-LetsConnectVPN.xcassets",
@@ -204,6 +266,42 @@
 			);
 			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
 		};
+		6FD53DE52F484CA1000C95CF /* Exceptions for "EduVPN" folder in "EduVPN-macOS-Dev-ID" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AddServerView.swift,
+				AlertError.swift,
+				AppDataRemover.swift,
+				AppDelegate.swift,
+				ClientConfiguration.swift,
+				ConnectionInfoHelper.swift,
+				ContentView.swift,
+				DataMigration.swift,
+				EduVPNApp.swift,
+				MainToolbarContent.swift,
+				MainView.swift,
+				MainViewModel.swift,
+				NetworkMonitor.swift,
+				NetworkMonitorView.swift,
+				NotificationManager.swift,
+				Resources/CountryFlags.xcassets,
+				"Resources/macOS/Assets-Common.xcassets",
+				"Resources/macOS/Assets-eduVPN.xcassets",
+				"Resources/macOS/Assets-govVPN.xcassets",
+				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
+				SearchServerView.swift,
+				Server.swift,
+				ServerDetailView.swift,
+				ServerDetailViewModel.swift,
+				SessionValidityMessageHelper.swift,
+				SettingsView.swift,
+				StatusMenu.swift,
+				TunnelManager.swift,
+				UserDefaultsKeys.swift,
+				WqQuickConfigInterfaceAddressExtractor.swift,
+			);
+			target = 6FC5C4AA2F46C07600775A51 /* EduVPN-macOS-Dev-ID */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -212,8 +310,34 @@
 			exceptions = (
 				6F4F5F072D9D723800432F53 /* Exceptions for "EduVPN" folder in "EduVPN-macOS" target */,
 				6FBA09E42D96750D00A46C53 /* Exceptions for "EduVPN" folder in "EduVPN-iOS" target */,
+				6FD53DE52F484CA1000C95CF /* Exceptions for "EduVPN" folder in "EduVPN-macOS-Dev-ID" target */,
 			);
 			path = EduVPN;
+			sourceTree = "<group>";
+		};
+		6FC5C4992F46BFEE00775A51 /* EduVPN-macOS-Dev-ID */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "EduVPN-macOS-Dev-ID";
+			sourceTree = "<group>";
+		};
+		6FC5C4AC2F46C07600775A51 /* EduVPN-macOS-Dev-ID */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "EduVPN-macOS-Dev-ID";
+			sourceTree = "<group>";
+		};
+		6FC5C4C02F46C11400775A51 /* TunnelSystemExtension-macOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TunnelSystemExtension-macOS";
+			sourceTree = "<group>";
+		};
+		6FC5C4D92F46C14200775A51 /* TunnelSystemExtension-macOS-Dev-ID */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TunnelSystemExtension-macOS-Dev-ID";
+			sourceTree = "<group>";
+		};
+		6FC5C4F12F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "TunnelExtension-macOS-Dev-ID";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -223,6 +347,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FF8C3C52F4847B900072E5E /* WireGuardKit in Frameworks */,
 				6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */,
 				6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */,
 				6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */,
@@ -240,6 +365,30 @@
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
 				6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */,
 				6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6FC5C4A82F46C07600775A51 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6F3286642F4C453B00A1139E /* libeduvpn_common.a in Frameworks */,
+				6FD53DE72F484D61000C95CF /* TunnelKitOpenVPN in Frameworks */,
+				6FD53DE92F484D68000C95CF /* EduVPNCommon in Frameworks */,
+				6FD53DEB2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension in Frameworks */,
+				6FD53DED2F484D71000C95CF /* TunnelKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6FC5C4EC2F46C15E00775A51 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FD53E072F484FA5000C95CF /* TunnelKitOpenVPNAppExtension in Frameworks */,
+				6FD53E092F484FA9000C95CF /* TunnelKitOpenVPN in Frameworks */,
+				6FD53E0D2F484FB1000C95CF /* WireGuardKit in Frameworks */,
+				6FD53E0B2F484FAD000C95CF /* TunnelKit in Frameworks */,
+				6FC5C4F02F46C15E00775A51 /* NetworkExtension.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -282,6 +431,11 @@
 				6FC1A4FF2D421C59005DF64E /* EduVPN */,
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
+				6FC5C4992F46BFEE00775A51 /* EduVPN-macOS-Dev-ID */,
+				6FC5C4AC2F46C07600775A51 /* EduVPN-macOS-Dev-ID */,
+				6FC5C4C02F46C11400775A51 /* TunnelSystemExtension-macOS */,
+				6FC5C4D92F46C14200775A51 /* TunnelSystemExtension-macOS-Dev-ID */,
+				6FC5C4F12F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */,
 				6FC8D1AF2D48CF8E006107CF /* Frameworks */,
 				6FC1A4FE2D421C59005DF64E /* Products */,
 			);
@@ -293,7 +447,9 @@
 				6FC1A4FD2D421C59005DF64E /* eduVPN.app */,
 				6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */,
 				6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */,
-				6FBA09E32D96750D00A46C53 /* eduVPN.app */,
+				6FBA09E32D96750D00A46C53 /* .app */,
+				6FC5C4AB2F46C07600775A51 /* eduVPN.app */,
+				6FC5C4EF2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID.systemextension */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -305,6 +461,16 @@
 				6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		6FD53DFA2F484F44000C95CF /* Mac-Dev-ID */ = {
+			isa = PBXGroup;
+			children = (
+				6FD53DF72F484F44000C95CF /* Info.plist */,
+				6FD53DF82F484F44000C95CF /* main.swift */,
+				6FD53DF92F484F44000C95CF /* TunnelExtension.entitlements */,
+			);
+			path = "Mac-Dev-ID";
 			sourceTree = "<group>";
 		};
 		6FE9C3BB2D49E5F8000E2D4F /* iOS */ = {
@@ -349,6 +515,7 @@
 			children = (
 				6FE9C3BB2D49E5F8000E2D4F /* iOS */,
 				6FE9C3BE2D49E5F8000E2D4F /* Mac */,
+				6FD53DFA2F484F44000C95CF /* Mac-Dev-ID */,
 				6FE9C3C02D49E5F8000E2D4F /* OpenVPN */,
 				6FE9C3C52D49E5F8000E2D4F /* WireGuard */,
 				6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */,
@@ -464,7 +631,7 @@
 				6FBA09CD2D96750D00A46C53 /* EduVPNCommon */,
 			);
 			productName = EduVPN;
-			productReference = 6FBA09E32D96750D00A46C53 /* eduVPN.app */;
+			productReference = 6FBA09E32D96750D00A46C53 /* .app */;
 			productType = "com.apple.product-type.application";
 		};
 		6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */ = {
@@ -498,6 +665,62 @@
 			productName = EduVPN;
 			productReference = 6FC1A4FD2D421C59005DF64E /* eduVPN.app */;
 			productType = "com.apple.product-type.application";
+		};
+		6FC5C4AA2F46C07600775A51 /* EduVPN-macOS-Dev-ID */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6FC5C4B32F46C07700775A51 /* Build configuration list for PBXNativeTarget "EduVPN-macOS-Dev-ID" */;
+			buildPhases = (
+				6FC5C4A72F46C07600775A51 /* Sources */,
+				6FC5C4A82F46C07600775A51 /* Frameworks */,
+				6FC5C4A92F46C07600775A51 /* Resources */,
+				6FC5C4C92F46C11400775A51 /* Embed System Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6FD53DC92F484C74000C95CF /* PBXTargetDependency */,
+				6FC5C4F92F46C15E00775A51 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6FC5C4AC2F46C07600775A51 /* EduVPN-macOS-Dev-ID */,
+			);
+			name = "EduVPN-macOS-Dev-ID";
+			packageProductDependencies = (
+				6FD53DE62F484D61000C95CF /* TunnelKitOpenVPN */,
+				6FD53DE82F484D68000C95CF /* EduVPNCommon */,
+				6FD53DEA2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension */,
+				6FD53DEC2F484D71000C95CF /* TunnelKit */,
+			);
+			productName = "EduVPN-macOS-Dev-ID";
+			productReference = 6FC5C4AB2F46C07600775A51 /* eduVPN.app */;
+			productType = "com.apple.product-type.application";
+		};
+		6FC5C4EE2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6FC5C4FC2F46C15E00775A51 /* Build configuration list for PBXNativeTarget "TunnelExtension-macOS-Dev-ID" */;
+			buildPhases = (
+				6FC5C4EB2F46C15E00775A51 /* Sources */,
+				6FC5C4EC2F46C15E00775A51 /* Frameworks */,
+				6FC5C4ED2F46C15E00775A51 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6FD53DF62F484EB4000C95CF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6FC5C4F12F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */,
+			);
+			name = "TunnelExtension-macOS-Dev-ID";
+			packageProductDependencies = (
+				6FD53E062F484FA5000C95CF /* TunnelKitOpenVPNAppExtension */,
+				6FD53E082F484FA9000C95CF /* TunnelKitOpenVPN */,
+				6FD53E0A2F484FAD000C95CF /* TunnelKit */,
+				6FD53E0C2F484FB1000C95CF /* WireGuardKit */,
+			);
+			productName = "TunnelExtension-macOS-Dev-ID";
+			productReference = 6FC5C4EF2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID.systemextension */;
+			productType = "com.apple.product-type.system-extension";
 		};
 		6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */ = {
 			isa = PBXNativeTarget;
@@ -563,6 +786,12 @@
 					6FC1A4FC2D421C59005DF64E = {
 						CreatedOnToolsVersion = 16.2;
 					};
+					6FC5C4AA2F46C07600775A51 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+					6FC5C4EE2F46C15E00775A51 = {
+						CreatedOnToolsVersion = 26.3;
+					};
 					6FC8D1AD2D48CF8E006107CF = {
 						CreatedOnToolsVersion = 16.2;
 					};
@@ -607,6 +836,8 @@
 				6F9782492D5B3B9100607EF2 /* BuildEduVPNCommon-iOS */,
 				6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */,
 				6FC8D22C2D48D94D006107CF /* WireGuardGoBridge-iOS */,
+				6FC5C4AA2F46C07600775A51 /* EduVPN-macOS-Dev-ID */,
+				6FC5C4EE2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */,
 			);
 		};
 /* End PBXProject section */
@@ -620,6 +851,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		6FC1A4FB2D421C59005DF64E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6FC5C4A92F46C07600775A51 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6FC5C4ED2F46C15E00775A51 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -658,6 +903,31 @@
 			files = (
 				6FE9C3E72D49E936000E2D4F /* Shared.swift in Sources */,
 				6FE9C3E82D49E936000E2D4F /* Logger.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6FC5C4A72F46C07600775A51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FD53DE32F484CA1000C95CF /* Logger.swift in Sources */,
+				6FD53DE42F484CA1000C95CF /* Shared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6FC5C4EB2F46C15E00775A51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6FD53E042F484F84000C95CF /* Logger.swift in Sources */,
+				6FD53E052F484F84000C95CF /* Shared.swift in Sources */,
+				6FD53DFE2F484F78000C95CF /* OpenVPNAdapterInterface.swift in Sources */,
+				6FD53DFF2F484F78000C95CF /* String+ArrayConversion.swift in Sources */,
+				6FD53E002F484F78000C95CF /* TunnelConfiguration+UapiConfig.swift in Sources */,
+				6FD53E012F484F78000C95CF /* TunnelConfiguration+WgQuickConfig.swift in Sources */,
+				6FD53E022F484F78000C95CF /* WireGuardAdapterInterface.swift in Sources */,
+				6FD53E032F484F78000C95CF /* PacketTunnelProvider.swift in Sources */,
+				6FD53DFC2F484F44000C95CF /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -728,6 +998,11 @@
 			target = 6FC8D1F12D48D2B5006107CF /* TunnelExtension-iOS */;
 			targetProxy = 6FBA09C62D96750D00A46C53 /* PBXContainerItemProxy */;
 		};
+		6FC5C4F92F46C15E00775A51 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6FC5C4EE2F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */;
+			targetProxy = 6FC5C4F82F46C15E00775A51 /* PBXContainerItemProxy */;
+		};
 		6FC8D1B82D48CF8E006107CF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilters = (
@@ -749,6 +1024,16 @@
 			);
 			target = 6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */;
 			targetProxy = 6FD0BC8A2D54A2A800C78717 /* PBXContainerItemProxy */;
+		};
+		6FD53DC92F484C74000C95CF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6FD0BC862D54A27F00C78717 /* BuildEduVPNCommon-macOS */;
+			targetProxy = 6FD53DC82F484C74000C95CF /* PBXContainerItemProxy */;
+		};
+		6FD53DF62F484EB4000C95CF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6FC8D2282D48D3E8006107CF /* WireGuardGoBridge-macOS */;
+			targetProxy = 6FD53DF52F484EB4000C95CF /* PBXContainerItemProxy */;
 		};
 		6FE9C3DD2D49E6EC000E2D4F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -2083,6 +2368,1006 @@
 			};
 			name = "EduVPN-Release";
 		};
+		6FC5C4B42F46C07700775A51 /* EduVPN-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "EduVPN/macOS-Dev-ID/EduVPN.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EduVPN/macOS-Dev-ID/Info.plist";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = "EduVPN-Debug";
+		};
+		6FC5C4B52F46C07700775A51 /* GovVPN-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "EduVPN/macOS-Dev-ID/EduVPN.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EduVPN/macOS-Dev-ID/Info.plist";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "GovVPN-Debug";
+		};
+		6FC5C4B62F46C07700775A51 /* LetsConnect-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "EduVPN/macOS-Dev-ID/EduVPN.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EduVPN/macOS-Dev-ID/Info.plist";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "LetsConnect-Debug";
+		};
+		6FC5C4B72F46C07700775A51 /* EduVPN-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "EduVPN/macOS-Dev-ID/EduVPN.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EduVPN/macOS-Dev-ID/Info.plist";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "EduVPN-Release";
+		};
+		6FC5C4B82F46C07700775A51 /* GovVPN-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "EduVPN/macOS-Dev-ID/EduVPN.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EduVPN/macOS-Dev-ID/Info.plist";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "GovVPN-Release";
+		};
+		6FC5C4B92F46C07700775A51 /* LetsConnect-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon_$(EDUVPN_CLIENT_ID)";
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "EduVPN/macOS-Dev-ID/EduVPN.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "EduVPN/macOS-Dev-ID/Info.plist";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(OBJROOT)/libeduvpn_common/$(PLATFORM_NAME)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "LetsConnect-Release";
+		};
+		6FC5C4FD2F46C15E00775A51 /* EduVPN-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TunnelExtension/Mac-Dev-ID/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID).TunnelExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = "EduVPN-Debug";
+		};
+		6FC5C4FE2F46C15E00775A51 /* GovVPN-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TunnelExtension/Mac-Dev-ID/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID).TunnelExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "GovVPN-Debug";
+		};
+		6FC5C4FF2F46C15E00775A51 /* LetsConnect-Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TunnelExtension/Mac-Dev-ID/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID).TunnelExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "LetsConnect-Debug";
+		};
+		6FC5C5002F46C15E00775A51 /* EduVPN-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TunnelExtension/Mac-Dev-ID/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID).TunnelExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "EduVPN-Release";
+		};
+		6FC5C5012F46C15E00775A51 /* GovVPN-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TunnelExtension/Mac-Dev-ID/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID).TunnelExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "GovVPN-Release";
+		};
+		6FC5C5022F46C15E00775A51 /* LetsConnect-Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 2309;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "$(inherited)";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "TunnelExtension/Mac-Dev-ID/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensionmacOS;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = "$(APP_MARKETING_VERSION)";
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_ID_DEV_ID).TunnelExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = "LetsConnect-Release";
+		};
 		6FC8D1BB2D48CF8E006107CF /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */;
@@ -2342,6 +3627,32 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "EduVPN-Release";
 		};
+		6FC5C4B32F46C07700775A51 /* Build configuration list for PBXNativeTarget "EduVPN-macOS-Dev-ID" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FC5C4B42F46C07700775A51 /* EduVPN-Debug */,
+				6FC5C4B52F46C07700775A51 /* GovVPN-Debug */,
+				6FC5C4B62F46C07700775A51 /* LetsConnect-Debug */,
+				6FC5C4B72F46C07700775A51 /* EduVPN-Release */,
+				6FC5C4B82F46C07700775A51 /* GovVPN-Release */,
+				6FC5C4B92F46C07700775A51 /* LetsConnect-Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "EduVPN-Release";
+		};
+		6FC5C4FC2F46C15E00775A51 /* Build configuration list for PBXNativeTarget "TunnelExtension-macOS-Dev-ID" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6FC5C4FD2F46C15E00775A51 /* EduVPN-Debug */,
+				6FC5C4FE2F46C15E00775A51 /* GovVPN-Debug */,
+				6FC5C4FF2F46C15E00775A51 /* LetsConnect-Debug */,
+				6FC5C5002F46C15E00775A51 /* EduVPN-Release */,
+				6FC5C5012F46C15E00775A51 /* GovVPN-Release */,
+				6FC5C5022F46C15E00775A51 /* LetsConnect-Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "EduVPN-Release";
+		};
 		6FC8D1BE2D48CF8E006107CF /* Build configuration list for PBXNativeTarget "TunnelExtension-macOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -2499,6 +3810,46 @@
 		6FBA09CD2D96750D00A46C53 /* EduVPNCommon */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = EduVPNCommon;
+		};
+		6FD53DE62F484D61000C95CF /* TunnelKitOpenVPN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPN;
+		};
+		6FD53DE82F484D68000C95CF /* EduVPNCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F8EF0FE2D535E60003692D3 /* XCLocalSwiftPackageReference "EduVPNCommon" */;
+			productName = EduVPNCommon;
+		};
+		6FD53DEA2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPNAppExtension;
+		};
+		6FD53DEC2F484D71000C95CF /* TunnelKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKit;
+		};
+		6FD53E062F484FA5000C95CF /* TunnelKitOpenVPNAppExtension */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPNAppExtension;
+		};
+		6FD53E082F484FA9000C95CF /* TunnelKitOpenVPN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKitOpenVPN;
+		};
+		6FD53E0A2F484FAD000C95CF /* TunnelKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
+			productName = TunnelKit;
+		};
+		6FD53E0C2F484FB1000C95CF /* WireGuardKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */;
+			productName = WireGuardKit;
 		};
 		6FE9C3D42D49E6A7000E2D4F /* WireGuardKit */ = {
 			isa = XCSwiftPackageProductDependency;
