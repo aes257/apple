@@ -59,6 +59,10 @@ class MainViewModel: ObservableObject {
     private var alertErrorObserver: AnyCancellable?
     private var networkMonitorAutoConnectObserver: AnyCancellable?
 
+    #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+    private var systemExtensionHelper: SystemExtensionHelper
+    #endif
+
     public var urlOpener: ((URL) -> Void)? = nil
 
     enum PublisherError: Error {
@@ -73,6 +77,11 @@ class MainViewModel: ObservableObject {
         logger.log("MainViewModel.init")
 
         self._notificationManager = ObservedObject(wrappedValue: NotificationManager(logger: logger))
+
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        self.systemExtensionHelper = SystemExtensionHelper(logger: logger)
+        self.systemExtensionHelper.requestSystemExtensionInstallation()
+        #endif
 
         eduVPNCommon.delegate = self
         eduVPNCommon.listUpdateDelegate = self

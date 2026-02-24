@@ -251,6 +251,7 @@
 				"Resources/iOS/Assets-Common.xcassets",
 				"Resources/iOS/Assets-eduVPN.xcassets",
 				"Resources/iOS/Assets-LetsConnectVPN.xcassets",
+				SystemExtensionHelper.swift,
 			);
 			target = 6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */;
 		};
@@ -263,6 +264,7 @@
 				"Preview Content/Preview Assets.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",
 				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
+				SystemExtensionHelper.swift,
 			);
 			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
 		};
@@ -296,6 +298,7 @@
 				SessionValidityMessageHelper.swift,
 				SettingsView.swift,
 				StatusMenu.swift,
+				SystemExtensionHelper.swift,
 				TunnelManager.swift,
 				UserDefaultsKeys.swift,
 				WqQuickConfigInterfaceAddressExtractor.swift,
