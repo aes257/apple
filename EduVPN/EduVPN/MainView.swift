@@ -28,6 +28,7 @@ struct MainView: View {
     @State private var alertError: AlertError? = nil
 
     private let logger: Logger
+    private let appName: String
 
     @AppStorage(UserDefaultsKeys.isPrivacyDisclaimerAcceptedKey.rawValue) private var isPrivacyDisclaimerAccepted: Bool = false
 
@@ -41,10 +42,41 @@ struct MainView: View {
         #if os(macOS)
         (appDelegate as? AppDelegate)?.mainViewModel = viewModel
         #endif
+
+        self.appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "eduVPN"
     }
 
     var body: some View {
         ZStack {
+            VStack {
+                Text("Before using '\(appName)', you need to enable its network extension")
+                    .font(.title3)
+                    .foregroundColor(Color("RegularUITextColor", bundle: .main))
+                    .multilineTextAlignment(.center)
+                    .padding(20)
+                    .opacity((viewModel.isSystemExtensionInstallationProceedButtonShown || viewModel.isSytemExtensionInstallationInstructionsShown)
+                             ? 1 : 0)
+                VStack {
+                    if viewModel.isSystemExtensionInstallationProceedButtonShown {
+                        Button("Proceed") {
+                            viewModel.requestSystemExtensionInstallation()
+                        }
+                        .buttonStyle(.borderedProminent)
+                    } else if viewModel.isSytemExtensionInstallationInstructionsShown {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("1. In the macOS alert shown, choose 'Open System Settings'")
+                            Text("2. In the Settings window, click on the toggle next to '\(appName)'")
+                            Text("3. When asked for authorization, authorize with your system password, or Touch ID")
+                        }
+                        .padding(20)
+                        Text("That's it.")
+                    }
+                }
+                .padding(20)
+                .frame(minHeight: 150)
+                .opacity(viewModel.isSystemExtensionInstallationControlsShown ? 1 : 0)
+            }
+            .opacity(viewModel.isSystemExtensionInstallationControlsShown ? 1 : 0)
             VStack {
                 #if os(macOS)
                 Text("Authorization Required")
@@ -223,8 +255,12 @@ struct MainView: View {
                     }
                 }
             }
-            .opacity(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion ? 0 : 1)
-            .disabled(viewModel.isAuthInProgress || viewModel.isMigratingDataFromPreviousVersion)
+            .opacity((viewModel.isAuthInProgress ||
+                    viewModel.isMigratingDataFromPreviousVersion ||
+                    viewModel.isSystemExtensionInstallationControlsShown) ? 0 : 1)
+            .disabled(viewModel.isAuthInProgress ||
+                    viewModel.isMigratingDataFromPreviousVersion ||
+                    viewModel.isSystemExtensionInstallationControlsShown)
             .onAppear {
                 viewModel.urlOpener = { url in
                     openURL(url)

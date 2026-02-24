@@ -7,6 +7,7 @@
 
 import Cocoa
 import Combine
+import SwiftUI
 import SystemExtensions
 
 enum SystemExtensionHelperError: String, Error {
@@ -17,7 +18,17 @@ enum SystemExtensionHelperError: String, Error {
 class SystemExtensionHelper: NSObject {
     let logger: Logger
 
-    @Published var needsUserApproval: Bool = false
+    @AppStorage(UserDefaultsKeys.hasSystemExtensionBeenEnabledKey.rawValue) private var hasSystemExtensionBeenEnabled: Bool = false
+
+    enum SystemExtensionInstallationState {
+        case notRequested
+        case requested
+        case needsUserApproval
+        case failed(message: String)
+        case installed
+    }
+
+    @Published var installationState: SystemExtensionInstallationState = .notRequested
 
     init(logger: Logger) {
         self.logger = logger
@@ -32,6 +43,13 @@ class SystemExtensionHelper: NSObject {
             queue: DispatchQueue.main)
         request.delegate = self
         OSSystemExtensionManager.shared.submitRequest(request)
+        self.installationState = .requested
+    }
+
+    func requestSystemExtensionInstallationIfPreviouslyEnabled() {
+        if self.hasSystemExtensionBeenEnabled {
+            self.requestSystemExtensionInstallation()
+        }
     }
 }
 
@@ -43,21 +61,30 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
 
     func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {
         logger.log("System Extension: Needs user approval")
-        self.needsUserApproval = true
+        self.installationState = .needsUserApproval
+        self.hasSystemExtensionBeenEnabled = false
     }
 
     func request(_ request: OSSystemExtensionRequest, didFinishWithResult result: OSSystemExtensionRequest.Result) {
         if result == .completed {
             logger.log("System Extension: Loading complete")
+            self.installationState = .installed
+            self.hasSystemExtensionBeenEnabled = true
         } else if result == .willCompleteAfterReboot {
             logger.log("System Extension: Loading requires reboot")
+            self.installationState = .failed(message: "Please reboot the machine")
+            self.hasSystemExtensionBeenEnabled = false
         } else {
             logger.log("System Extension: OSSystemExtensionRequest code = \(result.rawValue)")
+            self.installationState = .failed(message: "Unknown error")
+            self.hasSystemExtensionBeenEnabled = false
         }
     }
 
     func request(_ request: OSSystemExtensionRequest, didFailWithError error: Error) {
         logger.log("System Extension: Error: \(error)")
+        self.installationState = .failed(message: "Internal error")
+        self.hasSystemExtensionBeenEnabled = false
     }
 }
 

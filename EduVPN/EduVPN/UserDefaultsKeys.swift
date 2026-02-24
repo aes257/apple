@@ -16,6 +16,7 @@ enum UserDefaultsKeys: String, CaseIterable {
     case isStatusItemInColorKey = "isStatusItemInColor"
     case showInDockKey = "showInDock"
     case launchAtLoginKey = "launchAtLogin"
+    case hasSystemExtensionBeenEnabledKey = "hasSystemExtensionBeenEnabled"
 #endif
 }
 

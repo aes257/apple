@@ -58,9 +58,17 @@ class MainViewModel: ObservableObject {
     private var navigationPathObserver: AnyCancellable?
     private var alertErrorObserver: AnyCancellable?
     private var networkMonitorAutoConnectObserver: AnyCancellable?
+    private var systemExtensionInstallationStateObserver: AnyCancellable?
 
     #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
     private var systemExtensionHelper: SystemExtensionHelper
+    @Published var isSystemExtensionInstallationControlsShown: Bool = false
+    @Published var isSystemExtensionInstallationProceedButtonShown: Bool = false
+    @Published var isSytemExtensionInstallationInstructionsShown: Bool = false
+    #else
+    let isSystemExtensionInstallationControlsShown: Bool = false
+    let isSystemExtensionInstallationProceedButtonShown: Bool = false
+    let isSytemExtensionInstallationInstructionsShown: Bool = false
     #endif
 
     public var urlOpener: ((URL) -> Void)? = nil
@@ -80,7 +88,6 @@ class MainViewModel: ObservableObject {
 
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.systemExtensionHelper = SystemExtensionHelper(logger: logger)
-        self.systemExtensionHelper.requestSystemExtensionInstallation()
         #endif
 
         eduVPNCommon.delegate = self
@@ -131,6 +138,28 @@ class MainViewModel: ObservableObject {
                 }
             }
         }
+        #endif
+
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        self.systemExtensionInstallationStateObserver = self.systemExtensionHelper.$installationState.sink { installationState in
+            self.logger.log("MainViewModel: systemExtensionInstallationState = \(installationState)")
+            switch installationState {
+            case .needsUserApproval:
+                self.isSystemExtensionInstallationControlsShown = true
+                self.isSytemExtensionInstallationInstructionsShown = true
+            case .failed(message: let message):
+                self.isSystemExtensionInstallationControlsShown = true
+                self.isSytemExtensionInstallationInstructionsShown = false
+                self.alertError = .appError("Installing system extension failed: \(message)")
+            case .notRequested, .requested:
+                self.isSystemExtensionInstallationControlsShown = true
+                self.isSytemExtensionInstallationInstructionsShown = false
+            case .installed:
+                self.isSystemExtensionInstallationControlsShown = false
+                self.isSytemExtensionInstallationInstructionsShown = false
+            }
+        }
+        self.systemExtensionHelper.requestSystemExtensionInstallationIfPreviouslyEnabled()
         #endif
     }
 
@@ -377,6 +406,12 @@ class MainViewModel: ObservableObject {
             }
             self.navigationPath.append(pathComponent)
         }
+    }
+
+    func requestSystemExtensionInstallation() {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        systemExtensionHelper.requestSystemExtensionInstallation()
+        #endif
     }
 }
 
