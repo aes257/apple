@@ -100,7 +100,12 @@ struct MenuActions {
             string.append(linkedString)
             return string
         }
+        var buildVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        buildVersion.append(") (Developer ID")
+        #endif
         NSApp.orderFrontStandardAboutPanel(options: [
+            .version: buildVersion,
             .credits: sourceRepositoryLinkMessage
         ])
     }
