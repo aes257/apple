@@ -35,6 +35,6 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2017-2026 Commons Conservancy.</string>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>SYSTEM_EXTENSION_USAGE_DESCRIPTION</string>
+	<string>This app uses a system extension to create VPN tunnels</string>
 </dict>
 </plist>
