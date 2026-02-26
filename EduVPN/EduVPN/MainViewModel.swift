@@ -102,7 +102,6 @@ class MainViewModel: ObservableObject {
         let hasCurrentVersionData = FileManager.default.fileExists(atPath: stateFilePath)
         Task {
             await self.eduVPNCommon.register()
-            await self.initializeTunnelManager()
             if !hasCurrentVersionData && DataMigration.hasOldAppData() {
                 await MainActor.run {
                     self.isMigratingDataFromPreviousVersion = true
@@ -143,23 +142,49 @@ class MainViewModel: ObservableObject {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.systemExtensionInstallationStateObserver = self.systemExtensionHelper.$installationState.sink { installationState in
             self.logger.log("MainViewModel: systemExtensionInstallationState = \(installationState)")
-            switch installationState {
-            case .needsUserApproval:
-                self.isSystemExtensionInstallationControlsShown = true
-                self.isSytemExtensionInstallationInstructionsShown = true
-            case .failed(message: let message):
-                self.isSystemExtensionInstallationControlsShown = true
-                self.isSytemExtensionInstallationInstructionsShown = false
-                self.alertError = .appError("Installing system extension failed: \(message)")
-            case .notRequested, .requested:
-                self.isSystemExtensionInstallationControlsShown = true
-                self.isSytemExtensionInstallationInstructionsShown = false
-            case .installed:
-                self.isSystemExtensionInstallationControlsShown = false
-                self.isSytemExtensionInstallationInstructionsShown = false
+            Task {
+                switch installationState {
+                case .needsUserApproval:
+                    await MainActor.run {
+                        self.isSystemExtensionInstallationControlsShown = true
+                        self.isSystemExtensionInstallationProceedButtonShown = false
+                        self.isSytemExtensionInstallationInstructionsShown = true
+                    }
+                case .failed(message: let message):
+                    await MainActor.run {
+                        self.isSystemExtensionInstallationControlsShown = true
+                        self.isSystemExtensionInstallationProceedButtonShown = true
+                        self.isSytemExtensionInstallationInstructionsShown = false
+                        self.alertError = .appError("Installing system extension failed: \(message)")
+                    }
+                case .notRequested:
+                    await MainActor.run {
+                        self.logger.log("Setting isSystemExtensionInstallationControlsShown to true")
+                        self.isSystemExtensionInstallationControlsShown = true
+                        if self.systemExtensionHelper.hasSystemExtensionBeenEnabled {
+                            // We're going to start the request automatically, so don't show the button
+                            self.isSystemExtensionInstallationProceedButtonShown = false
+                        } else {
+                            // We're not going to start the request automatically, so show the button
+                            self.isSystemExtensionInstallationProceedButtonShown = true
+                        }
+                        self.isSytemExtensionInstallationInstructionsShown = false
+                    }
+                case .installed:
+                    await MainActor.run {
+                        self.isSystemExtensionInstallationControlsShown = false
+                        self.isSystemExtensionInstallationProceedButtonShown = false
+                        self.isSytemExtensionInstallationInstructionsShown = false
+                    }
+                    await self.initializeTunnelManager()
+                }
             }
         }
         self.systemExtensionHelper.requestSystemExtensionInstallationIfPreviouslyEnabled()
+        #else
+        Task {
+            await self.initializeTunnelManager()
+        }
         #endif
     }
 

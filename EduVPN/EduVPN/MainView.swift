@@ -74,7 +74,6 @@ struct MainView: View {
                 }
                 .padding(20)
                 .frame(minHeight: 150)
-                .opacity(viewModel.isSystemExtensionInstallationControlsShown ? 1 : 0)
             }
             .opacity(viewModel.isSystemExtensionInstallationControlsShown ? 1 : 0)
             VStack {
@@ -97,7 +96,7 @@ struct MainView: View {
                     viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                 }
             }
-            .opacity(viewModel.isAuthInProgress ? 1 : 0)
+            .opacity((viewModel.isAuthInProgress && !viewModel.isSystemExtensionInstallationControlsShown) ? 1 : 0)
             VStack {
                 Text("Migrating data...")
                     .font(.subheadline)
@@ -105,7 +104,7 @@ struct MainView: View {
                     .progressViewStyle(.circular)
                     .padding()
             }
-            .opacity(viewModel.isMigratingDataFromPreviousVersion ? 1 : 0)
+            .opacity((viewModel.isMigratingDataFromPreviousVersion && !viewModel.isAuthInProgress && !viewModel.isSystemExtensionInstallationControlsShown) ? 1 : 0)
             VStack {
                 NavigationStack(path: $viewModel.navigationPath) {
                     VStack {
@@ -260,7 +259,8 @@ struct MainView: View {
                     viewModel.isSystemExtensionInstallationControlsShown) ? 0 : 1)
             .disabled(viewModel.isAuthInProgress ||
                     viewModel.isMigratingDataFromPreviousVersion ||
-                    viewModel.isSystemExtensionInstallationControlsShown)
+                    viewModel.isSystemExtensionInstallationControlsShown ||
+                    !viewModel.isTunnelManagerInitialized)
             .onAppear {
                 viewModel.urlOpener = { url in
                     openURL(url)
@@ -348,7 +348,6 @@ struct MainView: View {
                 }
             )
         }
-        .disabled(!viewModel.isTunnelManagerInitialized)
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
             if let alertError = alertError, alertError.shouldShowToUser {

@@ -18,11 +18,10 @@ enum SystemExtensionHelperError: String, Error {
 class SystemExtensionHelper: NSObject {
     let logger: Logger
 
-    @AppStorage(UserDefaultsKeys.hasSystemExtensionBeenEnabledKey.rawValue) private var hasSystemExtensionBeenEnabled: Bool = false
+    @AppStorage(UserDefaultsKeys.hasSystemExtensionBeenEnabledKey.rawValue) private(set) var hasSystemExtensionBeenEnabled: Bool = false
 
     enum SystemExtensionInstallationState {
         case notRequested
-        case requested
         case needsUserApproval
         case failed(message: String)
         case installed
@@ -43,10 +42,10 @@ class SystemExtensionHelper: NSObject {
             queue: DispatchQueue.main)
         request.delegate = self
         OSSystemExtensionManager.shared.submitRequest(request)
-        self.installationState = .requested
     }
 
     func requestSystemExtensionInstallationIfPreviouslyEnabled() {
+        self.logger.log("\(#function): hasSystemExtensionBeenEnabled = \(hasSystemExtensionBeenEnabled)")
         if self.hasSystemExtensionBeenEnabled {
             self.requestSystemExtensionInstallation()
         }
