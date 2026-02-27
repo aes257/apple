@@ -29,6 +29,9 @@ class SystemExtensionHelper: NSObject {
 
     @Published var installationState: SystemExtensionInstallationState = .notRequested
 
+    private var ensureSystemExtensionIsInstalledContinuation: CheckedContinuation<Bool, any Error>?
+    private var didLastInstallationRequestRequireUserApproval = false
+
     init(logger: Logger) {
         self.logger = logger
     }
@@ -41,6 +44,16 @@ class SystemExtensionHelper: NSObject {
             forExtensionWithIdentifier: tunnelExtensionBundleId,
             queue: DispatchQueue.main)
         request.delegate = self
+        if #available(macOS 15.1, *) {
+            do {
+                try OSSystemExtensionsWorkspace.shared.addObserver(self)
+            } catch {
+                logger.log("Error observing system extension workspace: \(error)")
+            }
+        } else {
+            // Fallback on earlier versions
+        }
+        self.didLastInstallationRequestRequireUserApproval = false
         OSSystemExtensionManager.shared.submitRequest(request)
     }
 
@@ -49,6 +62,15 @@ class SystemExtensionHelper: NSObject {
         if self.hasSystemExtensionBeenEnabled {
             self.requestSystemExtensionInstallation()
         }
+    }
+
+    func ensureSystemExtensionIsInstalled() async throws -> Bool {
+        self.logger.log("\(#function)")
+        let neededUserApproval = try await withCheckedThrowingContinuation { continuation in
+            self.ensureSystemExtensionIsInstalledContinuation = continuation
+            self.requestSystemExtensionInstallation()
+        }
+        return neededUserApproval
     }
 }
 
@@ -62,6 +84,7 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
         logger.log("System Extension: Needs user approval")
         self.installationState = .needsUserApproval
         self.hasSystemExtensionBeenEnabled = false
+        self.didLastInstallationRequestRequireUserApproval = true
     }
 
     func request(_ request: OSSystemExtensionRequest, didFinishWithResult result: OSSystemExtensionRequest.Result) {
@@ -69,14 +92,17 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
             logger.log("System Extension: Loading complete")
             self.installationState = .installed
             self.hasSystemExtensionBeenEnabled = true
+            self.ensureSystemExtensionIsInstalledContinuation?.resume(returning: self.didLastInstallationRequestRequireUserApproval)
         } else if result == .willCompleteAfterReboot {
             logger.log("System Extension: Loading requires reboot")
             self.installationState = .failed(message: "Please reboot the machine")
             self.hasSystemExtensionBeenEnabled = false
+            self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: SystemExtensionHelperError.rebootRequiredError)
         } else {
             logger.log("System Extension: OSSystemExtensionRequest code = \(result.rawValue)")
             self.installationState = .failed(message: "Unknown error")
             self.hasSystemExtensionBeenEnabled = false
+            self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: SystemExtensionHelperError.unknownError)
         }
     }
 
@@ -84,6 +110,22 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
         logger.log("System Extension: Error: \(error)")
         self.installationState = .failed(message: "Internal error")
         self.hasSystemExtensionBeenEnabled = false
+        self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: error)
+    }
+}
+
+@available(macOS 15.1, *)
+extension SystemExtensionHelper: OSSystemExtensionsWorkspaceObserver {
+    func systemExtensionWillBecomeEnabled(_ systemExtensionInfo: OSSystemExtensionInfo) {
+        logger.log("systemExtensionWillBecomeEnabled: \(systemExtensionInfo)")
+    }
+
+    func systemExtensionWillBecomeDisabled(_ systemExtensionInfo: OSSystemExtensionInfo) {
+        logger.log("systemExtensionWillBecomeDisabled: \(systemExtensionInfo)")
+    }
+
+    func systemExtensionWillBecomeInactive(_ systemExtensionInfo: OSSystemExtensionInfo) {
+        logger.log("systemExtensionWillBecomeInactive: \(systemExtensionInfo)")
     }
 }
 

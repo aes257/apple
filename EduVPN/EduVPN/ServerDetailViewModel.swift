@@ -219,6 +219,10 @@ class ServerDetailViewModel: ObservableObject {
     let networkMonitor: NetworkMonitor
     private var vpnProtocol: EduVPNCommon.VPNProtocol? = nil
 
+    #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+    var systemExtensionHelper: SystemExtensionHelper? = nil
+    #endif
+
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, logger: Logger, networkMonitor: NetworkMonitor,
          tunnelManager: TunnelManager, notificationManager: NotificationManager, shouldAutoConnect: Bool) {
         self.server = server
@@ -369,6 +373,11 @@ class ServerDetailViewModel: ObservableObject {
                     let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
                     self.canReconnectWithTCP = canReconnectWithTCP
                     self.isTurningOnVPNWithinApp = true
+                    #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+                    logger.log("\(#function): Ensuring system extension is installed")
+                    let neededUserApproval = try await systemExtensionHelper?.ensureSystemExtensionIsInstalled()
+                    logger.log("\(#function): Proceeding to call tunnelManager.enableVPN() (neededUserApproval=\(neededUserApproval ?? false))")
+                    #endif
                     try await tunnelManager.enableVPN(
                         vpnConfigInfo: vpnConfigInfo,
                         serverType: server.serverType,

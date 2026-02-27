@@ -203,6 +203,11 @@ class MainViewModel: ObservableObject {
         )
         self.currentServerDetailViewModel = viewModel
         self.networkMonitorAutoConnectObserver = nil
+
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        viewModel.systemExtensionHelper = self.systemExtensionHelper
+        #endif
+
         return viewModel
     }
 
