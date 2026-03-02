@@ -66,7 +66,7 @@ struct MainView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("1. In the macOS alert shown, choose 'Open System Settings'")
                             Text("2. In the Settings window, click on the toggle next to '\(appName)'")
-                            Text("3. When asked for authorization, authorize with your system password, or Touch ID")
+                            Text("3. macOS will ask you to allow the System Extension. Authorize with your system password, or Touch ID.")
                         }
                         .padding(20)
                         Text("That's it.")
