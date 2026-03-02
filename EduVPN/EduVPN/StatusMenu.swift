@@ -91,7 +91,7 @@ struct MenuActions {
             let font = NSFont.systemFont(ofSize: 10, weight: .light)
             let string = NSMutableAttributedString(
                 string: NSLocalizedString(
-                    "Copyright © 2017-2025 The Commons Conservancy. All rights reserved. For source code and licenses, please see: ",
+                    "Copyright © 2017-2026 The Commons Conservancy. All rights reserved. For source code and licenses, please see: ",
                     comment: "macOS about panel message"),
                 attributes: [.font: font])
             let linkedString = NSAttributedString(
