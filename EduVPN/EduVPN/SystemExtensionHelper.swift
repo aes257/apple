@@ -20,23 +20,23 @@ class SystemExtensionHelper: NSObject {
 
     @AppStorage(UserDefaultsKeys.hasSystemExtensionBeenEnabledKey.rawValue) private(set) var hasSystemExtensionBeenEnabled: Bool = false
 
-    enum SystemExtensionInstallationState {
+    enum SystemExtensionActivationState {
         case notRequested
         case needsUserApproval
         case failed(message: String)
-        case installed
+        case activated
     }
 
-    @Published var installationState: SystemExtensionInstallationState = .notRequested
+    @Published var activationState: SystemExtensionActivationState = .notRequested
 
-    private var ensureSystemExtensionIsInstalledContinuation: CheckedContinuation<Bool, any Error>?
+    private var ensureSystemExtensionIsActivatedContinuation: CheckedContinuation<Bool, any Error>?
     private var didLastInstallationRequestRequireUserApproval = false
 
     init(logger: Logger) {
         self.logger = logger
     }
 
-    func requestSystemExtensionInstallation() {
+    func requestSystemExtensionActivation() {
         logger.log("\(#function)")
         guard let appId = Bundle.main.bundleIdentifier else { fatalError("missing bundle id") }
         let tunnelExtensionBundleId = "\(appId).TunnelExtension"
@@ -57,18 +57,18 @@ class SystemExtensionHelper: NSObject {
         OSSystemExtensionManager.shared.submitRequest(request)
     }
 
-    func requestSystemExtensionInstallationIfPreviouslyEnabled() {
+    func requestSystemExtensionActivationIfPreviouslyEnabled() {
         self.logger.log("\(#function): hasSystemExtensionBeenEnabled = \(hasSystemExtensionBeenEnabled)")
         if self.hasSystemExtensionBeenEnabled {
-            self.requestSystemExtensionInstallation()
+            self.requestSystemExtensionActivation()
         }
     }
 
-    func ensureSystemExtensionIsInstalled() async throws -> Bool {
+    func ensureSystemExtensionIsActivated() async throws -> Bool {
         self.logger.log("\(#function)")
         let neededUserApproval = try await withCheckedThrowingContinuation { continuation in
-            self.ensureSystemExtensionIsInstalledContinuation = continuation
-            self.requestSystemExtensionInstallation()
+            self.ensureSystemExtensionIsActivatedContinuation = continuation
+            self.requestSystemExtensionActivation()
         }
         return neededUserApproval
     }
@@ -82,7 +82,7 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
 
     func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {
         logger.log("System Extension: Needs user approval")
-        self.installationState = .needsUserApproval
+        self.activationState = .needsUserApproval
         self.hasSystemExtensionBeenEnabled = false
         self.didLastInstallationRequestRequireUserApproval = true
     }
@@ -90,19 +90,19 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
     func request(_ request: OSSystemExtensionRequest, didFinishWithResult result: OSSystemExtensionRequest.Result) {
         if result == .completed {
             logger.log("System Extension: Loading complete")
-            self.installationState = .installed
+            self.activationState = .activated
             self.hasSystemExtensionBeenEnabled = true
-            self.ensureSystemExtensionIsInstalledContinuation?.resume(returning: self.didLastInstallationRequestRequireUserApproval)
+            self.ensureSystemExtensionIsActivatedContinuation?.resume(returning: self.didLastInstallationRequestRequireUserApproval)
         } else if result == .willCompleteAfterReboot {
             logger.log("System Extension: Loading requires reboot")
-            self.installationState = .failed(message: "Please reboot the machine")
+            self.activationState = .failed(message: "Please reboot the machine")
             self.hasSystemExtensionBeenEnabled = false
-            self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: SystemExtensionHelperError.rebootRequiredError)
+            self.ensureSystemExtensionIsActivatedContinuation?.resume(throwing: SystemExtensionHelperError.rebootRequiredError)
         } else {
             logger.log("System Extension: OSSystemExtensionRequest code = \(result.rawValue)")
-            self.installationState = .failed(message: "Unknown error")
+            self.activationState = .failed(message: "Unknown error")
             self.hasSystemExtensionBeenEnabled = false
-            self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: SystemExtensionHelperError.unknownError)
+            self.ensureSystemExtensionIsActivatedContinuation?.resume(throwing: SystemExtensionHelperError.unknownError)
         }
     }
 
@@ -114,10 +114,10 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
             // most likely because the user clicked "Try Again".
             // This error should not be shown to the user.
         } else {
-            self.installationState = .failed(message: "Internal error")
+            self.activationState = .failed(message: "Internal error")
             self.hasSystemExtensionBeenEnabled = false
         }
-        self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: error)
+        self.ensureSystemExtensionIsActivatedContinuation?.resume(throwing: error)
     }
 }
 

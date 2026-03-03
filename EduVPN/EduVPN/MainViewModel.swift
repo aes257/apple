@@ -58,17 +58,17 @@ class MainViewModel: ObservableObject {
     private var navigationPathObserver: AnyCancellable?
     private var alertErrorObserver: AnyCancellable?
     private var networkMonitorAutoConnectObserver: AnyCancellable?
-    private var systemExtensionInstallationStateObserver: AnyCancellable?
+    private var SystemExtensionActivationStateObserver: AnyCancellable?
 
     #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
     private var systemExtensionHelper: SystemExtensionHelper
-    @Published var isSystemExtensionInstallationControlsShown: Bool = false
-    @Published var isSystemExtensionInstallationProceedButtonShown: Bool = false
-    @Published var isSytemExtensionInstallationInstructionsShown: Bool = false
+    @Published var isSystemExtensionActivationControlsShown: Bool = false
+    @Published var isSystemExtensionActivationProceedButtonShown: Bool = false
+    @Published var isSystemExtensionActivationInstructionsShown: Bool = false
     #else
-    let isSystemExtensionInstallationControlsShown: Bool = false
-    let isSystemExtensionInstallationProceedButtonShown: Bool = false
-    let isSytemExtensionInstallationInstructionsShown: Bool = false
+    let isSystemExtensionActivationControlsShown: Bool = false
+    let isSystemExtensionActivationProceedButtonShown: Bool = false
+    let isSystemExtensionActivationInstructionsShown: Bool = false
     #endif
 
     public var urlOpener: ((URL) -> Void)? = nil
@@ -140,47 +140,47 @@ class MainViewModel: ObservableObject {
         #endif
 
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-        self.systemExtensionInstallationStateObserver = self.systemExtensionHelper.$installationState.sink { installationState in
-            self.logger.log("MainViewModel: systemExtensionInstallationState = \(installationState)")
+        self.SystemExtensionActivationStateObserver = self.systemExtensionHelper.$activationState.sink { activationState in
+            self.logger.log("MainViewModel: SystemExtensionActivationState = \(activationState)")
             Task {
-                switch installationState {
+                switch activationState {
                 case .needsUserApproval:
                     await MainActor.run {
-                        self.isSystemExtensionInstallationControlsShown = true
-                        self.isSystemExtensionInstallationProceedButtonShown = false
-                        self.isSytemExtensionInstallationInstructionsShown = true
+                        self.isSystemExtensionActivationControlsShown = true
+                        self.isSystemExtensionActivationProceedButtonShown = false
+                        self.isSystemExtensionActivationInstructionsShown = true
                     }
                 case .failed(message: let message):
                     await MainActor.run {
-                        self.isSystemExtensionInstallationControlsShown = true
-                        self.isSystemExtensionInstallationProceedButtonShown = true
-                        self.isSytemExtensionInstallationInstructionsShown = false
+                        self.isSystemExtensionActivationControlsShown = true
+                        self.isSystemExtensionActivationProceedButtonShown = true
+                        self.isSystemExtensionActivationInstructionsShown = false
                         self.alertError = .appError("Installing system extension failed: \(message)")
                     }
                 case .notRequested:
                     await MainActor.run {
-                        self.logger.log("Setting isSystemExtensionInstallationControlsShown to true")
-                        self.isSystemExtensionInstallationControlsShown = true
+                        self.logger.log("Setting isSystemExtensionActivationControlsShown to true")
+                        self.isSystemExtensionActivationControlsShown = true
                         if self.systemExtensionHelper.hasSystemExtensionBeenEnabled {
                             // We're going to start the request automatically, so don't show the button
-                            self.isSystemExtensionInstallationProceedButtonShown = false
+                            self.isSystemExtensionActivationProceedButtonShown = false
                         } else {
                             // We're not going to start the request automatically, so show the button
-                            self.isSystemExtensionInstallationProceedButtonShown = true
+                            self.isSystemExtensionActivationProceedButtonShown = true
                         }
-                        self.isSytemExtensionInstallationInstructionsShown = false
+                        self.isSystemExtensionActivationInstructionsShown = false
                     }
-                case .installed:
+                case .activated:
                     await MainActor.run {
-                        self.isSystemExtensionInstallationControlsShown = false
-                        self.isSystemExtensionInstallationProceedButtonShown = false
-                        self.isSytemExtensionInstallationInstructionsShown = false
+                        self.isSystemExtensionActivationControlsShown = false
+                        self.isSystemExtensionActivationProceedButtonShown = false
+                        self.isSystemExtensionActivationInstructionsShown = false
                     }
                     await self.initializeTunnelManager()
                 }
             }
         }
-        self.systemExtensionHelper.requestSystemExtensionInstallationIfPreviouslyEnabled()
+        self.systemExtensionHelper.requestSystemExtensionActivationIfPreviouslyEnabled()
         #else
         Task {
             await self.initializeTunnelManager()
@@ -438,9 +438,9 @@ class MainViewModel: ObservableObject {
         }
     }
 
-    func requestSystemExtensionInstallation() {
+    func requestSystemExtensionActivation() {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-        systemExtensionHelper.requestSystemExtensionInstallation()
+        systemExtensionHelper.requestSystemExtensionActivation()
         #endif
     }
 }

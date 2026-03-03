@@ -374,8 +374,8 @@ class ServerDetailViewModel: ObservableObject {
                     self.canReconnectWithTCP = canReconnectWithTCP
                     self.isTurningOnVPNWithinApp = true
                     #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-                    logger.log("\(#function): Ensuring system extension is installed")
-                    let neededUserApproval = try await systemExtensionHelper?.ensureSystemExtensionIsInstalled()
+                    logger.log("\(#function): Ensuring system extension is activated")
+                    let neededUserApproval = try await systemExtensionHelper?.ensureSystemExtensionIsActivated()
                     logger.log("\(#function): Proceeding to call tunnelManager.enableVPN() (neededUserApproval=\(neededUserApproval ?? false))")
                     #endif
                     try await tunnelManager.enableVPN(

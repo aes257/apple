@@ -49,20 +49,20 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
-                Text("Please allow \(appName) to install its network extension")
+                Text("Please allow \(appName) to activate its network extension")
                     .font(.title3)
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
                     .multilineTextAlignment(.center)
                     .padding(10)
-                    .opacity((viewModel.isSystemExtensionInstallationProceedButtonShown || viewModel.isSytemExtensionInstallationInstructionsShown)
+                    .opacity((viewModel.isSystemExtensionActivationProceedButtonShown || viewModel.isSystemExtensionActivationInstructionsShown)
                              ? 1 : 0)
                 VStack(spacing: 10) {
-                    if viewModel.isSystemExtensionInstallationProceedButtonShown {
+                    if viewModel.isSystemExtensionActivationProceedButtonShown {
                         Button("Proceed") {
-                            viewModel.requestSystemExtensionInstallation()
+                            viewModel.requestSystemExtensionActivation()
                         }
                         .buttonStyle(.borderedProminent)
-                    } else if viewModel.isSytemExtensionInstallationInstructionsShown {
+                    } else if viewModel.isSystemExtensionActivationInstructionsShown {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("1. In the macOS alert shown, choose 'Open System Settings'")
                             Text("2. In the Settings window, click on the toggle next to '\(appName)'")
@@ -70,7 +70,7 @@ struct MainView: View {
                         }
                         .padding(10)
                         Button("Try again") {
-                            viewModel.requestSystemExtensionInstallation()
+                            viewModel.requestSystemExtensionActivation()
                         }
                         .buttonStyle(.bordered)
                         Button("Quit") {
@@ -82,7 +82,7 @@ struct MainView: View {
                 .padding(20)
                 .frame(minHeight: 250)
             }
-            .opacity(viewModel.isSystemExtensionInstallationControlsShown ? 1 : 0)
+            .opacity(viewModel.isSystemExtensionActivationControlsShown ? 1 : 0)
             VStack {
                 #if os(macOS)
                 Text("Authorization Required")
@@ -103,7 +103,7 @@ struct MainView: View {
                     viewModel.eduVPNCommon.cancelAuthenticatingOperation()
                 }
             }
-            .opacity((viewModel.isAuthInProgress && !viewModel.isSystemExtensionInstallationControlsShown) ? 1 : 0)
+            .opacity((viewModel.isAuthInProgress && !viewModel.isSystemExtensionActivationControlsShown) ? 1 : 0)
             VStack {
                 Text("Migrating data...")
                     .font(.subheadline)
@@ -111,7 +111,7 @@ struct MainView: View {
                     .progressViewStyle(.circular)
                     .padding()
             }
-            .opacity((viewModel.isMigratingDataFromPreviousVersion && !viewModel.isAuthInProgress && !viewModel.isSystemExtensionInstallationControlsShown) ? 1 : 0)
+            .opacity((viewModel.isMigratingDataFromPreviousVersion && !viewModel.isAuthInProgress && !viewModel.isSystemExtensionActivationControlsShown) ? 1 : 0)
             VStack {
                 NavigationStack(path: $viewModel.navigationPath) {
                     VStack {
@@ -263,10 +263,10 @@ struct MainView: View {
             }
             .opacity((viewModel.isAuthInProgress ||
                     viewModel.isMigratingDataFromPreviousVersion ||
-                    viewModel.isSystemExtensionInstallationControlsShown) ? 0 : 1)
+                    viewModel.isSystemExtensionActivationControlsShown) ? 0 : 1)
             .disabled(viewModel.isAuthInProgress ||
                     viewModel.isMigratingDataFromPreviousVersion ||
-                    viewModel.isSystemExtensionInstallationControlsShown ||
+                    viewModel.isSystemExtensionActivationControlsShown ||
                     !viewModel.isTunnelManagerInitialized)
             .onAppear {
                 viewModel.urlOpener = { url in
