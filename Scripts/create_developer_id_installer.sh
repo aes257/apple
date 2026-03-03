@@ -154,7 +154,32 @@ echo ""
 echo -n "-> Creating installer package \"${PACKAGE_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
 
-pkgbuild --root "${APP_FILENAME}" --identifier ${APP_ID} --version ${APP_VERSION} --install-location "/Applications/${APP_NAME}.app" --min-os-version ${MIN_MACOS_VERSION} --sign "${CERTIFICATE_CN}" ${PACKAGE_FILENAME}
+INSTALLER_SCRIPTS_DIR="/tmp/${APP_ID}_developer_id_installer_scripts"
+rm -rf "${INSTALLER_SCRIPTS_DIR}"
+mkdir -p "${INSTALLER_SCRIPTS_DIR}"
+PIS="${INSTALLER_SCRIPTS_DIR}/preinstall"
+echo "#!/bin/sh" > ${PIS}
+echo "date > /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
+echo "if pgrep -x -f \"/Applications/${APP_NAME}.app/Contents/MacOS/${APP_NAME}\"; then" >> ${PIS}
+echo "    echo \"App is running. Telling it to quit.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
+echo "    osascript -e 'tell application \"/Applications/${APP_NAME}.app\" to quit'" >> ${PIS}
+echo "    command_status=\$?" >> ${PIS}
+echo "    echo \"command_status = \$command_status\"  >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
+echo "    if [ \"\$command_status\" -ne 0 ]; then" >> ${PIS}
+echo "      echo \"exiting with status 1\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
+echo "      exit 1" >> ${PIS}
+echo "    fi" >> ${PIS}
+echo "else" >> ${PIS}
+echo "    if pgrep -x \"${APP_ID}.TunnelExtension\"; then" >> ${PIS}
+echo "        echo \"Tunnel is on, but app is not running. Continuing with installation.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
+echo "    fi" >> ${PIS}
+echo "fi" >> ${PIS}
+echo "echo \"exiting with status 0\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
+echo "exit 0" >> ${PIS}
+
+chmod +x ${PIS}
+
+pkgbuild --root "${APP_FILENAME}" --identifier ${APP_ID} --version ${APP_VERSION} --install-location "/Applications/${APP_NAME}.app" --scripts "${INSTALLER_SCRIPTS_DIR}" --min-os-version ${MIN_MACOS_VERSION} --sign "${CERTIFICATE_CN}" ${PACKAGE_FILENAME}
 
 if [ $? -ne 0 ]; then
     exit 1
