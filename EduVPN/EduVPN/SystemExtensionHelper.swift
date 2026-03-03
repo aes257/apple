@@ -108,8 +108,15 @@ extension SystemExtensionHelper: OSSystemExtensionRequestDelegate {
 
     func request(_ request: OSSystemExtensionRequest, didFailWithError error: Error) {
         logger.log("System Extension: Error: \(error)")
-        self.installationState = .failed(message: "Internal error")
-        self.hasSystemExtensionBeenEnabled = false
+        if let systemExtensionError = error as? OSSystemExtensionError,
+           systemExtensionError.code == .requestSuperseded {
+            // This error is because a second request has been made while a first request was in flight,
+            // most likely because the user clicked "Try Again".
+            // This error should not be shown to the user.
+        } else {
+            self.installationState = .failed(message: "Internal error")
+            self.hasSystemExtensionBeenEnabled = false
+        }
         self.ensureSystemExtensionIsInstalledContinuation?.resume(throwing: error)
     }
 }

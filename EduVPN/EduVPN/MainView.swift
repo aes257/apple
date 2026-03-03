@@ -49,14 +49,14 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
-                Text("Before using '\(appName)', you need to enable its network extension")
+                Text("Please allow \(appName) to install its network extension")
                     .font(.title3)
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
                     .multilineTextAlignment(.center)
-                    .padding(20)
+                    .padding(10)
                     .opacity((viewModel.isSystemExtensionInstallationProceedButtonShown || viewModel.isSytemExtensionInstallationInstructionsShown)
                              ? 1 : 0)
-                VStack {
+                VStack(spacing: 10) {
                     if viewModel.isSystemExtensionInstallationProceedButtonShown {
                         Button("Proceed") {
                             viewModel.requestSystemExtensionInstallation()
@@ -68,12 +68,19 @@ struct MainView: View {
                             Text("2. In the Settings window, click on the toggle next to '\(appName)'")
                             Text("3. macOS will ask you to allow the System Extension. Authorize with your system password, or Touch ID.")
                         }
-                        .padding(20)
-                        Text("That's it.")
+                        .padding(10)
+                        Button("Try again") {
+                            viewModel.requestSystemExtensionInstallation()
+                        }
+                        .buttonStyle(.bordered)
+                        Button("Quit") {
+                            NSApp.terminate(nil)
+                        }
+                        .buttonStyle(.bordered)
                     }
                 }
                 .padding(20)
-                .frame(minHeight: 150)
+                .frame(minHeight: 250)
             }
             .opacity(viewModel.isSystemExtensionInstallationControlsShown ? 1 : 0)
             VStack {
