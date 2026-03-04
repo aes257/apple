@@ -260,6 +260,7 @@
 			membershipExceptions = (
 				Assets.xcassets,
 				iOS/Info.plist,
+				"macOS-Dev-ID/Info.plist",
 				macOS/Info.plist,
 				"Preview Content/Preview Assets.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",
@@ -277,7 +278,6 @@
 				AppDelegate.swift,
 				ClientConfiguration.swift,
 				ConnectionInfoHelper.swift,
-				ContentView.swift,
 				DataMigration.swift,
 				EduVPNApp.swift,
 				MainToolbarContent.swift,
