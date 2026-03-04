@@ -49,6 +49,7 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
+                #if os(macOS)
                 Text("Please allow \(appName) to activate its network extension")
                     .font(.title3)
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
@@ -81,6 +82,7 @@ struct MainView: View {
                 }
                 .padding(20)
                 .frame(minHeight: 250)
+                #endif
             }
             .opacity(viewModel.isSystemExtensionActivationControlsShown ? 1 : 0)
             VStack {
