@@ -30,6 +30,14 @@ Build 2366:
 - When TunnelKit session is shutdown for sleep, clear caches
 - Improve UX during connection testing (#563)
 
+Build 2388 (on top of 4.0.7):
+
+- Attempt to fix OpenVPN tunnel not working after sleep-wake
+- Mention about 'Persistent' style in SettingsView (#518)
+- Mention time-to-expiry in notifications
+- Group notifications about a particular expiry event (#522)
+- Enable outside-of-App-Store release for macOS (#455)
+
 ## 4.0.7
 
 - Use ASWebAuthenticationSession in macOS as well (#555)
