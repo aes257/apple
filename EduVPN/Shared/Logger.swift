@@ -109,6 +109,9 @@ class Logger: ObservableObject {
         if let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
             appVersion += " (\(appBuild))"
         }
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        appVersion += " (Developer ID)"
+        #endif
         log("App version: \(appVersion)")
         flush()
     }
