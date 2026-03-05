@@ -33,6 +33,7 @@ struct MainView: View {
     @AppStorage(UserDefaultsKeys.isPrivacyDisclaimerAcceptedKey.rawValue) private var isPrivacyDisclaimerAccepted: Bool = false
 
     @ObservedObject private var viewModel: MainViewModel
+    @State private var isSytemExtensionSettingsInstructionsShown: Bool = false
 
     init(viewModel: MainViewModel, appDelegate: NSObject?, isSettingsShown: Binding<Bool>) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
@@ -63,6 +64,28 @@ struct MainView: View {
                             viewModel.requestSystemExtensionActivation()
                         }
                         .buttonStyle(.borderedProminent)
+                    } else if self.isSytemExtensionSettingsInstructionsShown {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("1. Open System Settings, and go to General > Login Items & Extensions")
+                            Button("Open Login Items & Extensions Settings") {
+                                if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
+                                    openURL(url)
+                                }
+                            }
+                            .controlSize(.small)
+                            .padding(.leading, 10)
+                            Text("2. Scroll down to Extensions")
+                            Text("3. Select the 'By App' tab")
+                            Text("4. Locate '\(appName)' in the list of apps")
+                            Text("5. Click on the \(Image(systemName: "info.circle")) next to '\(appName)'")
+                            Text("6. Click on the toggle next to 'Network Extension'")
+                            Text("7. macOS will ask you to allow the System Extension. Authorize with your system password, or Touch ID.")
+                        }
+                        .padding(10)
+                        Button("Quit") {
+                            NSApp.terminate(nil)
+                        }
+                        .buttonStyle(.bordered)
                     } else if viewModel.isSystemExtensionActivationInstructionsShown {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("1. In the macOS alert shown, choose 'Open System Settings'")
@@ -70,8 +93,10 @@ struct MainView: View {
                             Text("3. macOS will ask you to allow the System Extension. Authorize with your system password, or Touch ID.")
                         }
                         .padding(10)
-                        Button("Try again") {
-                            viewModel.requestSystemExtensionActivation()
+                        HStack {
+                            Button("I don't see any alert") {
+                                self.isSytemExtensionSettingsInstructionsShown = true
+                            }
                         }
                         .buttonStyle(.bordered)
                         Button("Quit") {
