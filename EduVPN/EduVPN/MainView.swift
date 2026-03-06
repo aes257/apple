@@ -65,34 +65,15 @@ struct MainView: View {
                         }
                         .buttonStyle(.borderedProminent)
                     } else if self.isSytemExtensionSettingsInstructionsShown {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("1. Open System Settings, and go to General > Login Items & Extensions")
-                            Button("Open Login Items & Extensions Settings") {
-                                if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
-                                    openURL(url)
-                                }
-                            }
-                            .controlSize(.small)
-                            .padding(.leading, 10)
-                            Text("2. Scroll down to Extensions")
-                            Text("3. Select the 'By App' tab")
-                            Text("4. Locate '\(appName)' in the list of apps")
-                            Text("5. Click on the \(Image(systemName: "info.circle")) next to '\(appName)'")
-                            Text("6. Click on the toggle next to 'Network Extension'")
-                            Text("7. macOS will ask you to allow the System Extension. Authorize with your system password, or Touch ID.")
-                        }
-                        .padding(10)
+                        SystemExtensionSettingsInstructionView()
+                            .padding(10)
                         Button("Quit") {
                             NSApp.terminate(nil)
                         }
                         .buttonStyle(.bordered)
                     } else if viewModel.isSystemExtensionActivationInstructionsShown {
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("1. In the macOS alert shown, choose 'Open System Settings'")
-                            Text("2. In the Settings window, click on the toggle next to '\(appName)'")
-                            Text("3. macOS will ask you to allow the System Extension. Authorize with your system password, or Touch ID.")
-                        }
-                        .padding(10)
+                        SystemExtensionActivationAlertInstructionView()
+                            .padding(10)
                         HStack {
                             Button("I don't see any alert") {
                                 self.isSytemExtensionSettingsInstructionsShown = true
@@ -498,6 +479,87 @@ struct PrivacyStatementView: View {
     }
 }
 
+@MainActor
+struct SystemExtensionActivationAlertInstructionView: View {
+    private let appName: String
+
+    init() {
+        self.appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "eduVPN"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if #available(macOS 15.0, *) {
+                Text("1. In the macOS alert shown, choose 'Open System Settings'")
+                Text("2. In the Settings window, click on the toggle next to '\(appName)'")
+                Text("3. Authorize with your system password, or Touch ID")
+            } else if #available(macOS 13.0, *) {
+                Text("1. In the macOS alert shown, choose 'Open Security Preferences'")
+                Text("2. Under 'Security', look for a message saying: System software from \"\(appName)\" was blocked from loading.")
+                Text("3. Click on 'Allow' next to that message")
+                Text("4. Authorize with your system password, or Touch ID")
+            }
+        }
+    }
+}
+
+@MainActor
+struct SystemExtensionSettingsInstructionView: View {
+    @Environment(\.openURL) private var openURL
+
+    private let appName: String
+
+    init() {
+        self.appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "eduVPN"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if #available(macOS 26.0, *) {
+                Text("1. Open System Settings, and go to General > Login Items & Extensions")
+                Button("Open Login Items & Extensions Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
+                        openURL(url)
+                    }
+                }
+                .controlSize(.small)
+                .padding(.leading, 10)
+                Text("2. Scroll down to Extensions")
+                Text("3. Select the 'By App' tab")
+                Text("4. Locate '\(appName)' in the list of apps")
+                Text("5. Click on the \(Image(systemName: "info.circle")) next to '\(appName)'")
+                Text("6. Click on the toggle next to 'Network Extension'")
+                Text("7. Authorize with your system password, or Touch ID")
+            } else if #available(macOS 15.0, *) {
+                Text("1. Open System Settings, and go to General > Login Items & Extensions")
+                Button("Open Login Items & Extensions Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
+                        openURL(url)
+                    }
+                }
+                .controlSize(.small)
+                .padding(.leading, 10)
+                Text("2. Scroll down to Extensions")
+                Text("3. Click on the \(Image(systemName: "info.circle")) next to 'Network Extensions' under 'Extensions'")
+                Text("4. Click on the toggle next to '\(appName)'")
+                Text("5. Authorize with your system password, or Touch ID")
+            } else if #available(macOS 13.0, *) {
+                Text("1. Open System Settings, and go to Privacy & Security")
+                Button("Open Privacy & Security Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.PreferenceSync.Privacy") {
+                        openURL(url)
+                    }
+                }
+                .controlSize(.small)
+                .padding(.leading, 10)
+                Text("2. Scroll down to 'Security'")
+                Text("3. Look for a message saying: System software from \"\(appName)\" was blocked from loading.")
+                Text("4. Click on 'Allow' next to that message")
+                Text("5. Authorize with your system password, or Touch ID")
+            }
+        }
+    }
+}
 extension Color {
     static let appBackgroundColor = Color("AppBackgroundColor")
 }
