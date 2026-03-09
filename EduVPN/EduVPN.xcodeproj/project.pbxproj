@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6F192C1E2F5EC3AC00C693A3 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
+		6F192FCF2F5EC89A00C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 6F192D592F5EC4F500C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension */; };
 		6F3286642F4C453B00A1139E /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
 		6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */; };
@@ -22,7 +24,6 @@
 		6FBA09DA2D96750D00A46C53 /* TunnelExtension-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FBA09DB2D96750D00A46C53 /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC5C4F02F46C15E00775A51 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
-		6FC5C4FA2F46C15E00775A51 /* TunnelExtension.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 6FC5C4EF2F46C15E00775A51 /* TunnelExtension.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1B12D48CF8E006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
@@ -189,7 +190,7 @@
 			dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)";
 			dstSubfolderSpec = 16;
 			files = (
-				6FC5C4FA2F46C15E00775A51 /* TunnelExtension.systemextension in Embed System Extensions */,
+				6F192FCF2F5EC89A00C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension in Embed System Extensions */,
 			);
 			name = "Embed System Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -209,6 +210,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6F192D592F5EC4F500C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension */ = {isa = PBXFileReference; lastKnownFileType = text; path = "$(APP_ID_DEV_ID).TunnelExtension.systemextension"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "EduVPN-iOS.xcconfig"; path = "xcconfig/EduVPN-iOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "EduVPN-macOS.xcconfig"; path = "xcconfig/EduVPN-macOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "GovVPN-iOS.xcconfig"; path = "xcconfig/GovVPN-iOS.xcconfig"; sourceTree = "<group>"; };
@@ -318,31 +320,6 @@
 			path = EduVPN;
 			sourceTree = "<group>";
 		};
-		6FC5C4992F46BFEE00775A51 /* EduVPN-macOS-Dev-ID */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "EduVPN-macOS-Dev-ID";
-			sourceTree = "<group>";
-		};
-		6FC5C4AC2F46C07600775A51 /* EduVPN-macOS-Dev-ID */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "EduVPN-macOS-Dev-ID";
-			sourceTree = "<group>";
-		};
-		6FC5C4C02F46C11400775A51 /* TunnelSystemExtension-macOS */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "TunnelSystemExtension-macOS";
-			sourceTree = "<group>";
-		};
-		6FC5C4D92F46C14200775A51 /* TunnelSystemExtension-macOS-Dev-ID */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "TunnelSystemExtension-macOS-Dev-ID";
-			sourceTree = "<group>";
-		};
-		6FC5C4F12F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "TunnelExtension-macOS-Dev-ID";
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -363,6 +340,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6F192C1E2F5EC3AC00C693A3 /* WireGuardKit in Frameworks */,
 				6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */,
 				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
@@ -425,6 +403,7 @@
 		6FC1A4F42D421C59005DF64E = {
 			isa = PBXGroup;
 			children = (
+				6F192D592F5EC4F500C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension */,
 				6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */,
 				6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */,
 				6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */,
@@ -434,11 +413,6 @@
 				6FC1A4FF2D421C59005DF64E /* EduVPN */,
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
-				6FC5C4992F46BFEE00775A51 /* EduVPN-macOS-Dev-ID */,
-				6FC5C4AC2F46C07600775A51 /* EduVPN-macOS-Dev-ID */,
-				6FC5C4C02F46C11400775A51 /* TunnelSystemExtension-macOS */,
-				6FC5C4D92F46C14200775A51 /* TunnelSystemExtension-macOS-Dev-ID */,
-				6FC5C4F12F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */,
 				6FC8D1AF2D48CF8E006107CF /* Frameworks */,
 				6FC1A4FE2D421C59005DF64E /* Products */,
 			);
