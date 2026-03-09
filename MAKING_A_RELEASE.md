@@ -18,7 +18,9 @@ While building for archiving in Xcode, in case there are errors about duplicate 
 [Duplicate symbols while building](https://codeberg.org/eduVPN/apple/src/branch/master/README.md#duplicate-symbols-while-building)
 in the README.
 
-### Build Let's Connect for macOS
+### Building for App Store release
+
+#### Build Let's Connect for macOS
 
 ~~~
 cp EduVPN/xcconfig/LetsConnect-macOS.xcconfig.release EduVPN/xcconfig/LetsConnect-macOS.xcconfig
@@ -29,8 +31,7 @@ In Xcode:
   - Choose the _LetsConnect-macOS_ scheme
   - _Product_ > _Archive_
 
-
-### Build Let's Connect for iOS
+#### Build Let's Connect for iOS
 
 ~~~
 cp EduVPN/xcconfig/LetsConnect-iOS.xcconfig.release EduVPN/xcconfig/LetsConnect-iOS.xcconfig
@@ -41,7 +42,7 @@ In Xcode:
   - Choose the _LetsConnect-iOS_ scheme
   - _Product_ > _Archive_
 
-### Build eduVPN for macOS
+#### Build eduVPN for macOS
 
 ~~~
 cp EduVPN/xcconfig/EduVPN-macOS.xcconfig.release EduVPN/xcconfig/EduVPN-macOS.xcconfig
@@ -53,7 +54,7 @@ In Xcode:
   - _Product_ > _Archive_
 
 
-### Build eduVPN for iOS
+#### Build eduVPN for iOS
 
 ~~~
 cp EduVPN/xcconfig/EduVPN-iOS.xcconfig.release EduVPN/xcconfig/EduVPN-iOS.xcconfig
@@ -65,7 +66,7 @@ In Xcode:
   - _Product_ > _Archive_
 
 
-### Build govVPN for macOS
+#### Build govVPN for macOS
 
 ~~~
 cp EduVPN/xcconfig/GovVPN-macOS.xcconfig.release EduVPN/xcconfig/GovVPN-macOS.xcconfig
@@ -88,4 +89,147 @@ In Xcode:
   - Choose the _GovVPN-iOS_ scheme
   - _Product_ > _Archive_
 
+
+### Building for Developer ID release
+
+#### Build Let's Connect for macOS (Developer ID)
+
+~~~
+cp EduVPN/xcconfig/LetsConnect-macOS.xcconfig.release EduVPN/xcconfig/LetsConnect-macOS.xcconfig
+open EduVPN/EduVPN.xcodeproj/
+~~~
+
+In Xcode (assuming Xcode 26):
+  - Go to: View > Navigators > Project (if this has no visible effect, that's fine, you might already in the correct tab)
+  - Select the EduVPN project in the top of the list on the left pane
+  - Set the app's provisioning profile
+      - Under `TARGETS` in the editor pane, select _EduVPN-macOS-Dev-ID_
+      - Go to the _Signing and Capabilities_ tab
+      - Select the _LetsConnect-Release_ configuration under _Signing and Capabilities_
+      - Ensure _Automaticaly manage signing_ is unchecked
+      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *App's Provisioning Profile* downloaded from the Apple Developer portal. Subsequently, you can select this profile from the dropdown menu without having to import it again.
+  - Set the tunnel's provisioning profile
+      - Under `TARGETS` in the editor pane, select _TunnelExtension-macOS-Dev-ID_
+      - Go to the _Signing and Capabilities_ tab
+      - Select the _LetsConnect-Release_ configuration under _Signing and Capabilities_
+      - Ensure _Automaticaly manage signing_ is unchecked
+      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *Tunnel's Provisioning Profile* downloaded from the Apple Developer portal. Subsequently, you can select this profile from the dropdown menu without having to import it again.
+  - Choose the _LetsConnect-macOS-Dev-ID_ scheme at the top
+  - _Product_ > _Archive_
+  - In the Organizer window that shows the archives, select the just built _LetsConnect-macOS-Dev-ID_ archive, click on _Distribute App_
+  - Select _Custom_, then click on _Next_
+  - Select _Direct Distribution_, then click on _Next_
+  - Select _Upload_, then click on _Next_
+  - Select the provisioning profiles for the app and the tunnel, then click on _Next_
+  - Click on _Upload_
+  - Once uploaded, Xcode shall say "Uploaded"
+  - You can click on _Close_
+  - Once notarization is complete (it can take a few minutes), the status in the Organizer window will change to _Ready to distribute_. Hover the mouse on the status, and an _Export App_ button will become visible.
+  - Click on _Export App_ and save it somewhere.
+
+Xcode doesn't provide any UI to create and notarize the app installer, so we'll use a script.
+
+In Terminal / iTerm:
+  - `cd` to the root of the repo
+  - Run: 
+    ```
+    cp Scripts/create_developer_id_installer_config_release Scripts/create_developer_id_installer_config
+    ./Scripts/create_developer_id_installer.sh -n letsconnect -u <AppleDev_user> -p <app_specific_password> <exported_notarized_app>
+    ```
+  - You will need to authorize usage of your private key for signing while the script runs
+  - The installer package will be written to the current directory
+
+#### Build eduVPN for macOS (Developer ID)
+
+~~~
+cp EduVPN/xcconfig/eduVPN-macOS.xcconfig.release EduVPN/xcconfig/eduVPN-macOS.xcconfig
+open EduVPN/EduVPN.xcodeproj/
+~~~
+
+In Xcode (assuming Xcode 26):
+  - Go to: View > Navigators > Project (if this has no visible effect, that's fine, you might already in the correct tab)
+  - Select the EduVPN project in the top of the list on the left pane
+  - Set the app's provisioning profile
+      - Under `TARGETS` in the editor pane, select _EduVPN-macOS-Dev-ID_
+      - Go to the _Signing and Capabilities_ tab
+      - Select the _eduVPN-Release_ configuration under _Signing and Capabilities_
+      - Ensure _Automaticaly manage signing_ is unchecked
+      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *App's Provisioning Profile* downloaded from the Apple Developer portal. Subsequently, you can select this profile from the dropdown menu without having to import it again.
+  - Set the tunnel's provisioning profile
+      - Under `TARGETS` in the editor pane, select _TunnelExtension-macOS-Dev-ID_
+      - Go to the _Signing and Capabilities_ tab
+      - Select the _eduVPN-Release_ configuration under _Signing and Capabilities_
+      - Ensure _Automaticaly manage signing_ is unchecked
+      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *Tunnel's Provisioning Profile* downloaded from the Apple Developer portal. Subsequently, you can select this profile from the dropdown menu without having to import it again.
+  - Choose the eduVPN-macOS-Dev-ID_ scheme at the top
+  - _Product_ > _Archive_
+  - In the Organizer window that shows the archives, select the just built _eduVPN-macOS-Dev-ID_ archive, click on _Distribute App_
+  - Select _Custom_, then click on _Next_
+  - Select _Direct Distribution_, then click on _Next_
+  - Select _Upload_, then click on _Next_. This will upload the build to Apple for notarizing the app.
+  - Select the provisioning profiles for the app and the tunnel, then click on _Next_
+  - Click on _Upload_
+  - Once uploaded, Xcode shall say "Uploaded"
+  - You can click on _Close_
+  - Once notarization is complete (it can take a few minutes), the status in the Organizer window will change to _Ready to distribute_. Hover the mouse on the status, and an _Export App_ button will become visible.
+  - Click on _Export App_ and save it somewhere.
+
+Xcode doesn't provide any UI to create and notarize the app installer, so we'll use a script.
+
+In Terminal / iTerm:
+  - `cd` to the root of the repo
+  - Run:
+    ```
+    cp Scripts/create_developer_id_installer_config_release Scripts/create_developer_id_installer_config
+    ./Scripts/create_developer_id_installer.sh -n eduvpn -u <AppleDev_user> -p <app_specific_password> <exported_notarized_app>
+    ```
+  - You will need to authorize usage of your private key for signing while the script runs
+  - The installer package will be written to the current directory
+
+#### Build govVPN for macOS (Developer ID)
+
+~~~
+cp EduVPN/xcconfig/govVPN-macOS.xcconfig.release EduVPN/xcconfig/govVPN-macOS.xcconfig
+open EduVPN/EduVPN.xcodeproj/
+~~~
+
+In Xcode (assuming Xcode 26):
+  - Go to: View > Navigators > Project (if this has no visible effect, that's fine, you might already in the correct tab)
+  - Select the EduVPN project in the top of the list on the left pane
+  - Set the app's provisioning profile
+      - Under `TARGETS` in the editor pane, select _EduVPN-macOS-Dev-ID_
+      - Go to the _Signing and Capabilities_ tab
+      - Select the _govVPN-Release_ configuration under _Signing and Capabilities_
+      - Ensure _Automaticaly manage signing_ is unchecked
+      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *App's Provisioning Profile* downloaded from the Apple Developer portal. Subsequently, you can select this profile from the dropdown menu without having to import it again.
+  - Set the tunnel's provisioning profile
+      - Under `TARGETS` in the editor pane, select _TunnelExtension-macOS-Dev-ID_
+      - Go to the _Signing and Capabilities_ tab
+      - Select the _govVPN-Release_ configuration under _Signing and Capabilities_
+      - Ensure _Automaticaly manage signing_ is unchecked
+      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *Tunnel's Provisioning Profile* downloaded from the Apple Developer portal. Subsequently, you can select this profile from the dropdown menu without having to import it again.
+  - Choose the govVPN-macOS-Dev-ID_ scheme at the top
+  - _Product_ > _Archive_
+  - In the Organizer window that shows the archives, select the just built _govVPN-macOS-Dev-ID_ archive, click on _Distribute App_
+  - Select _Custom_, then click on _Next_
+  - Select _Direct Distribution_, then click on _Next_
+  - Select _Upload_, then click on _Next_. This will upload the build to Apple for notarizing the app.
+  - Select the provisioning profiles for the app and the tunnel, then click on _Next_
+  - Click on _Upload_
+  - Once uploaded, Xcode shall say "Uploaded"
+  - You can click on _Close_
+  - Once notarization is complete (it can take a few minutes), the status in the Organizer window will change to _Ready to distribute_. Hover the mouse on the status, and an _Export App_ button will become visible.
+  - Click on _Export App_ and save it somewhere.
+
+Xcode doesn't provide any UI to create and notarize the app installer, so we'll use a script.
+
+In Terminal / iTerm:
+  - `cd` to the root of the repo
+  - Run:
+    ```
+    cp Scripts/create_developer_id_installer_config_release Scripts/create_developer_id_installer_config
+    ./Scripts/create_developer_id_installer.sh -n govvpn -u <AppleDev_user> -p <app_specific_password> <exported_notarized_app>
+    ```
+  - You will need to authorize usage of your private key for signing while the script runs
+  - The installer package will be written to the current directory
 
