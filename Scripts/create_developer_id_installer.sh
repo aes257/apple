@@ -17,7 +17,7 @@
 #   ./Scripts/create_eduvpn_installer_macos.sh -n govvpn -u <apple-id> -p <password> <path_to_notarized_app.app>
 
 
-usage() { echo "Usage: $0 -n <eduvpn|letsconnect> -u <apple-id> -p <apple-id-password> <path_to_notarized_app.app>" 1>&2; exit 1; }
+usage() { echo "Usage: $0 -n <eduvpn|letsconnect|govvpn> -u <apple-id> -p <apple-id-password> <path_to_notarized_app.app>" 1>&2; exit 1; }
 
 SIGNING_INPUTS_FILE="Scripts/create_developer_id_installer_config"
 if [ -f "${SIGNING_INPUTS_FILE}" ]; then
