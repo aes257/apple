@@ -2,6 +2,21 @@
     "language": "nl",
     "messages": [
         {
+            "id": "IP network does not contain incremented IP: {Ret}",
+            "message": "IP network does not contain incremented IP: {Ret}",
+            "translation": "",
+            "placeholders": [
+                {
+                    "id": "Ret",
+                    "string": "%[1]v",
+                    "type": "net.IP",
+                    "underlyingType": "[]byte",
+                    "argNum": 1,
+                    "expr": "ret"
+                }
+            ]
+        },
+        {
             "id": "Failed to add an institute access server with URL: '{Identifier}'",
             "message": "Failed to add an institute access server with URL: '{Identifier}'",
             "translation": "Het is mislukt om een institute access server toe te voegen met URL: '{Identifier}'",
@@ -62,64 +77,19 @@
             ]
         },
         {
-            "id": "The client tried to autoconnect to the VPN server: '{Identifier}', but you need to authorize again. Please manually connect again.",
-            "message": "The client tried to autoconnect to the VPN server: '{Identifier}', but you need to authorize again. Please manually connect again.",
-            "translation": "De client wilde automatisch verbinden met de VPN server: '{Identifier}', maar er is geen geldige authorizatie. Verbind handmatig nog een keer.",
-            "placeholders": [
-                {
-                    "id": "Identifier",
-                    "string": "%[1]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 1,
-                    "expr": "identifier"
-                }
-            ]
+            "id": "The client tried to autoconnect to the server, but the operation failed to complete",
+            "message": "The client tried to autoconnect to the server, but the operation failed to complete",
+            "translation": ""
         },
         {
-            "id": "The client tried to autoconnect to the VPN server: '{Identifier}', but the operation failed to complete",
-            "message": "The client tried to autoconnect to the VPN server: '{Identifier}', but the operation failed to complete",
-            "translation": "De client wilde automatisch verbinden met de VPN server: '{Identifier}', maar het was mislukt",
-            "placeholders": [
-                {
-                    "id": "Identifier",
-                    "string": "%[1]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 1,
-                    "expr": "identifier"
-                }
-            ]
+            "id": "Failed to connect to server",
+            "message": "Failed to connect to server",
+            "translation": ""
         },
         {
-            "id": "Failed to connect to server: '{Identifier}'",
-            "message": "Failed to connect to server: '{Identifier}'",
-            "translation": "Het is mislukt om te verbinden met server: '{Identifier}'",
-            "placeholders": [
-                {
-                    "id": "Identifier",
-                    "string": "%[1]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 1,
-                    "expr": "identifier"
-                }
-            ]
-        },
-        {
-            "id": "Failed to obtain a VPN configuration for server: '{Identifier}'",
-            "message": "Failed to obtain a VPN configuration for server: '{Identifier}'",
-            "translation": "Het is mislukt om een VPN configuratie op te halen voor server: '{Identifier}'",
-            "placeholders": [
-                {
-                    "id": "Identifier",
-                    "string": "%[1]s",
-                    "type": "string",
-                    "underlyingType": "string",
-                    "argNum": 1,
-                    "expr": "identifier"
-                }
-            ]
+            "id": "Failed to obtain a VPN configuration for the server",
+            "message": "Failed to obtain a VPN configuration for the server",
+            "translation": ""
         },
         {
             "id": "Failed to obtain the list of organizations",

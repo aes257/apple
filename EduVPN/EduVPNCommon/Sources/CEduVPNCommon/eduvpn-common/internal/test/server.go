@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
+	"codeberg.org/eduVPN/eduvpn-common/internal/httpwrap"
 )
 
 // Server wraps a HTTP test server
@@ -62,7 +62,6 @@ func (hp *HandlerPath) HandlerFunc() func(http.ResponseWriter, *http.Request) {
 func NewServerWithHandles(hps []HandlerPath, listener net.Listener) *Server {
 	mux := http.NewServeMux()
 	for _, hp := range hps {
-		hp := hp
 		if hp.ResponseCode == 0 {
 			hp.ResponseCode = 200
 		}
@@ -72,7 +71,7 @@ func NewServerWithHandles(hps []HandlerPath, listener net.Listener) *Server {
 }
 
 // Client returns a test client that trusts the HTTPS certificates
-func (srv *Server) Client() (*httpw.Client, error) {
+func (srv *Server) Client() (*httpwrap.Client, error) {
 	// Get the certs from the test server
 	certs := x509.NewCertPool()
 	for _, c := range srv.TLS.Certificates {
@@ -92,6 +91,6 @@ func (srv *Server) Client() (*httpw.Client, error) {
 		},
 	}
 	// Override the client such that it only trusts the test server cert
-	httpC := httpw.NewClient(client)
+	httpC := httpwrap.NewClient(client)
 	return httpC, nil
 }

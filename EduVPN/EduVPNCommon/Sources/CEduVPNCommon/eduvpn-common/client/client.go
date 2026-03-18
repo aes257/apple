@@ -12,17 +12,17 @@ import (
 	"time"
 
 	"codeberg.org/eduVPN/eduvpn-common/i18n/err"
-	"codeberg.org/eduVPN/eduvpn-common/internal/api"
 	"codeberg.org/eduVPN/eduvpn-common/internal/config"
 	"codeberg.org/eduVPN/eduvpn-common/internal/discovery"
+	"codeberg.org/eduVPN/eduvpn-common/internal/eduvpnapi"
 	"codeberg.org/eduVPN/eduvpn-common/internal/failover"
 	"codeberg.org/eduVPN/eduvpn-common/internal/fsm"
-	"codeberg.org/eduVPN/eduvpn-common/internal/http"
-	"codeberg.org/eduVPN/eduvpn-common/internal/log"
+	"codeberg.org/eduVPN/eduvpn-common/internal/httpwrap"
+	"codeberg.org/eduVPN/eduvpn-common/internal/loglevel"
 	"codeberg.org/eduVPN/eduvpn-common/internal/server"
 	"codeberg.org/eduVPN/eduvpn-common/types/cookie"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
-	"github.com/jwijenbergh/eduoauth-go"
+	"codeberg.org/jwijenbergh/eduoauth-go/v2"
 )
 
 // CalculateGateway takes a CIDR encoded subnet `cidr` and returns the gateway and an error
@@ -50,6 +50,17 @@ func CalculateGateway(cidr string) (string, error) {
 	return ret.String(), nil
 }
 
+// Logger is used by Client to control its logging. Client uses slog for all
+// logging which can be configured by implementations of this interface.
+type Logger interface {
+	// Init initializes the logging through slog. The given directory can
+	// be used to store the log files.
+	Init(dir string) (*slog.Logger, error)
+	// Close is called after logging has ended and should release all
+	// resources from Init.
+	Close() error
+}
+
 // Client is the main struct for the VPN client.
 type Client struct {
 	// The name of the client
@@ -70,8 +81,8 @@ type Client struct {
 	// tokenCacher
 	tokCacher TokenCacher
 
-	// logr is the log file rotater
-	logr *log.FileRotater
+	// logr is the logger
+	logr Logger
 
 	// cfg is the config
 	cfg *config.Config
@@ -137,10 +148,10 @@ func (c *Client) goTransition(id fsm.StateID) error {
 //   - name: the name of the client
 //   - directory: the directory where the config files are stored. Absolute or relative
 //   - stateCallback: the callback function for the FSM that takes two states (old and new) and the data as an interface
-//   - debug: whether or not we want to enable debugging
+//   - logger: the logger interface to use, if nil the default logger is used which logs to files in directory
 //
 // It returns an error if initialization failed, for example when discovery cannot be obtained and when there are no servers.
-func New(name string, version string, directory string, stateCallback func(FSMStateID, FSMStateID, any) bool) (c *Client, err error) {
+func New(name string, version string, directory string, stateCallback func(FSMStateID, FSMStateID, any) bool, logger Logger) (c *Client, err error) {
 	// We create the client by filling fields one by one
 	c = &Client{}
 
@@ -152,17 +163,22 @@ func New(name string, version string, directory string, stateCallback func(FSMSt
 		return nil, i18nerr.NewInternalf("The client registered with an invalid version: '%v'", version)
 	}
 
-	logr, err := log.Init(slog.LevelDebug, directory)
+	// Initialize provided logger or use default
+	if logger == nil {
+		logger = &loglevel.Logger{}
+	}
+	c.logr = logger
+	slogger, err := c.logr.Init(directory)
 	if err != nil {
 		return nil, i18nerr.WrapInternalf(err, "The log file with directory: '%s' failed to initialize", directory)
 	}
-	c.logr = logr
+	slog.SetDefault(slogger)
 
 	// set client name
 	c.Name = name
 
 	// register HTTP agent
-	http.RegisterAgent(userAgentName(name), version)
+	httpwrap.RegisterAgent(userAgentName(name), version)
 
 	// Initialize the FSM
 	c.FSM = newFSM(stateCallback)
@@ -382,7 +398,7 @@ func (c *Client) AddServer(ck *cookie.Cookie, identifier string, _type srvtypes.
 	}
 	if _type != srvtypes.TypeSecureInternet {
 		// Convert to an identifier
-		identifier, err = http.EnsureValidURL(identifier, true)
+		identifier, err = httpwrap.EnsureValidURL(identifier, true)
 		if err != nil {
 			return i18nerr.WrapInternalf(err, "failed to convert identifier: %v", identifier)
 		}
@@ -416,7 +432,7 @@ func (c *Client) convertIdentifier(identifier string, t srvtypes.Type) (string, 
 		return identifier, nil
 	}
 	// Convert to an identifier, this also converts the scheme to HTTPS
-	identifier, err := http.EnsureValidURL(identifier, true)
+	identifier, err := httpwrap.EnsureValidURL(identifier, true)
 	if err != nil {
 		return "", i18nerr.Wrapf(err, "The input: '%s' is not a valid URL", identifier)
 	}
@@ -495,17 +511,17 @@ func (c *Client) GetConfig(ck *cookie.Cookie, identifier string, _type srvtypes.
 	}
 	if err != nil {
 		if startup {
-			if errors.Is(err, api.ErrAuthorizeDisabled) {
-				return nil, i18nerr.Newf("The client tried to autoconnect to the VPN server: '%s', but you need to authorize again. Please manually connect again.", identifier)
+			if errors.Is(err, eduvpnapi.ErrAuthorizeDisabled) {
+				return nil, i18nerr.New("The client tried to autoconnect to the server, but you need to authorize again. Please manually connect again.")
 			}
-			return nil, i18nerr.Wrapf(err, "The client tried to autoconnect to the VPN server: '%s', but the operation failed to complete", identifier)
+			return nil, i18nerr.Wrap(err, "The client tried to autoconnect to the server, but the operation failed to complete")
 		}
-		return nil, i18nerr.Wrapf(err, "Failed to connect to server: '%s'", identifier)
+		return nil, i18nerr.Wrap(err, "Failed to connect to server")
 	}
 
 	cfg, err = c.Servers.ConnectWithCallbacks(ck.Context(), srv, pTCP)
 	if err != nil {
-		return nil, i18nerr.Wrapf(err, "Failed to obtain a VPN configuration for server: '%s'", identifier)
+		return nil, i18nerr.Wrap(err, "Failed to obtain a VPN configuration for the server")
 	}
 	return cfg, nil
 }

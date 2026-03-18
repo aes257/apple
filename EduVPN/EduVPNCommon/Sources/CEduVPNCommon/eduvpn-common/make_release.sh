@@ -2,7 +2,7 @@
 
 # This script was adapted from fkooman: https://git.sr.ht/~fkooman/vpn-daemon/tree/main/item/make_release.sh. Thanks!
 #
-# Make a release of the version specified in internal/version/version.go and automatically release the artifacts
+# Make a release of the version specified in internal/commonver/commonver.go and automatically release the artifacts
 #
 
 # Fail if error
@@ -11,7 +11,7 @@ set -e
 echo "building $(git log -n 1 | head -n 1)"
 BRANCH="main"
 PROJECT_NAME=$(basename "${PWD}")
-PROJECT_VERSION=$(grep -o 'const Version = "[^"]*' internal/version/version.go | cut -d '"' -f 2)
+PROJECT_VERSION=$(grep -o 'const Version = "[^"]*' internal/commonver/commonver.go | cut -d '"' -f 2)
 PRERELEASE=false
 
 while [[ "$#" -gt 0 ]]; do
@@ -68,15 +68,6 @@ git archive --prefix "${PROJECT_NAME}-${PROJECT_VERSION}/" "${BRANCH}" | tar -xf
 # so we have a self contained source archive.
 cd "${PROJECT_NAME}-${PROJECT_VERSION}"
 go mod vendor
-
-# Get discovery files and verify signature
-echo "getting and verifying discovery files..."
-wget -q https://disco.eduvpn.org/v2/organization_list.json -O internal/discovery/organization_list.json
-wget -q https://disco.eduvpn.org/v2/organization_list.json.minisig -O internal/discovery/organization_list.json.minisig
-minisign -Vm "internal/discovery/organization_list.json" -P RWRtBSX1alxyGX+Xn3LuZnWUT0w//B6EmTJvgaAxBMYzlQeI+jdrO6KF || minisign -Vm "internal/discovery/organization_list.json" -P RWQKqtqvd0R7rUDp0rWzbtYPA3towPWcLDCl7eY9pBMMI/ohCmrS0WiM
-wget -q https://disco.eduvpn.org/v2/server_list.json -O internal/discovery/server_list.json
-wget -q https://disco.eduvpn.org/v2/server_list.json.minisig -O internal/discovery/server_list.json.minisig
-minisign -Vm "internal/discovery/server_list.json" -P RWRtBSX1alxyGX+Xn3LuZnWUT0w//B6EmTJvgaAxBMYzlQeI+jdrO6KF || minisign -Vm "internal/discovery/server_list.json" -P RWQKqtqvd0R7rUDp0rWzbtYPA3towPWcLDCl7eY9pBMMI/ohCmrS0WiM
 cd ..
 tar -cJf "${RELEASE_DIR}/${PROJECT_NAME}-${PROJECT_VERSION}.tar.xz" "${PROJECT_NAME}-${PROJECT_VERSION}"
 rm -rf "${PROJECT_NAME}-${PROJECT_VERSION}"

@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := pack
 .PHONY: install-lib pack test clean lint fmt
 
-VERSION := $(shell grep -o 'const Version = "[^"]*' ../../internal/version/version.go | cut -d '"' -f 2)
+VERSION := $(shell grep -o 'const Version = "[^"]*' ../../internal/commonver/commonver.go | cut -d '"' -f 2)
 
 install-lib:
 	rm -rf eduvpn_common/lib/*

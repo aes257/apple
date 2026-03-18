@@ -2,7 +2,7 @@
 .PHONY: build docs fmt lint cli test clean coverage sloc
 
 
-VERSION := $(shell grep -o 'const Version = "[^"]*' internal/version/version.go | cut -d '"' -f 2)
+VERSION := $(shell grep -o 'const Version = "[^"]*' internal/commonver/commonver.go | cut -d '"' -f 2)
 
 
 build:

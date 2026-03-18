@@ -12,7 +12,7 @@ import (
 	"codeberg.org/eduVPN/proxyguard"
 
 	"codeberg.org/eduVPN/eduvpn-common/i18n/err"
-	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
+	"codeberg.org/eduVPN/eduvpn-common/internal/httpwrap"
 )
 
 // Logger is defined here such that we can update the proxyguard logger
@@ -43,7 +43,7 @@ func NewProxyguard(ctx context.Context, lp int, tcpsp int, peer string, setupSoc
 			ListenPort:    lp,
 			TCPSourcePort: tcpsp,
 			SetupSocket:   setupSocket,
-			UserAgent:     httpw.UserAgent,
+			UserAgent:     httpwrap.UserAgent,
 		},
 		resChan: make(chan struct{}),
 	}

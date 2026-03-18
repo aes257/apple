@@ -56,8 +56,8 @@ func levenshtein(os, ot string) int {
 // for these a score of -1 returned
 // for all others it is the normal levenshtein distance
 func adjusted(substr, full string) int {
-	sSub := strings.Split(substr, " ")
-	for _, vSub := range sSub {
+	sSub := strings.SplitSeq(substr, " ")
+	for vSub := range sSub {
 		if !strings.Contains(full, vSub) {
 			return -1
 		}

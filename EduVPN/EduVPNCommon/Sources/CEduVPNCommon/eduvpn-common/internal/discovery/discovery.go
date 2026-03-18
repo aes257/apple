@@ -11,14 +11,23 @@ import (
 	"sync"
 	"time"
 
-	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
+	"codeberg.org/eduVPN/eduvpn-common/internal/httpwrap"
 	"codeberg.org/eduVPN/eduvpn-common/internal/levenshtein"
 	"codeberg.org/eduVPN/eduvpn-common/internal/verify"
 	discotypes "codeberg.org/eduVPN/eduvpn-common/types/discovery"
+
+	_ "embed"
 )
 
-// HasCache denotes whether or not we have an embedded cache available
-var HasCache bool
+// eServers are the embedded server list
+//
+//go:embed server_list.json
+var eServers []byte
+
+// eOrganizations are the embedded organizations
+//
+//go:embed organization_list.json
+var eOrganizations []byte
 
 // Organizations are the list of organizations from https://disco.eduvpn.org/v2/organization_list.json
 type Organizations struct {
@@ -87,7 +96,7 @@ type Discovery struct {
 	// mu is the read write mutex that protects the struct from concurrent access
 	mu sync.RWMutex
 	// The httpClient for sending HTTP requests
-	httpClient *httpw.Client
+	httpClient *httpwrap.Client
 
 	// Organizations represents the organizations that are returned by the discovery server
 	OrganizationList Organizations `json:"organizations"`
@@ -105,21 +114,21 @@ func (discovery *Discovery) file(ctx context.Context, jsonFile string, previousV
 	var newUpdate time.Time
 	// No HTTP client present, create one
 	if discovery.httpClient == nil {
-		discovery.httpClient = httpw.NewClient(nil)
+		discovery.httpClient = httpwrap.NewClient(nil)
 	}
 
 	// Get json data
-	jsonURL, err := httpw.JoinURLPath(DiscoURL, jsonFile)
+	jsonURL, err := httpwrap.JoinURLPath(DiscoURL, jsonFile)
 	if err != nil {
 		return newUpdate, err
 	}
 
-	var opts *httpw.OptionalParams
+	var opts *httpwrap.OptionalParams
 	if !last.IsZero() {
 		header := http.Header{
 			"If-Modified-Since": []string{last.Format(http.TimeFormat)},
 		}
-		opts = &httpw.OptionalParams{
+		opts = &httpwrap.OptionalParams{
 			Headers: header,
 		}
 	}
@@ -143,7 +152,7 @@ func (discovery *Discovery) file(ctx context.Context, jsonFile string, previousV
 
 	// Get signature
 	sigFile := jsonFile + ".minisig"
-	sigURL, err := httpw.JoinURLPath(DiscoURL, sigFile)
+	sigURL, err := httpwrap.JoinURLPath(DiscoURL, sigFile)
 	if err != nil {
 		return newUpdate, err
 	}
@@ -169,7 +178,7 @@ func (discovery *Discovery) file(ctx context.Context, jsonFile string, previousV
 
 	// Parse JSON to extract version and list
 	if err = json.Unmarshal(body, structure); err != nil {
-		return newUpdate, fmt.Errorf("failed parsing discovery file: '%s' from the server with error: %w", jsonFile, err)
+		return newUpdate, fmt.Errorf("failed parsing discovery file: '%s' from the server with error: %w and body: %s", jsonFile, err, string(body))
 	}
 
 	return newUpdate, nil
@@ -334,7 +343,7 @@ func (discovery *Discovery) Organizations(ctx context.Context, cache bool) (*Org
 	var jsonDecode Organizations
 	update, err := discovery.file(ctx, file, discovery.OrganizationList.Version, discovery.OrganizationList.UpdateHeader, &jsonDecode)
 	if err != nil {
-		statErr := &httpw.StatusError{}
+		statErr := &httpwrap.StatusError{}
 		if errors.As(err, &statErr) {
 			if statErr.Status != 304 {
 				slog.Warn("failed to get fresh organization", "error", err)
@@ -383,7 +392,7 @@ func (discovery *Discovery) Servers(ctx context.Context, cache bool) (*Servers, 
 	var jsonDecode Servers
 	update, err := discovery.file(ctx, file, discovery.ServerList.Version, discovery.ServerList.UpdateHeader, &jsonDecode)
 	if err != nil {
-		statErr := &httpw.StatusError{}
+		statErr := &httpwrap.StatusError{}
 		if errors.As(err, &statErr) {
 			if statErr.Status != 304 {
 				slog.Warn("failed to get fresh servers", "error", err)
@@ -426,10 +435,6 @@ func (discovery *Discovery) UpdateOrganizations(other Organizations) {
 
 // Fill makes sure that the cache is filled with the embedded discovery
 func (discovery *Discovery) Fill() error {
-	if !HasCache {
-		return nil
-	}
-
 	discovery.mu.Lock()
 	defer discovery.mu.Unlock()
 

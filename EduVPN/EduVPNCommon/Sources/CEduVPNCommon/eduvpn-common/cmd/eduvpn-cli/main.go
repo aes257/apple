@@ -11,7 +11,7 @@ import (
 
 	"codeberg.org/eduVPN/eduvpn-common/client"
 	"codeberg.org/eduVPN/eduvpn-common/i18n"
-	"codeberg.org/eduVPN/eduvpn-common/internal/version"
+	"codeberg.org/eduVPN/eduvpn-common/internal/commonver"
 	"codeberg.org/eduVPN/eduvpn-common/types/cookie"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
 
@@ -35,17 +35,17 @@ func openBrowser(data any) {
 
 func getProfileInteractive(profiles *srvtypes.Profiles, data any) (string, error) {
 	fmt.Printf("Multiple VPN profiles found. Please select a profile by entering e.g. 1")
-	ps := ""
+	var ps strings.Builder
 	var options []string
 	i := 0
 	for k, v := range profiles.Map {
-		ps += fmt.Sprintf("\n%d - %s", i+1, i18n.GetLanguageMatched(v.DisplayName, "en"))
+		fmt.Fprintf(&ps, "\n%d - %s", i+1, i18n.GetLanguageMatched(v.DisplayName, "en"))
 		options = append(options, k)
 		i++
 	}
 
 	// Show the profiles
-	fmt.Println(ps)
+	fmt.Println(ps.String())
 
 	var idx int
 	if _, err := fmt.Scanf("%d", &idx); err != nil || idx <= 0 ||
@@ -148,12 +148,13 @@ func printConfig(url string, cc string, srvType srvtypes.Type, prof string) erro
 	defer os.RemoveAll(dir) //nolint:errcheck
 	c, err = client.New(
 		"org.eduvpn.app.linux",
-		fmt.Sprintf("%s-cli", version.Version),
+		fmt.Sprintf("%s-cli", commonver.Version),
 		dir,
 		func(oldState client.FSMStateID, newState client.FSMStateID, data any) bool {
 			stateCallback(oldState, newState, data, prof, dir)
 			return true
 		},
+		nil,
 	)
 	if err != nil {
 		return err

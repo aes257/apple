@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"codeberg.org/eduVPN/eduvpn-common/internal/api"
 	"codeberg.org/eduVPN/eduvpn-common/internal/config/v2"
 	"codeberg.org/eduVPN/eduvpn-common/internal/discovery"
+	"codeberg.org/eduVPN/eduvpn-common/internal/eduvpnapi"
 	"codeberg.org/eduVPN/eduvpn-common/types/server"
-	"github.com/jwijenbergh/eduoauth-go"
+	"codeberg.org/jwijenbergh/eduoauth-go/v2"
 )
 
 // ReplaceWAYF replaces an authorization template containing of @RETURN_TO@ and @ORG_ID@ with the authorization URL and the organization ID
@@ -54,7 +54,7 @@ func (s *Servers) AddSecure(ctx context.Context, disco *discovery.Discovery, org
 		return err
 	}
 
-	sd := api.ServerData{
+	sd := eduvpnapi.ServerData{
 		ID:         dorg.OrgID,
 		Type:       server.TypeSecureInternet,
 		BaseWK:     dsrv.BaseURL,
@@ -92,7 +92,7 @@ func (s *Servers) AddSecure(ctx context.Context, disco *discovery.Discovery, org
 	}
 
 	// Authorize by creating the API object
-	_, err = api.NewAPI(ctx, s.clientID, sd, s.cb, nil)
+	_, err = eduvpnapi.NewAPI(ctx, s.clientID, sd, s.cb, nil)
 	if err != nil {
 		// authorization has failed, remove the server again
 		rerr := s.config.RemoveServer(orgID, server.TypeSecureInternet)
@@ -126,7 +126,7 @@ func (s *Servers) GetSecure(ctx context.Context, orgID string, disco *discovery.
 		return nil, err
 	}
 
-	sd := api.ServerData{
+	sd := eduvpnapi.ServerData{
 		ID:         dorg.OrgID,
 		Type:       server.TypeSecureInternet,
 		BaseWK:     dloc.BaseURL,
@@ -148,7 +148,7 @@ func (s *Servers) GetSecure(ctx context.Context, orgID string, disco *discovery.
 		DisableAuthorize: disableAuth,
 	}
 
-	a, err := api.NewAPI(ctx, s.clientID, sd, s.cb, tok)
+	a, err := eduvpnapi.NewAPI(ctx, s.clientID, sd, s.cb, tok)
 	if err != nil {
 		return nil, err
 	}

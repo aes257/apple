@@ -163,6 +163,7 @@ func Register(
 		func(oldState client.FSMStateID, newState client.FSMStateID, data interface{}) bool {
 			return stateCallback(cb, oldState, newState, data)
 		},
+		nil,
 	)
 	// Only update the state if we get no error
 	if err == nil {

@@ -25,7 +25,7 @@ import (
 	"codeberg.org/eduVPN/eduvpn-common/internal/test"
 	"codeberg.org/eduVPN/eduvpn-common/types/error"
 
-	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
+	"codeberg.org/eduVPN/eduvpn-common/internal/httpwrap"
 )
 
 func getString(in *C.char) string {
@@ -148,7 +148,7 @@ func fakeBrowserAuth(str string) (string, error) {
 }
 
 func testServer(t *testing.T) *test.Server {
-	// TODO: duplicate code between this and internal/api/api_test.go
+	// TODO: duplicate code between this and internal/eduvpnapi/eduvpnapi_test.go
 	listen, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("failed to setup listener for test server: %v", err)
@@ -266,7 +266,7 @@ func testServerList(t *testing.T) {
 		t.Fatalf("failed to obtain server client: %v", err)
 	}
 
-	httpw.DefaultTransport = sclient.Client.Transport.(*http.Transport)
+	httpwrap.DefaultTransport = sclient.Client.Transport.(*http.Transport)
 
 	gerr := getError(t, AddServer(ck, 3, listS, nil))
 	if gerr != "" {
@@ -418,7 +418,7 @@ func testGetConfig(t *testing.T) {
 		t.Fatalf("failed to obtain server client: %v", err)
 	}
 
-	httpw.DefaultTransport = sclient.Client.Transport.(*http.Transport)
+	httpwrap.DefaultTransport = sclient.Client.Transport.(*http.Transport)
 
 	_, cfgErr := GetConfig(ck, 3, listS, 0, 0)
 	cfgErrS := getError(t, cfgErr)
@@ -501,7 +501,7 @@ func testLetsConnectDiscovery(t *testing.T) {
 		t.Fatalf("failed to obtain server client: %v", err)
 	}
 
-	httpw.DefaultTransport = sclient.Client.Transport.(*http.Transport)
+	httpwrap.DefaultTransport = sclient.Client.Transport.(*http.Transport)
 
 	// try to add an institute access server
 	exptErr := fmt.Sprintf("An internal error occurred. The cause of the error is: Adding a non-custom server when the client does not use discovery is not supported, identifier: %s, type: 1.", list)

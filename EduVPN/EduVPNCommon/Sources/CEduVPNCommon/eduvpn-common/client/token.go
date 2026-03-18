@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
-	"github.com/jwijenbergh/eduoauth-go"
+	"codeberg.org/jwijenbergh/eduoauth-go/v2"
 )
 
 type cacheMap map[string]eduoauth.Token

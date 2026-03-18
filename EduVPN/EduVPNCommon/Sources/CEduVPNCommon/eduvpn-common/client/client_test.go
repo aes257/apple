@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	httpw "codeberg.org/eduVPN/eduvpn-common/internal/http"
+	"codeberg.org/eduVPN/eduvpn-common/internal/httpwrap"
 	"codeberg.org/eduVPN/eduvpn-common/internal/test"
 	"codeberg.org/eduVPN/eduvpn-common/types/cookie"
 	"codeberg.org/eduVPN/eduvpn-common/types/protocol"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
-	"github.com/jwijenbergh/eduoauth-go"
+	"codeberg.org/jwijenbergh/eduoauth-go/v2"
 )
 
 func TestCalculateGateway(t *testing.T) {
@@ -98,7 +98,7 @@ func getServerURI(t *testing.T) string {
 	if serverURI == "" {
 		t.Skip("Skipping server test as no SERVER_URI env var has been passed")
 	}
-	serverURI, parseErr := httpw.EnsureValidURL(serverURI, true)
+	serverURI, parseErr := httpwrap.EnsureValidURL(serverURI, true)
 	if parseErr != nil {
 		t.Skip("Skipping server test as the server uri is not valid")
 	}
@@ -169,6 +169,7 @@ func TestServer(t *testing.T) {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
+		nil,
 	)
 	if err != nil {
 		t.Fatalf("Creating client error: %v", err)
@@ -216,6 +217,7 @@ func TestTokenExpired(t *testing.T) {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
+		nil,
 	)
 	if err != nil {
 		t.Fatalf("Creating client error: %v", err)
@@ -274,6 +276,7 @@ func TestInvalidProfileCorrected(t *testing.T) {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
+		nil,
 	)
 	if err != nil {
 		t.Fatalf("Creating client error: %v", err)
@@ -330,6 +333,7 @@ func TestConfigStartup(t *testing.T) {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
+		nil,
 	)
 	if err != nil {
 		t.Fatalf("Creating client error: %v", err)
@@ -390,6 +394,7 @@ func TestPreferTCP(t *testing.T) {
 			go stateCallback(ck, oldState, newState, data)
 			return true
 		},
+		nil,
 	)
 	if err != nil {
 		t.Fatalf("Creating client error: %v", err)
@@ -453,6 +458,7 @@ func TestInvalidClientID(t *testing.T) {
 			func(_ FSMStateID, _ FSMStateID, _ any) bool {
 				return true
 			},
+			nil,
 		)
 		if v {
 			if err != nil {

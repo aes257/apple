@@ -14,7 +14,7 @@ fi
 ORG=eduVPN
 API_KEY=$(cat "$API_KEY_FILE")
 PROJECT_NAME=$(basename "$(pwd)")
-PROJECT_VERSION=$(grep -o 'const Version = "[^"]*' internal/version/version.go | cut -d '"' -f 2)
+PROJECT_VERSION=$(grep -o 'const Version = "[^"]*' internal/commonver/commonver.go | cut -d '"' -f 2)
 PRERELEASE=false
 
 while [[ "$#" -gt 0 ]]; do

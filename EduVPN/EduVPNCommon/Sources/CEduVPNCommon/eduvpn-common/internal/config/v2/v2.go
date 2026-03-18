@@ -18,9 +18,9 @@ type Server struct {
 	Profiles server.Profiles `json:"profiles"`
 	// LastAuthorizeTime is the time we last authorized
 	// This is used for determining when to show e.g. the renew button
-	LastAuthorizeTime time.Time `json:"last_authorize_time,omitempty"`
+	LastAuthorizeTime time.Time `json:"last_authorize_time"`
 	// ExpireTime is the time at which the VPN expires
-	ExpireTime time.Time `json:"expire_time,omitempty"`
+	ExpireTime time.Time `json:"expire_time"`
 
 	// CountryCode is the country code for the server in case of secure internet
 	// Otherwise it is an empty string
@@ -146,6 +146,10 @@ func (cfg *V2) HasSecureInternet() bool {
 func (cfg *V2) AddServer(id string, t server.Type, srv Server) error {
 	if cfg.HasSecureInternet() && t == server.TypeSecureInternet {
 		return errors.New("a secure internet server already exists, remove the other secure internet server first")
+	}
+	gsrv, gerr := cfg.GetServer(id, t)
+	if gsrv != nil && gerr == nil {
+		return errors.New("this server is already added, remove it first before adding it again")
 	}
 	k := ServerKey{
 		ID: id,

@@ -135,7 +135,7 @@ func (i *INI) String() string {
 		if err != nil {
 			continue
 		}
-		out.WriteString(fmt.Sprintf("[%s]\n", s))
+		fmt.Fprintf(&out, "[%s]\n", s)
 
 		for _, k := range sec.keys {
 			v, err := sec.keyValue(k)
@@ -146,7 +146,7 @@ func (i *INI) String() string {
 			if v != "" {
 				delim = " "
 			}
-			out.WriteString(fmt.Sprintf("%s =%s%s\n", k, delim, v))
+			fmt.Fprintf(&out, "%s =%s%s\n", k, delim, v)
 		}
 	}
 	return out.String()

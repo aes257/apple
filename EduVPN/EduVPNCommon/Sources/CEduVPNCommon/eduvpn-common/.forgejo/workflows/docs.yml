@@ -7,7 +7,7 @@ on:
 
 jobs:
   test:
-    runs-on: docker
+    runs-on: codeberg-small-lazy
     container:
       image: debian:latest
     steps:

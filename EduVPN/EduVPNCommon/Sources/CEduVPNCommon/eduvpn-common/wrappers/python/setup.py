@@ -4,7 +4,7 @@ import subprocess
 from setuptools import setup
 from setuptools.command.build_py import build_py
 
-COMMON_VERSION = "4.0.0"
+COMMON_VERSION = "5.0.0"
 SETUP_PATH = os.path.abspath(__file__)
 COMMON_EXPORTS_PATH = os.path.abspath(os.path.join(SETUP_PATH, "../../../exports"))
 

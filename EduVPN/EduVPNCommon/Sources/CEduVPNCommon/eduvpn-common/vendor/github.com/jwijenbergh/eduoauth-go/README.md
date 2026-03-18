@@ -1,2 +1,0 @@
-# eduoauth-go
-

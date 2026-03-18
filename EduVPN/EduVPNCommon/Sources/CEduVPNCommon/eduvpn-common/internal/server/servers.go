@@ -5,17 +5,17 @@ import (
 	"errors"
 	"fmt"
 
-	"codeberg.org/eduVPN/eduvpn-common/internal/api"
 	"codeberg.org/eduVPN/eduvpn-common/internal/config/v2"
 	"codeberg.org/eduVPN/eduvpn-common/internal/discovery"
+	"codeberg.org/eduVPN/eduvpn-common/internal/eduvpnapi"
 	srvtypes "codeberg.org/eduVPN/eduvpn-common/types/server"
-	"github.com/jwijenbergh/eduoauth-go"
+	"codeberg.org/jwijenbergh/eduoauth-go/v2"
 )
 
 // Callbacks defines the interface for doing certain callback operations
 type Callbacks interface {
 	// api.Callbacks is the API callback interface
-	api.Callbacks
+	eduvpnapi.Callbacks
 	// GettingConfig is called when the config is obtained
 	GettingConfig() error
 	// InvalidProfile is called when an invalid profile is found

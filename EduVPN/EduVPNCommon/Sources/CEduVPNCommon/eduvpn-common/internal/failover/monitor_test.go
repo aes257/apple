@@ -108,7 +108,9 @@ func TestMonitor(t *testing.T) {
 			}
 		}
 		dcm := NewDroppedMonitor(c.interval, c.pDropped, c.readRxBytes)
-		dcm.newPinger = c.mockedPinger
+		if c.mockedPinger != nil {
+			dcm.newPinger = c.mockedPinger
+		}
 		dropped, err := dcm.Start(context.Background(), c.gateway, c.mtuSize)
 		if dropped != c.wantDropped {
 			t.Fatalf("dropped is not equal to want dropped, got: %v, want: %v", dropped, c.wantDropped)

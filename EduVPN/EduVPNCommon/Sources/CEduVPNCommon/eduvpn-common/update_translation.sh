@@ -14,7 +14,7 @@ wget -q -O translation.zip "https://hosted.weblate.org/download/eduvpn/eduvpn-co
 unzip -q translation.zip
 
 echo "Copying translations..."
-cp -r eduvpn-common/eduvpn-common/client ../
+cp -r eduvpn/eduvpn-common/client ../
 
 popd >/dev/null
 
