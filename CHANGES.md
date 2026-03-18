@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## 4.1.0
 
-Build 2326 (on top of 4.0.6):
-
-- Remove "on-demand" for WireGuard tunnels (#570)
+- Remove "on-demand" (#570)
 - Show "About eduVPN" instead of "About app" in the app menu (#577)
 - Improve error when the user doesn't allow app to create VPN (#579)
 - Prevent users from enabling a WireGuard VPN through settings outside the app (#539)
@@ -12,31 +10,36 @@ Build 2326 (on top of 4.0.6):
 - Make the app look fine when building with Xcode 26's liquid-glass UI
 - Remove use of custom fonts in the app
 - Avoid showing 'Renew' button when disconnected
-
-Build 2344:
-
-- Update OpenSSL used in TunnelKit (#583)
-- Use ASWebAuthenticationSession in macOS as well (#555)
+- Update OpenSSL used in TunnelKit to OpenSSL 3.5 LTS (#583)
 - Show session expired state more prominently (#582)
-- Remove "on-demand" for OpenVPN tunnels (#570)
 - Stop tunnel on session expiry (#564)
-
-Build 2366:
-
 - Kill tunnel on wakeup if session had expired during sleep
 - Auto-connect on launch (#571)
 - Auto-push to last server on launch if tunnel quit on expiry or unexpectedly
 - After session expires, show when it expired
 - When TunnelKit session is shutdown for sleep, clear caches
 - Improve UX during connection testing (#563)
-
-Build 2388 (on top of 4.0.7):
-
 - Attempt to fix OpenVPN tunnel not working after sleep-wake
 - Mention about 'Persistent' style in SettingsView (#518)
 - Mention time-to-expiry in notifications
 - Group notifications about a particular expiry event (#522)
 - Enable outside-of-App-Store release for macOS (#455)
+- Update eduvpn-common to eduvpn-common 5.0.0
+
+For users:
+
+- Tunnels no longer use on-demand (#570)
+- Fixed the issue of notifications being shown even after tunnel is turned off on quitting
+- Use Apple fonts instead of custom fonts
+- Updated OpenSSL used in TunnelKit to OpenSSL 3.5 LTS (#583)
+- Session expired state is shown prominently (#582)
+- When session expires, tunnel is stopped (#564)
+- If the app was quit with a tunnel connected, auto-connects to that on next launch (#571)
+- Attempt to fix OpenVPN tunnel not working after sleep-wake
+- Group notifications about a particular expiry event (#522)
+- Enable outside-of-App-Store release for macOS (#455)
+- Prevent users from enabling a WireGuard VPN through settings outside the app (#539)
+- UX fixes and improvements (including #577, #579, #563)
 
 ## 4.0.7
 
