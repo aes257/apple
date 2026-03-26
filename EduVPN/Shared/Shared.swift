@@ -19,6 +19,7 @@ enum TunnelMessageCode: UInt8 {
     case getNetworkAddresses = 1 // Returns [String] as JSON
     case flushLog = 2 // Returns empty Data()
     case getConnectedDate = 3 // Returns UInt64 as Data
+    case getLog = 4 // Returns Data (UTF8 string data)
 
     var data: Data { Data([rawValue]) }
 }

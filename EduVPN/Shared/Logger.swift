@@ -141,6 +141,13 @@ class Logger: ObservableObject {
         }
     }
 
+    func getLog() -> Data? {
+        if let logFilePath = self.logFileURL?.path {
+            return FileManager.default.contents(atPath: logFilePath)
+        }
+        return nil
+    }
+
     deinit {
         if let logFileHandle = self.logFileHandle {
             log("Closing log file")

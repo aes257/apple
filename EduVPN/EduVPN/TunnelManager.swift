@@ -221,12 +221,24 @@ final class TunnelManager: TunnelManagerProtocol {
     }
 
     func stopTunnel() async throws {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        Task {
+            await getLogFromTunnelAndWriteToDisk()
+            if let session = tunnelProviderManager.connection as? NETunnelProviderSession {
+                session.stopTunnel()
+            }
+            return try await withCheckedThrowingContinuation { continuation in
+                self.stopTunnelContinuation = continuation
+            }
+        }
+        #else
         if let session = tunnelProviderManager.connection as? NETunnelProviderSession {
             session.stopTunnel()
         }
         return try await withCheckedThrowingContinuation { continuation in
             self.stopTunnelContinuation = continuation
         }
+        #endif
     }
 
     func waitUntilConnectedOrDisconnected() async {
@@ -262,6 +274,24 @@ final class TunnelManager: TunnelManagerProtocol {
                 }
             } catch {
                 continuation.resume(returning: nil)
+            }
+        }
+    }
+
+    func getLogFromTunnelAndWriteToDisk() async {
+        // When using system extensions, even if we have a shared app group, the tunnel is running as root,
+        // and there is no shared file system location. (See: https://developer.apple.com/forums/thread/679370 )
+        // So when we close the tunnel, we get the log from the tunnel process, and write it to disk.
+        // This will not include the logging of the tunnel closing, which can be accessed by the app
+        // only when the tunnel is turned on again.
+        let connectionStatus = getConnectionStatus()
+        if connectionStatus == .connected || connectionStatus == .reasserting {
+            if let logStringUTF8Data = await sendProviderMessage(TunnelMessageCode.getLog.data) {
+                do {
+                    try writeConnectionLogToDisk(logStringData: logStringUTF8Data)
+                } catch {
+                    NSLog("Error writing log to disk: \(error)")
+                }
             }
         }
     }
@@ -566,9 +596,17 @@ extension TunnelManagerProtocol {
 
         switch getConnectionStatus() {
             case .connected, .reasserting:
-            // Ask the tunnel process for the log
+            #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+                // Ask the tunnel process for the log
+                if let data = await sendProviderMessage(TunnelMessageCode.getLog.data) {
+                    return String(data: data, encoding: .utf8)
+                }
+                return nil
+            #else
+                // Ask the tunnel process to flush the log to disk
                 _ = await sendProviderMessage(TunnelMessageCode.flushLog.data)
                 return readLogFromDisk()
+            #endif
             default:
                 return readLogFromDisk()
         }
@@ -590,6 +628,15 @@ extension TunnelManagerProtocol {
         } catch {
             return "Error reading log file from disk: \(error)"
         }
+    }
+
+    func writeConnectionLogToDisk(logStringData: Data) throws {
+        guard let appGroupURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: Self.appGroup) else {
+                return
+        }
+        let debugLogURL = appGroupURL.appendingPathComponent("debug.log")
+        try logStringData.write(to: debugLogURL, options: .atomic)
     }
 }
 

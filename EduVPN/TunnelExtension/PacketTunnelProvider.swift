@@ -198,6 +198,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             completionHandler?(Data())
         case .getConnectedDate:
             completionHandler?(connectedDate?.toData())
+        case .getLog:
+            if let logger = logger {
+                logger.flush()
+                completionHandler?(logger.getLog())
+            } else {
+                completionHandler?(nil)
+            }
         }
     }
 
