@@ -5,7 +5,7 @@ EDUVPN_DEVELOPMENT_TEAM="ZYJ4TZX4UU"
 EDUVPN_INSTALLER_CERTIFICATE_CN="Developer ID Installer: SURF B.V. (ZYJ4TZX4UU)"
 
 LETSCONNECT_APP_NAME='Let’s Connect!'
-LETSCONNECT_APP_ID="com.commonscaretakers.letsconnect.macOS_dev_id"
+LETSCONNECT_APP_ID="com.commonscaretakers.letsconnect-nonappstore.mac"
 LETSCONNECT_DEVELOPMENT_TEAM="D9T87NF4Q7"
 LETSCONNECT_INSTALLER_CERTIFICATE_CN="Developer ID Installer: Commons Caretakers b.v. (D9T87NF4Q7)"
 

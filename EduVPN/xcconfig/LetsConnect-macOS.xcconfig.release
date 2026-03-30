@@ -12,3 +12,6 @@ DEVELOPMENT_TEAM = D9T87NF4Q7
 
 APP_ID = com.commonscaretakers.letsconnect.mac
 GROUP_ID = group.com.commonscaretakers.letsconnect.mac
+
+APP_ID_DEV_ID = com.commonscaretakers.letsconnect-nonappstore.mac
+GROUP_ID_DEV_ID = group.com.commonscaretakers.letsconnect-nonappstore.mac
