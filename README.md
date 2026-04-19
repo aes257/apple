@@ -41,7 +41,7 @@ Only Let's Connect macOS app is implemented at present.
 ### Pre-requisites
 
 
- 1. Go version 1.24 is required. You can install it using homebrew.
+ 1. Go version 1.26 is required. You can install it using homebrew.
 
  2. An explicit App ID needs to be created at the Apple Developer website for each platform
 
