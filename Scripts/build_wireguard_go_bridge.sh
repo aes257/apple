@@ -37,4 +37,11 @@ wireguard_go_dir="$checkouts_dir"/Sources/WireGuardKitGo
 # Homebrew generally installs executables
 export PATH=${PATH}:/usr/local/bin:/opt/homebrew/bin
 
-cd "$wireguard_go_dir" && /usr/bin/make
+reqd_go_version="1.25"
+go_version=$(go version)
+if [[ "$go_version" == *"go${reqd_go_version}."* ]]; then
+    cd "$wireguard_go_dir" && /usr/bin/make
+else
+    echo "Error: Go version ${reqd_go_version} is required" >&2
+    exit 1
+fi
