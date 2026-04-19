@@ -1,13 +1,13 @@
 {
-  "originHash" : "6b5a035f3cdf60bbf102a9a32cc3c2618364bf11db5097dff9e755513da14e38",
+  "originHash" : "b112356803d165e095435e90915684350e9691841479415cdda43d497b5f8941",
   "pins" : [
     {
       "identity" : "openssl-apple",
       "kind" : "remoteSourceControl",
-      "location" : "https://codeberg.org/roopc/openssl-apple",
+      "location" : "https://codeberg.org/eduVPN/openssl-apple",
       "state" : {
-        "revision" : "8cb39efce87d77cfd3aae059d52ae7bc2106bfc7",
-        "version" : "3.5.404"
+        "revision" : "2392de675b49bd2b3c33a4fa250b2de3fd33fb45",
+        "version" : "3.5.602"
       }
     },
     {
@@ -22,9 +22,9 @@
     {
       "identity" : "tunnelkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://codeberg.org/roopc/tunnelkit.git",
+      "location" : "https://codeberg.org/eduVPN/tunnelkit.git",
       "state" : {
-        "revision" : "05da4f74c3e3288cce014cea00bee577261cd00c"
+        "revision" : "ab1d1e6780213e1715ba3f2948dd7b4dc82f7a7a"
       }
     },
     {
