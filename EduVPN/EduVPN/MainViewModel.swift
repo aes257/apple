@@ -54,6 +54,7 @@ class MainViewModel: ObservableObject {
     public let eduVPNCommon: EduVPNCommon
     public let logger: Logger
     public let networkMonitor: NetworkMonitor
+    public let updateManager: UpdateManager
 
     private var navigationPathObserver: AnyCancellable?
     private var alertErrorObserver: AnyCancellable?
@@ -80,9 +81,11 @@ class MainViewModel: ObservableObject {
     init() {
         self.eduVPNCommon = EduVPNCommon.shared
         self.logger = Self.createLogger()
-        self.networkMonitor = NetworkMonitor()
 
         logger.log("MainViewModel.init")
+
+        self.networkMonitor = NetworkMonitor()
+        self.updateManager = UpdateManager(clientId: self.eduVPNCommon.clientId, logger: self.logger)
 
         self._notificationManager = ObservedObject(wrappedValue: NotificationManager(logger: logger))
 
@@ -114,6 +117,7 @@ class MainViewModel: ObservableObject {
             } else {
                 await self.update()
             }
+            await self.updateManager.checkForUpdates()
         }
 
         self.navigationPathObserver = self.$navigationPath.sink { [weak self] path in

@@ -97,4 +97,23 @@ class ClientConfiguration {
         }
         return (name, statement)
     }
+
+    #if os(macOS)
+    public static let updatesDetectionSignaturePublicKeysMap: [String:[String]] = [
+        // TODO: Development keys to be replaced
+        "org.eduvpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0"],
+        "org.letsconnect-vpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0"],
+        "org.govvpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0"],
+    ]
+
+    static func updatesDetectionSignaturePublicKeys() -> [String] {
+        guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
+            fatalError("EDUVPN_CLIENT_ID is not configured in xcconfig or Info.plist")
+        }
+        guard let publicKeys = updatesDetectionSignaturePublicKeysMap[clientId] else {
+            fatalError("No public key configured for client ID \(clientId)")
+        }
+        return publicKeys
+    }
+    #endif
 }
