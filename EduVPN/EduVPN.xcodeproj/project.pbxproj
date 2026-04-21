@@ -267,6 +267,7 @@
 				"Preview Content/Preview Assets.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",
 				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
+				SignatureHelper.swift,
 				SystemExtensionHelper.swift,
 			);
 			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
@@ -299,6 +300,7 @@
 				ServerDetailViewModel.swift,
 				SessionValidityMessageHelper.swift,
 				SettingsView.swift,
+				SignatureHelper.swift,
 				StatusMenu.swift,
 				SystemExtensionHelper.swift,
 				TunnelManager.swift,
