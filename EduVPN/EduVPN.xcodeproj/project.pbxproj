@@ -7,7 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6F192C1E2F5EC3AC00C693A3 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
+		6F0E0A5B2F9768C400B374AD /* BLAKE2 in Frameworks */ = {isa = PBXBuildFile; productRef = 6F0E0A5A2F9768C400B374AD /* BLAKE2 */; };
+		6F0E0A5D2F9768DD00B374AD /* BLAKE2 in Frameworks */ = {isa = PBXBuildFile; productRef = 6F0E0A5C2F9768DD00B374AD /* BLAKE2 */; };
 		6F192FCF2F5EC89A00C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 6F192D592F5EC4F500C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension */; };
 		6F3286642F4C453B00A1139E /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
@@ -74,7 +75,6 @@
 		6FE9C3EC2D49E96F000E2D4F /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE9C3EB2D49E96F000E2D4F /* TunnelKitOpenVPNAppExtension */; };
 		6FE9C3EE2D49EA79000E2D4F /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE9C3ED2D49EA79000E2D4F /* TunnelKitOpenVPN */; };
 		6FE9C3F02D49EA7C000E2D4F /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE9C3EF2D49EA7C000E2D4F /* TunnelKitOpenVPNAppExtension */; };
-		6FF8C3C52F4847B900072E5E /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09C92D96750D00A46C53 /* WireGuardKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -327,7 +327,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6FF8C3C52F4847B900072E5E /* WireGuardKit in Frameworks */,
 				6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */,
 				6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */,
 				6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */,
@@ -340,12 +339,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6F192C1E2F5EC3AC00C693A3 /* WireGuardKit in Frameworks */,
 				6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */,
 				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
 				6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */,
 				6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */,
+				6F0E0A5D2F9768DD00B374AD /* BLAKE2 in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -358,6 +357,7 @@
 				6FD53DE92F484D68000C95CF /* EduVPNCommon in Frameworks */,
 				6FD53DEB2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension in Frameworks */,
 				6FD53DED2F484D71000C95CF /* TunnelKit in Frameworks */,
+				6F0E0A5B2F9768C400B374AD /* BLAKE2 in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -638,6 +638,7 @@
 				6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */,
 				6F82E16C2D4B5ED400FE9E22 /* TunnelKit */,
 				6F8EF0FF2D535E60003692D3 /* EduVPNCommon */,
+				6F0E0A5C2F9768DD00B374AD /* BLAKE2 */,
 			);
 			productName = EduVPN;
 			productReference = 6FC1A4FD2D421C59005DF64E /* eduVPN.app */;
@@ -667,6 +668,7 @@
 				6FD53DE82F484D68000C95CF /* EduVPNCommon */,
 				6FD53DEA2F484D6D000C95CF /* TunnelKitOpenVPNAppExtension */,
 				6FD53DEC2F484D71000C95CF /* TunnelKit */,
+				6F0E0A5A2F9768C400B374AD /* BLAKE2 */,
 			);
 			productName = "EduVPN-macOS-Dev-ID";
 			productReference = 6FC5C4AB2F46C07600775A51 /* eduVPN.app */;
@@ -799,6 +801,7 @@
 				6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */,
 				6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */,
 				6F8EF0FE2D535E60003692D3 /* XCLocalSwiftPackageReference "EduVPNCommon" */,
+				6F0E0A592F9768C400B374AD /* XCRemoteSwiftPackageReference "swift-blake2" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6FC1A4FE2D421C59005DF64E /* Products */;
@@ -3706,6 +3709,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		6F0E0A592F9768C400B374AD /* XCRemoteSwiftPackageReference "swift-blake2" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/lovetodream/swift-blake2/";
+			requirement = {
+				kind = revision;
+				revision = 69e8ea33e45ba9af042502b2993b9b80df27e19b;
+			};
+		};
 		6FBA09C82D96750D00A46C53 /* XCRemoteSwiftPackageReference "tunnelkit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/eduvpn/tunnelkit.git";
@@ -3741,6 +3752,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		6F0E0A5A2F9768C400B374AD /* BLAKE2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F0E0A592F9768C400B374AD /* XCRemoteSwiftPackageReference "swift-blake2" */;
+			productName = BLAKE2;
+		};
+		6F0E0A5C2F9768DD00B374AD /* BLAKE2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F0E0A592F9768C400B374AD /* XCRemoteSwiftPackageReference "swift-blake2" */;
+			productName = BLAKE2;
+		};
 		6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;

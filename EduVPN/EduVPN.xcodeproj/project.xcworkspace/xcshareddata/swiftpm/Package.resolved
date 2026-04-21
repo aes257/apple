@@ -1,5 +1,5 @@
 {
-  "originHash" : "b112356803d165e095435e90915684350e9691841479415cdda43d497b5f8941",
+  "originHash" : "21716da494d68dbf0894ca9479a03f36f2d6a3e100fc7251d4eba41592cf31a3",
   "pins" : [
     {
       "identity" : "openssl-apple",
@@ -8,6 +8,14 @@
       "state" : {
         "revision" : "2392de675b49bd2b3c33a4fa250b2de3fd33fb45",
         "version" : "3.5.602"
+      }
+    },
+    {
+      "identity" : "swift-blake2",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/lovetodream/swift-blake2/",
+      "state" : {
+        "revision" : "69e8ea33e45ba9af042502b2993b9b80df27e19b"
       }
     },
     {
