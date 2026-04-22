@@ -13,5 +13,10 @@ DEVELOPMENT_TEAM = <team_id>
 APP_ID = <app_id>
 GROUP_ID = <group_id>
 
+// The following values are only used for Developer ID Distribution
+
 APP_ID_DEV_ID = <app_id_for_developer_id_distribution>
 GROUP_ID_DEV_ID = <group_id_for_developer_id_distribution>
+
+UPDATES_JSON_URL = <url_without_https://>
+UPDATES_JSON_MINISIG_URL = <url_without_https://>
