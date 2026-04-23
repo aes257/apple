@@ -124,6 +124,7 @@ struct MainView: View {
                 NavigationStack(path: $viewModel.navigationPath) {
                     VStack {
                         NetworkMonitorView(networkMonitor: viewModel.networkMonitor)
+                        UpdateAvailableView(updateManager: viewModel.updateManager)
                         ScrollViewReader { proxy in
                             List(viewModel.sections) { section in
                                 Section {
@@ -191,6 +192,7 @@ struct MainView: View {
                                             eduVPNCommon: self.eduVPNCommon,
                                             logger: self.logger,
                                             networkMonitor: viewModel.networkMonitor,
+                                            updateManager: viewModel.updateManager,
                                             isAnyServerAdded: self.viewModel.hasServers,
                                             isSecureInternetServerAdded: self.viewModel.hasSecureInternetServer,
                                             isSettingsShown: $isSettingsShown,
@@ -211,6 +213,7 @@ struct MainView: View {
                                             eduVPNCommon: self.eduVPNCommon,
                                             logger: self.logger,
                                             networkMonitor: viewModel.networkMonitor,
+                                            updateManager: viewModel.updateManager,
                                             isAnyServerAdded: viewModel.hasServers,
                                             isSettingsShown: $isSettingsShown,
                                             path: $viewModel.navigationPath,
@@ -560,6 +563,7 @@ struct SystemExtensionSettingsInstructionView: View {
         }
     }
 }
+
 extension Color {
     static let appBackgroundColor = Color("AppBackgroundColor")
 }

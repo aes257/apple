@@ -33,10 +33,12 @@ struct AddServerView: View {
 
     private let logger: Logger
     private let networkMonitor: NetworkMonitor
+    private let updateManager: UpdateManager
 
     init(eduVPNCommon: EduVPNCommon,
          logger: Logger,
          networkMonitor: NetworkMonitor,
+         updateManager: UpdateManager,
          isAnyServerAdded: Bool,
          isSettingsShown: Binding<Bool>,
          path: Binding<NavigationPath>,
@@ -45,6 +47,7 @@ struct AddServerView: View {
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
         self.networkMonitor = networkMonitor
+        self.updateManager = updateManager
         self.isAnyServerAdded = isAnyServerAdded
         self.shouldAutoFocusURLField = shouldAutoFocusURLField
         self._isSettingsShown = isSettingsShown
@@ -55,6 +58,7 @@ struct AddServerView: View {
     var body: some View {
         VStack {
             NetworkMonitorView(networkMonitor: self.networkMonitor)
+            UpdateAvailableView(updateManager: self.updateManager)
             Spacer()
             Image("AddServerTopImage")
             TextField("Server URL", text: $serverURL)

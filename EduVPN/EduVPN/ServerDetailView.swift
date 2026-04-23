@@ -47,6 +47,7 @@ struct ServerDetailView: View {
     var body: some View {
         VStack(alignment: .center) {
             NetworkMonitorView(networkMonitor: self.networkMonitor)
+            UpdateAvailableView(updateManager: viewModel.updateManager)
             if verticalSizeClass == .compact {
                 ServerDetailHeaderView(viewModel: viewModel)
             } else {

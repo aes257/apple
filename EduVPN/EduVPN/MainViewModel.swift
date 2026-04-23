@@ -54,6 +54,7 @@ class MainViewModel: ObservableObject {
     public let eduVPNCommon: EduVPNCommon
     public let logger: Logger
     public let networkMonitor: NetworkMonitor
+
     public let updateManager: UpdateManager
 
     private var navigationPathObserver: AnyCancellable?
@@ -203,6 +204,7 @@ class MainViewModel: ObservableObject {
             networkMonitor: self.networkMonitor,
             tunnelManager: self.tunnelManager!,
             notificationManager: self.notificationManager,
+            updateManager: self.updateManager,
             shouldAutoConnect: shouldAutoConnect
         )
         self.currentServerDetailViewModel = viewModel

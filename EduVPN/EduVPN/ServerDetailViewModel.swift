@@ -80,6 +80,7 @@ class ServerDetailViewModel: ObservableObject {
     @Published var server: EduVPNCommon.Server
     let eduVPNCommon: EduVPNCommon
     let tunnelManager: TunnelManager
+    let updateManager: UpdateManager
     @ObservedObject var notificationManager: NotificationManager
     private var connectionInfoHelper: ConnectionInfoHelper?
 
@@ -224,13 +225,15 @@ class ServerDetailViewModel: ObservableObject {
     #endif
 
     init(server: EduVPNCommon.Server, eduVPNCommon: EduVPNCommon, logger: Logger, networkMonitor: NetworkMonitor,
-         tunnelManager: TunnelManager, notificationManager: NotificationManager, shouldAutoConnect: Bool) {
+         tunnelManager: TunnelManager, notificationManager: NotificationManager, updateManager: UpdateManager,
+         shouldAutoConnect: Bool) {
         self.server = server
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
         self.networkMonitor = networkMonitor
         self.tunnelManager = tunnelManager
         self.notificationManager = notificationManager
+        self.updateManager = updateManager
         self.connectionInfoHelper = nil
 
         eduVPNCommon.serverDelegate = self

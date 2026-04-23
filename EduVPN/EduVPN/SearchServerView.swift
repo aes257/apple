@@ -39,10 +39,12 @@ struct SearchServerView: View {
     private let isSecureInternetServerAdded: Bool
     private let logger: Logger
     private let networkMonitor: NetworkMonitor
+    private let updateManager: UpdateManager
 
     init(eduVPNCommon: EduVPNCommon,
          logger: Logger,
          networkMonitor: NetworkMonitor,
+         updateManager: UpdateManager,
          isAnyServerAdded: Bool,
          isSecureInternetServerAdded: Bool,
          isSettingsShown: Binding<Bool>,
@@ -51,6 +53,7 @@ struct SearchServerView: View {
         self.eduVPNCommon = eduVPNCommon
         self.logger = logger
         self.networkMonitor = networkMonitor
+        self.updateManager = updateManager
         self.dismissWith = dismissWith
         self.isAnyServerAdded = isAnyServerAdded
         self.isSecureInternetServerAdded = isSecureInternetServerAdded
@@ -62,6 +65,7 @@ struct SearchServerView: View {
     var body: some View {
         VStack {
             NetworkMonitorView(networkMonitor: self.networkMonitor)
+            UpdateAvailableView(updateManager: self.updateManager)
             VStack {
                 Spacer()
                     .frame(height: 40)
