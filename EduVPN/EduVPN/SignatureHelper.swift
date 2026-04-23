@@ -16,6 +16,7 @@ enum SignatureHelperError: LocalizedError {
     case publicKeyIdMismatch
     case unsupportedAlgorithm
     case legacySignatureNotAllowed
+    case legacySignatureNotAllowedForFileVerification
     case invalid
 
     var errorDescription: String? {
@@ -43,6 +44,10 @@ enum SignatureHelperError: LocalizedError {
         case .legacySignatureNotAllowed:
             return NSLocalizedString(
                 "Legacy minisign signature is not allowed",
+                comment: "error message")
+        case .legacySignatureNotAllowedForFileVerification:
+            return NSLocalizedString(
+                "Legacy minisign signature is not allowed for verifying files",
                 comment: "error message")
         case .invalid:
             return NSLocalizedString("Signature was invalid.", comment: "")
@@ -94,52 +99,111 @@ struct SignatureHelper {
         let publicKey = publicKeyWithMetadata.subdata(in: 10..<42)
         let signature = signatureWithMetadata.subdata(in: 10..<74)
 
-        let isVerified: Bool = self.verify(message: Array(data),
-                                           publicKey: Array(publicKey),
-                                           signature: Array(signature),
-                                           isPreHashed: isPreHashed)
-
-        guard isVerified else {
-            throw SignatureHelperError.invalid
-        }
-    }
-
-    private typealias Bytes = [UInt8]
-
-    private static func verify(message: Bytes, publicKey: Bytes, signature: Bytes, isPreHashed: Bool) -> Bool {
-        guard publicKey.count == 32 else {
-            return false
-        }
-
-        let data: Data? = {
+        let message: Data? = {
             if isPreHashed {
                 do {
                     var hasher = try BLAKE2b()
-                    hasher.update(data: message)
+                    hasher.update(data: data)
                     let digest: Data = hasher.finalize()
                     return digest
                 } catch {
                     return nil
                 }
             } else {
-                return message.withUnsafeBytes { bufferPointer in
+                return data.withUnsafeBytes { bufferPointer in
                     if let bufferBaseAddress = bufferPointer.baseAddress {
-                        return Data(bytes: bufferBaseAddress, count: message.count)
+                        return Data(bytes: bufferBaseAddress, count: data.count)
                     }
                     return nil
                 }
             }
         }()
 
-        if let data = data {
-            do {
-                let cryptoKey = try Curve25519.Signing.PublicKey(rawRepresentation: publicKey)
-                return cryptoKey.isValidSignature(signature, for: data)
-            } catch {
-                return false
+        if let message = message {
+            let isVerified: Bool = self.verify(message: message,
+                                               publicKey: Array(publicKey),
+                                               signature: Array(signature))
+            guard isVerified else {
+                throw SignatureHelperError.invalid
             }
+        } else {
+            throw SignatureHelperError.invalid
+        }
+    }
+
+    static func verify(signatureWithMetadata: Data, localFileURL: URL, publicKeyWithMetadata: Data) throws {
+        guard publicKeyWithMetadata.count == 42 else {
+            throw SignatureHelperError.invalidPublicKey
         }
 
-        return false
+        guard signatureWithMetadata.count == 74 else {
+            throw SignatureHelperError.invalidSignature
+        }
+
+        guard publicKeyWithMetadata.subdata(in: 2..<10) == signatureWithMetadata.subdata(in: 2..<10) else {
+            throw SignatureHelperError.publicKeyIdMismatch
+        }
+
+        let signatureAlgorithmId = String(data: signatureWithMetadata.subdata(in: 0..<2), encoding: .utf8)
+        guard signatureAlgorithmId == "Ed" || signatureAlgorithmId == "ED" else {
+            throw SignatureHelperError.unsupportedAlgorithm
+        }
+
+        let isPreHashed: Bool = (signatureAlgorithmId == "ED")
+
+        guard isPreHashed else {
+            throw SignatureHelperError.legacySignatureNotAllowedForFileVerification
+        }
+
+        let publicKey = publicKeyWithMetadata.subdata(in: 10..<42)
+        let signature = signatureWithMetadata.subdata(in: 10..<74)
+
+        let message: Data? = try {
+            let fileHandle = try FileHandle(forReadingFrom: localFileURL)
+            defer {
+                do {
+                    try fileHandle.close()
+                } catch {
+                    // Nothing to do
+                }
+            }
+            do {
+                var hasher = try BLAKE2b()
+                while let data = try fileHandle.read(upToCount: 1024) {
+                    hasher.update(data: data)
+                }
+                let digest: Data = hasher.finalize()
+                return digest
+            } catch {
+                return nil
+            }
+        }()
+
+        if let message = message {
+            let isVerified: Bool = self.verify(message: message,
+                                               publicKey: Array(publicKey),
+                                               signature: Array(signature))
+            guard isVerified else {
+                throw SignatureHelperError.invalid
+            }
+        } else {
+            throw SignatureHelperError.invalid
+        }
+    }
+
+    private typealias Bytes = [UInt8]
+
+    private static func verify(message: Data, publicKey: Bytes, signature: Bytes) -> Bool {
+        guard publicKey.count == 32 else {
+            return false
+        }
+
+        do {
+            let cryptoKey = try Curve25519.Signing.PublicKey(rawRepresentation: publicKey)
+            return cryptoKey.isValidSignature(signature, for: message)
+        } catch {
+            return false
+        }
+
     }
 }
