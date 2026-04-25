@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 struct UpdateAvailableView: View {
     @ObservedObject private var updateManager: UpdateManager
+    @State var isDownloaderShown = false
 
     init(updateManager: UpdateManager) {
         self.updateManager = updateManager
@@ -25,7 +26,7 @@ struct UpdateAvailableView: View {
                         Text("Version \(availableUpdateInfo.appVersion) is available")
                     }
                     Button("Update") {
-                        NSLog("Update clicked")
+                        self.isDownloaderShown = true
                     }
                 }
                 .controlSize(.small)
@@ -33,5 +34,8 @@ struct UpdateAvailableView: View {
             }
         }
         .frame(minWidth: 30)
+        .sheet(isPresented: $isDownloaderShown) {
+            UpdateDownloaderView(updateManager: updateManager, dismissWith: { isDownloaderShown = false })
+        }
     }
 }

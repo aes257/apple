@@ -307,6 +307,7 @@
 				SystemExtensionHelper.swift,
 				TunnelManager.swift,
 				UpdateAvailableView.swift,
+				UpdateDownloaderView.swift,
 				UpdateManager.swift,
 				UserDefaultsKeys.swift,
 				WqQuickConfigInterfaceAddressExtractor.swift,
