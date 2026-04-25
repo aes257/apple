@@ -7,11 +7,11 @@ import Foundation
 import SwiftUI
 
 @MainActor
-class UpdateManager: ObservableObject {
+class UpdateManager: NSObject, ObservableObject {
     let logger: Logger
     let clientId: String
 
-    struct VersionNumber {
+    struct VersionNumber: CustomStringConvertible {
         let majorVersion: Int
         let minorVersion: Int
         let patchVersion: Int
@@ -72,9 +72,31 @@ class UpdateManager: ObservableObject {
         static func >=(first: VersionNumber, second: VersionNumber) -> Bool {
             !(first < second)
         }
+
+        var description: String {
+            return "\(majorVersion).\(minorVersion).\(patchVersion)"
+        }
+    }
+
+    enum UpdateState {
+        case idle
+        case downloading
+        case verifying
+        case stoppingVPN
+        case error
     }
 
     @Published var availableUpdateInfo: UpdateInfo? = nil
+
+    @Published var updateState: UpdateState = .idle
+    @Published var downloadProgress: Float = 0.0
+    @Published var isOpeningInstallerPackage = false
+
+    private lazy var installerDownloadURLSession = URLSession(configuration: .default,
+                                                              delegate: self,
+                                                              delegateQueue: nil)
+
+    private var installerDownloadTask: URLSessionDownloadTask?
 
     init(clientId: String, logger: Logger) {
         logger.log("UpdatesManager.init()")
@@ -92,6 +114,38 @@ class UpdateManager: ObservableObject {
             logger.log("UpdatesManager.checkForUpdates(): No update found")
         }
         self.availableUpdateInfo = updateInfo
+    }
+
+    func beginUpdate() async {
+        guard let updateInfo = self.availableUpdateInfo else {
+            return
+        }
+        let currentOSVersion = VersionNumber(osVersion: ProcessInfo.processInfo.operatingSystemVersion)
+        let minOSVersion = VersionNumber(string: updateInfo.minOSVersion)
+        guard currentOSVersion >= minOSVersion else {
+            self.logger.log("\(#function): Aborting update to version \(updateInfo.appVersion) because it requires OS version \(updateInfo.minOSVersion). Current OS version is \(currentOSVersion).")
+            return
+        }
+
+        self.isOpeningInstallerPackage = false
+        if let installerURL = URL(string: updateInfo.installerURLString) {
+            if let localURL = Self.localTargetURL(for: installerURL) {
+                if FileManager.default.fileExists(atPath: localURL.path) {
+                    self.logger.log("Using already download package file.")
+                    installerDownloadCompleted(installerLocationURL: localURL)
+                } else {
+                    self.logger.log("Starting download of package file from \(installerURL.absoluteString)")
+                    self.updateState = .downloading
+                    let task = installerDownloadURLSession.downloadTask(with: installerURL)
+                    self.installerDownloadTask = task
+                    task.resume()
+                }
+            } else {
+                self.logger.log("Unable to get local target URL. Aborting update.")
+                self.updateState = .error
+                return
+            }
+        }
     }
 
     private func findRelevantUpdate(updateInfos: [UpdateInfo]) -> UpdateInfo? {
@@ -193,6 +247,156 @@ class UpdateManager: ObservableObject {
             }
         }
         return []
+    }
+
+    func installerDownloadCompleted(installerLocationURL: URL?) {
+        self.installerDownloadTask = nil
+        if let installerLocationURL = installerLocationURL {
+            self.logger.log("\(#function): Opening installer")
+            self.isOpeningInstallerPackage = true
+            self.updateState = .idle
+            NSWorkspace.shared.open(installerLocationURL)
+        } else {
+            self.logger.log("\(#function): Installer download failed.")
+            self.updateState = .error
+        }
+    }
+
+    func cancel() {
+        self.installerDownloadTask?.cancel()
+    }
+
+    nonisolated static func localTargetURL(for installerPackageURL: URL) -> URL? {
+        let fileManager = FileManager.default
+        guard let applicationSupportURL = try? fileManager.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask, appropriateFor: nil, create: true) else {
+            return nil
+        }
+        let updatesDirURL = applicationSupportURL.appendingPathComponent("update")
+        return updatesDirURL.appendingPathComponent(installerPackageURL.lastPathComponent)
+    }
+}
+
+extension UpdateManager: URLSessionDownloadDelegate {
+    nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
+        Task {
+            await MainActor.run {
+                self.downloadProgress = Float(totalBytesWritten) / Float(totalBytesExpectedToWrite)
+            }
+        }
+    }
+
+    nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+        if let error = error {
+            Task {
+                await MainActor.run {
+                    if task.taskIdentifier == self.installerDownloadTask?.taskIdentifier {
+                        self.logger.log("Error downloading installer package from \(task.originalRequest?.url?.absoluteString ?? ""): \(error.localizedDescription)")
+                        self.updateState = .error
+                    }
+                }
+            }
+        }
+    }
+
+    nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+        if let response = (downloadTask.response as? HTTPURLResponse) {
+            if response.statusCode != 200 {
+                Task {
+                    await MainActor.run {
+                        self.logger.log("Download URL response status code is \(response.statusCode). Download failed.")
+                        self.installerDownloadCompleted(installerLocationURL: nil)
+                    }
+                }
+                return
+            }
+        } else {
+            Task {
+                await MainActor.run {
+                    self.logger.log("Unable to get download URL response. Download failed.")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return
+        }
+
+        guard let installerPackageURL = downloadTask.originalRequest?.url,
+              let targetURL = Self.localTargetURL(for: installerPackageURL) else {
+            Task {
+                await MainActor.run {
+                    self.logger.log("Unable to get download URL filename. Download failed.")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return
+        }
+
+        let fileManager = FileManager.default
+        if let attributes = try? fileManager.attributesOfItem(atPath: location.path()) {
+            if let fileSize = attributes[.size] as? NSNumber {
+                if fileSize.intValue < 1024 {
+                    Task {
+                        await MainActor.run {
+                            self.logger.log("Downloaded package file size is too less (\(fileSize) bytes). There was probably an error during download.")
+                            self.installerDownloadCompleted(installerLocationURL: nil)
+                        }
+                    }
+                    return
+                }
+            } else {
+                Task {
+                    await MainActor.run {
+                        self.logger.log("Downloaded package file size can't be determined. There was probably an error during download.")
+                        self.installerDownloadCompleted(installerLocationURL: nil)
+                    }
+                }
+                return
+            }
+        } else {
+            Task {
+                await MainActor.run {
+                    self.logger.log("Downloaded package file size can't be determined. There was probably an error during download.")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return
+        }
+
+        if fileManager.fileExists(atPath: targetURL.path) {
+            do {
+                try fileManager.removeItem(at: targetURL)
+            } catch {
+                Task {
+                    await MainActor.run {
+                        self.logger.log("Unable to remove existing installer package: \(error)")
+                        self.installerDownloadCompleted(installerLocationURL: nil)
+                    }
+                }
+                return
+            }
+        }
+        do {
+            try fileManager.createDirectory(at: targetURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fileManager.moveItem(at: location, to: targetURL)
+            Task {
+                await MainActor.run {
+                    if downloadTask.taskIdentifier == self.installerDownloadTask?.taskIdentifier {
+                        self.installerDownloadCompleted(installerLocationURL: targetURL)
+                    }
+                }
+            }
+        } catch {
+            Task {
+                await MainActor.run {
+                    if downloadTask.taskIdentifier == self.installerDownloadTask?.taskIdentifier {
+                        self.logger.log("Error saving installer package: \(error)")
+                        self.installerDownloadCompleted(installerLocationURL: nil)
+                    }
+                }
+            }
+            return
+        }
     }
 }
 
