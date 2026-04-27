@@ -84,12 +84,52 @@ class UpdateManager: NSObject, ObservableObject {
         case verifying
         case stoppingVPN
         case error
+
+        var description: String {
+            switch self {
+                case .idle: " "
+                case .downloading: "Downloading ..."
+                case .verifying: "Verifying ..."
+                case .stoppingVPN: "Stopping VPN ..."
+                case .error: "Error"
+            }
+        }
+
+        var progressAtStart: Float {
+            switch self {
+                case .idle: 0
+                case .downloading: 0
+                case .verifying: 60
+                case .stoppingVPN: 90
+                case .error: 0
+            }
+        }
+
+        var progressShare: Float {
+            switch self {
+                case .idle: 0
+                case .downloading: 60
+                case .verifying: 30
+                case .stoppingVPN: 10
+                case .error: 0
+            }
+        }
     }
 
     @Published var availableUpdateInfo: UpdateInfo? = nil
 
-    @Published var updateState: UpdateState = .idle
-    @Published var downloadProgress: Float = 0.0
+    @Published var updateState: UpdateState = .idle {
+        didSet {
+            self.progressPercentage = updateState.progressAtStart
+            if updateState == .downloading {
+                self.downloadProgress = 0
+            }
+            if updateState == .verifying {
+                self.verifyProgress = 0
+            }
+        }
+    }
+    @Published var progressPercentage: Float = 0.0
     @Published var isOpeningInstallerPackage = false
 
     private lazy var installerDownloadURLSession = URLSession(configuration: .default,
@@ -98,6 +138,21 @@ class UpdateManager: NSObject, ObservableObject {
 
     private var installerDownloadTask: URLSessionDownloadTask?
     private var installerVerifyTask: Task<Bool, any Error>?
+
+    private var downloadProgress: Float = 0 {
+        didSet {
+            if self.updateState == .downloading {
+                self.progressPercentage = updateState.progressAtStart + (downloadProgress * updateState.progressShare)
+            }
+        }
+    }
+    private var verifyProgress: Float = 0 {
+        didSet {
+            if self.updateState == .verifying {
+                self.progressPercentage = updateState.progressAtStart + (verifyProgress * updateState.progressShare)
+            }
+        }
+    }
 
     init(clientId: String, logger: Logger) {
         logger.log("UpdatesManager.init()")
@@ -286,6 +341,31 @@ class UpdateManager: NSObject, ObservableObject {
             self.updateState = .error
             return false
         }
+
+        var fileSize: Int? = nil
+        do {
+            let fileResourceValues = try localFileURL.resourceValues(forKeys: [.fileSizeKey])
+            fileSize = fileResourceValues.fileSize
+        } catch {
+            Task {
+                await MainActor.run {
+                    self.logger.log("\(#function): Unable to get file size for \(localFileURL.path()): \(error)")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return false
+        }
+
+        guard let fileSizeValue = fileSize else {
+            Task {
+                await MainActor.run {
+                    self.logger.log("\(#function): Downloaded package file size can't be determined. There was probably an error during download.")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return false
+        }
+
         self.logger.log("\(#function): Fetching signature from \(minisigURL) for verifying \(localFileURL.lastPathComponent)")
         let urlSession = URLSession.shared
         do {
@@ -299,7 +379,10 @@ class UpdateManager: NSObject, ObservableObject {
                         let task = try SignatureHelper.verifyTask(
                             signatureWithMetadata: minisignSignature,
                             localFileURL: localFileURL,
-                            publicKeyWithMetadata: publicKey)
+                            publicKeyWithMetadata: publicKey,
+                            readByteCountCallback: {
+                                self.verifyProgress = (fileSizeValue > 0) ? (Float($0) * 0.9 / Float(fileSizeValue)) : 0
+                            })
                         self.installerVerifyTask = task
                         let isVerified = (try? await task.value) ?? false
                         if isVerified {
@@ -392,30 +475,31 @@ extension UpdateManager: URLSessionDownloadDelegate {
         }
 
         let fileManager = FileManager.default
-        if let attributes = try? fileManager.attributesOfItem(atPath: location.path()) {
-            if let fileSize = attributes[.size] as? NSNumber {
-                if fileSize.intValue < 1024 {
-                    Task {
-                        await MainActor.run {
-                            self.logger.log("Downloaded package file size is too less (\(fileSize) bytes). There was probably an error during download.")
-                            self.installerDownloadCompleted(installerLocationURL: nil)
-                        }
-                    }
-                    return
-                }
-            } else {
-                Task {
-                    await MainActor.run {
-                        self.logger.log("Downloaded package file size can't be determined. There was probably an error during download.")
-                        self.installerDownloadCompleted(installerLocationURL: nil)
-                    }
-                }
-                return
-            }
-        } else {
+
+        guard let attributes = try? fileManager.attributesOfItem(atPath: location.path()) else {
             Task {
                 await MainActor.run {
                     self.logger.log("Downloaded package file size can't be determined. There was probably an error during download.")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return
+        }
+
+        guard let fileSize = attributes[.size] as? NSNumber else {
+            Task {
+                await MainActor.run {
+                    self.logger.log("Downloaded package file size can't be determined. There was probably an error during download.")
+                    self.installerDownloadCompleted(installerLocationURL: nil)
+                }
+            }
+            return
+        }
+
+        if fileSize.intValue < 1024 {
+            Task {
+                await MainActor.run {
+                    self.logger.log("Downloaded package file size is too less (\(fileSize) bytes). There was probably an error during download.")
                     self.installerDownloadCompleted(installerLocationURL: nil)
                 }
             }

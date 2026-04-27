@@ -131,7 +131,8 @@ struct SignatureHelper {
         }
     }
 
-    static func verifyTask(signatureWithMetadata: Data, localFileURL: URL, publicKeyWithMetadata: Data) throws -> Task<Bool, any Error> {
+    static func verifyTask(signatureWithMetadata: Data, localFileURL: URL, publicKeyWithMetadata: Data,
+                           readByteCountCallback: @escaping (Int) -> Void) throws -> Task<Bool, any Error> {
         guard publicKeyWithMetadata.count == 42 else {
             throw SignatureHelperError.invalidPublicKey
         }
@@ -170,9 +171,16 @@ struct SignatureHelper {
                 }
                 do {
                     var hasher = try BLAKE2b()
+                    var readByteCount = 0
                     while let data = try fileHandle.read(upToCount: 4096) {
                         try Task.checkCancellation()
                         hasher.update(data: data)
+                        readByteCount += data.count
+                        Task { [readByteCount] in
+                            await MainActor.run {
+                                readByteCountCallback(readByteCount)
+                            }
+                        }
                     }
                     try Task.checkCancellation()
                     let digest: Data = hasher.finalize()

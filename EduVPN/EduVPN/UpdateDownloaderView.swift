@@ -20,23 +20,15 @@ struct UpdateDownloaderView: View {
                 Text("Updating to \(updateInfo.appVersion)")
                     .font(.headline)
                 Divider()
-                switch updateManager.updateState {
-                case .idle:
-                    EmptyView()
-                case .downloading:
-                    ProgressView("Downloading ...", value: updateManager.downloadProgress, total: 1.0)
-                        .progressViewStyle(.linear)
-                case .verifying:
-                    ProgressView("Verifying ...")
-                        .progressViewStyle(.linear)
-                case .stoppingVPN:
-                    ProgressView("Stopping VPN ...")
-                        .progressViewStyle(.linear)
-                case .error:
+                if updateManager.updateState == .error {
                     Text("There was an error while updating.")
+                } else {
+                    ProgressView(updateManager.updateState.description, value: updateManager.progressPercentage, total: 100)
+                        .progressViewStyle(.linear)
+                        .padding()
                 }
                 Spacer(minLength: 10)
-                Button((updateManager.updateState == .downloading) ? "Cancel" : "Dismiss") {
+                Button((updateManager.updateState == .downloading || updateManager.updateState == .verifying) ? "Cancel" : "Close") {
                     updateManager.cancel()
                     self.dismissWith()
                 }
