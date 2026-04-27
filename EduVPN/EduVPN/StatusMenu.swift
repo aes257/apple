@@ -26,9 +26,12 @@ struct StatusMenu: View {
         Divider()
         ForEach(menuBridge.servers) { server in
             Toggle(server.displayName, isOn: MenuBridge.shared.binding(uniqueId: server.uniqueId))
-                .disabled(menuBridge.activeServerState != .notStarted
+                .disabled((menuBridge.activeServerState != .notStarted
                           && menuBridge.activeServerState != .notConnected
-                          && menuBridge.activeServerState != .connected)
+                          && menuBridge.activeServerState != .connected) ||
+                          (menuBridge.mainViewModel?.updateManager.isOpeningInstallerPackage ?? false) ||
+                          (menuBridge.mainViewModel?.isSystemExtensionActivationControlsShown ?? false) ||
+                          (menuBridge.mainViewModel?.isAuthInProgress ?? false))
         }
         Divider()
         Button("Show \(appName) window") {

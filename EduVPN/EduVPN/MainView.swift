@@ -50,6 +50,18 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
+                Text("Please follow the instructions in the Installer window to update \(self.appName)")
+                    .font(.title3)
+                    .foregroundColor(Color("RegularUITextColor", bundle: .main))
+                    .multilineTextAlignment(.center)
+                    .padding(10)
+                Button("Quit") {
+                    NSApp.terminate(nil)
+                }
+                .buttonStyle(.bordered)
+            }
+            .opacity(viewModel.updateManager.isOpeningInstallerPackage ? 1 : 0)
+            VStack {
                 #if os(macOS)
                 Text("Please allow \(appName) to activate its network extension")
                     .font(.title3)
@@ -274,10 +286,12 @@ struct MainView: View {
             }
             .opacity((viewModel.isAuthInProgress ||
                     viewModel.isMigratingDataFromPreviousVersion ||
-                    viewModel.isSystemExtensionActivationControlsShown) ? 0 : 1)
+                    viewModel.isSystemExtensionActivationControlsShown ||
+                    viewModel.updateManager.isOpeningInstallerPackage) ? 0 : 1)
             .disabled(viewModel.isAuthInProgress ||
                     viewModel.isMigratingDataFromPreviousVersion ||
                     viewModel.isSystemExtensionActivationControlsShown ||
+                    viewModel.updateManager.isOpeningInstallerPackage ||
                     !viewModel.isTunnelManagerInitialized)
             .onAppear {
                 viewModel.urlOpener = { url in
