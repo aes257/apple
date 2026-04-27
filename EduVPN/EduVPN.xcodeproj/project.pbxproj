@@ -269,8 +269,6 @@
 				"Resources/macOS/Assets-LetsConnectVPN.xcassets",
 				SignatureHelper.swift,
 				SystemExtensionHelper.swift,
-				UpdateAvailableView.swift,
-				UpdateManager.swift,
 			);
 			target = 6FBA09BE2D96750D00A46C53 /* EduVPN-iOS */;
 		};

@@ -98,7 +98,6 @@ class ClientConfiguration {
         return (name, statement)
     }
 
-    #if os(macOS)
     public static let updatesDetectionSignaturePublicKeysMap: [String:[String]] = [
         // TODO: Development keys to be replaced
         "org.eduvpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0"],
@@ -115,5 +114,4 @@ class ClientConfiguration {
         }
         return publicKeys
     }
-    #endif
 }

@@ -146,6 +146,7 @@ class UpdateManager: NSObject, ObservableObject {
             }
         }
     }
+
     private var verifyProgress: Float = 0 {
         didSet {
             if self.updateState == .verifying {
@@ -161,6 +162,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func checkForUpdates() async {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         logger.log("UpdatesManager.checkForUpdates()")
         let updateInfos = await getUpdateInfos()
         let updateInfo = findRelevantUpdate(updateInfos: updateInfos)
@@ -170,9 +172,11 @@ class UpdateManager: NSObject, ObservableObject {
             logger.log("UpdatesManager.checkForUpdates(): No update found")
         }
         self.availableUpdateInfo = updateInfo
+        #endif
     }
 
     func beginUpdate() async {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let updateInfo = self.availableUpdateInfo else {
             return
         }
@@ -202,8 +206,58 @@ class UpdateManager: NSObject, ObservableObject {
                 return
             }
         }
+        #endif
     }
 
+    func cancel() {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        logger.log("\(#function): Cancelling update")
+        self.installerDownloadTask?.cancel()
+        self.installerVerifyTask?.cancel()
+        #endif
+    }
+
+    func installerDownloadCompleted(installerLocationURL: URL?) {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        self.installerDownloadTask = nil
+        if let installerLocationURL = installerLocationURL {
+            Task {
+                let isVerified = await verifyInstallerPackageFile(localFileURL: installerLocationURL)
+                if !isVerified {
+                    self.logger.log("\(#function): Installer verification failed.")
+                    self.updateState = .error
+                    return
+                }
+                await MainActor.run {
+                    self.logger.log("\(#function): Opening installer")
+                    self.isOpeningInstallerPackage = true
+                    self.updateState = .idle
+                    NSWorkspace.shared.open(installerLocationURL)
+                }
+            }
+        } else {
+            self.logger.log("\(#function): Installer download failed.")
+            self.updateState = .error
+        }
+        #endif
+    }
+}
+
+extension UpdateManager {
+    nonisolated static func localTargetURL(for installerPackageURL: URL) -> URL? {
+        let fileManager = FileManager.default
+        guard let applicationSupportURL = try? fileManager.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask, appropriateFor: nil, create: true) else {
+            return nil
+        }
+        let updatesDirURL = applicationSupportURL.appendingPathComponent("update")
+        return updatesDirURL.appendingPathComponent(installerPackageURL.lastPathComponent)
+    }
+}
+
+#if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+extension UpdateManager {
     private func findRelevantUpdate(updateInfos: [UpdateInfo]) -> UpdateInfo? {
         let currentOSVersion = VersionNumber(osVersion: ProcessInfo.processInfo.operatingSystemVersion)
         let currentAppVersion = VersionNumber(string: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "")
@@ -305,29 +359,6 @@ class UpdateManager: NSObject, ObservableObject {
         return []
     }
 
-    func installerDownloadCompleted(installerLocationURL: URL?) {
-        self.installerDownloadTask = nil
-        if let installerLocationURL = installerLocationURL {
-            Task {
-                let isVerified = await verifyInstallerPackageFile(localFileURL: installerLocationURL)
-                if !isVerified {
-                    self.logger.log("\(#function): Installer verification failed.")
-                    self.updateState = .error
-                    return
-                }
-                await MainActor.run {
-                    self.logger.log("\(#function): Opening installer")
-                    self.isOpeningInstallerPackage = true
-                    self.updateState = .idle
-                    NSWorkspace.shared.open(installerLocationURL)
-                }
-            }
-        } else {
-            self.logger.log("\(#function): Installer download failed.")
-            self.updateState = .error
-        }
-    }
-
     func verifyInstallerPackageFile(localFileURL: URL) async -> Bool {
         self.logger.log("\(#function): Attempting to verify \(localFileURL.lastPathComponent)")
         self.updateState = .verifying
@@ -401,24 +432,8 @@ class UpdateManager: NSObject, ObservableObject {
         }
         return false
     }
-
-    func cancel() {
-        logger.log("\(#function): Cancelling update")
-        self.installerDownloadTask?.cancel()
-        self.installerVerifyTask?.cancel()
-    }
-
-    nonisolated static func localTargetURL(for installerPackageURL: URL) -> URL? {
-        let fileManager = FileManager.default
-        guard let applicationSupportURL = try? fileManager.url(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask, appropriateFor: nil, create: true) else {
-            return nil
-        }
-        let updatesDirURL = applicationSupportURL.appendingPathComponent("update")
-        return updatesDirURL.appendingPathComponent(installerPackageURL.lastPathComponent)
-    }
 }
+#endif
 
 extension UpdateManager: URLSessionDownloadDelegate {
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {

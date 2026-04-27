@@ -50,6 +50,7 @@ struct MainView: View {
     var body: some View {
         ZStack {
             VStack {
+                #if os(macOS)
                 Text("Please follow the instructions in the Installer window to update \(self.appName)")
                     .font(.title3)
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
@@ -59,6 +60,7 @@ struct MainView: View {
                     NSApp.terminate(nil)
                 }
                 .buttonStyle(.bordered)
+                #endif
             }
             .opacity(viewModel.updateManager.isOpeningInstallerPackage ? 1 : 0)
             VStack {
