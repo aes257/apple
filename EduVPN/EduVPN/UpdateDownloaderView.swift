@@ -28,9 +28,16 @@ struct UpdateDownloaderView: View {
                         .padding()
                 }
                 Spacer(minLength: 10)
-                Button((updateManager.updateState == .downloading || updateManager.updateState == .verifying) ? "Cancel" : "Close") {
-                    updateManager.cancel()
-                    self.dismissWith()
+                if (updateManager.updateState == .downloading || updateManager.updateState == .verifying) {
+                    Button("Cancel") {
+                        updateManager.cancel()
+                        self.dismissWith()
+                    }
+                } else {
+                    Button("Close") {
+                        updateManager.cancel()
+                        self.dismissWith()
+                    }
                 }
             }
         }
