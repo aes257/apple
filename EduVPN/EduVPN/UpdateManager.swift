@@ -97,6 +97,7 @@ class UpdateManager: NSObject, ObservableObject {
                                                               delegateQueue: nil)
 
     private var installerDownloadTask: URLSessionDownloadTask?
+    private var installerVerifyTask: Task<Bool, any Error>?
 
     init(clientId: String, logger: Logger) {
         logger.log("UpdatesManager.init()")
@@ -213,13 +214,13 @@ class UpdateManager: NSObject, ObservableObject {
             return nil
         }()
 
-        if let (updatesJsonUrlData, updatesJsonMinisignURLData) = updatesURLContents {
+        if let (updatesJsonUrlData, updatesJsonMinisignSignature) = updatesURLContents {
             let publicKeys = ClientConfiguration.updatesDetectionSignaturePublicKeys()
             for publicKeyString in publicKeys {
                 if let publicKey = Data(base64Encoded: publicKeyString) {
                     do {
                         try SignatureHelper.verify(
-                            signatureWithMetadata: updatesJsonMinisignURLData,
+                            signatureWithMetadata: updatesJsonMinisignSignature,
                             data: updatesJsonUrlData,
                             publicKeyWithMetadata: publicKey)
                         do {
@@ -252,18 +253,76 @@ class UpdateManager: NSObject, ObservableObject {
     func installerDownloadCompleted(installerLocationURL: URL?) {
         self.installerDownloadTask = nil
         if let installerLocationURL = installerLocationURL {
-            self.logger.log("\(#function): Opening installer")
-            self.isOpeningInstallerPackage = true
-            self.updateState = .idle
-            NSWorkspace.shared.open(installerLocationURL)
+            Task {
+                let isVerified = await verifyInstallerPackageFile(localFileURL: installerLocationURL)
+                if !isVerified {
+                    self.logger.log("\(#function): Installer verification failed.")
+                    self.updateState = .error
+                    return
+                }
+                await MainActor.run {
+                    self.logger.log("\(#function): Opening installer")
+                    self.isOpeningInstallerPackage = true
+                    self.updateState = .idle
+                    NSWorkspace.shared.open(installerLocationURL)
+                }
+            }
         } else {
             self.logger.log("\(#function): Installer download failed.")
             self.updateState = .error
         }
     }
 
+    func verifyInstallerPackageFile(localFileURL: URL) async -> Bool {
+        self.logger.log("\(#function): Attempting to verify \(localFileURL.lastPathComponent)")
+        self.updateState = .verifying
+        guard let updateInfo = availableUpdateInfo else {
+            self.logger.log("\(#function): No available update info")
+            self.updateState = .error
+            return false
+        }
+        guard let minisigURL = URL(string: updateInfo.minisigURLString) else {
+            self.logger.log("\(#function): minisigURL is not well formed: \(updateInfo.minisigURLString)")
+            self.updateState = .error
+            return false
+        }
+        self.logger.log("\(#function): Fetching signature from \(minisigURL) for verifying \(localFileURL.lastPathComponent)")
+        let urlSession = URLSession.shared
+        do {
+            let (minisignURLData, _) = try await urlSession.data(from: minisigURL)
+            self.logger.log("\(#function): Fetched signature")
+            let minisignSignature = try SignatureHelper.minisignSignatureFromFile(data: minisignURLData)
+            let publicKeys = ClientConfiguration.updatesDetectionSignaturePublicKeys()
+            for publicKeyString in publicKeys {
+                if let publicKey = Data(base64Encoded: publicKeyString) {
+                    do {
+                        let task = try SignatureHelper.verifyTask(
+                            signatureWithMetadata: minisignSignature,
+                            localFileURL: localFileURL,
+                            publicKeyWithMetadata: publicKey)
+                        self.installerVerifyTask = task
+                        let isVerified = (try? await task.value) ?? false
+                        if isVerified {
+                            logger.log("Signature validated with public key '\(publicKeyString)'")
+                        }
+                        return isVerified
+                    } catch {
+                        logger.log("Signature did not validate with public key '\(publicKeyString)': \(error)")
+                    }
+                } else {
+                    logger.log("Public key '\(publicKeyString)' is not in base64 encoding")
+                }
+            }
+        } catch {
+            logger.log("Error fetching signature: \(error)")
+        }
+        return false
+    }
+
     func cancel() {
+        logger.log("\(#function): Cancelling update")
         self.installerDownloadTask?.cancel()
+        self.installerVerifyTask?.cancel()
     }
 
     nonisolated static func localTargetURL(for installerPackageURL: URL) -> URL? {

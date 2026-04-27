@@ -131,7 +131,7 @@ struct SignatureHelper {
         }
     }
 
-    static func verify(signatureWithMetadata: Data, localFileURL: URL, publicKeyWithMetadata: Data) throws {
+    static func verifyTask(signatureWithMetadata: Data, localFileURL: URL, publicKeyWithMetadata: Data) throws -> Task<Bool, any Error> {
         guard publicKeyWithMetadata.count == 42 else {
             throw SignatureHelperError.invalidPublicKey
         }
@@ -158,36 +158,39 @@ struct SignatureHelper {
         let publicKey = publicKeyWithMetadata.subdata(in: 10..<42)
         let signature = signatureWithMetadata.subdata(in: 10..<74)
 
-        let message: Data? = try {
-            let fileHandle = try FileHandle(forReadingFrom: localFileURL)
-            defer {
+        return Task.detached(priority: .background) {
+            let message: Data? = try {
+                let fileHandle = try FileHandle(forReadingFrom: localFileURL)
+                defer {
+                    do {
+                        try fileHandle.close()
+                    } catch {
+                        // Nothing to do
+                    }
+                }
                 do {
-                    try fileHandle.close()
+                    var hasher = try BLAKE2b()
+                    while let data = try fileHandle.read(upToCount: 4096) {
+                        try Task.checkCancellation()
+                        hasher.update(data: data)
+                    }
+                    try Task.checkCancellation()
+                    let digest: Data = hasher.finalize()
+                    return digest
                 } catch {
-                    // Nothing to do
+                    return nil
                 }
-            }
-            do {
-                var hasher = try BLAKE2b()
-                while let data = try fileHandle.read(upToCount: 1024) {
-                    hasher.update(data: data)
-                }
-                let digest: Data = hasher.finalize()
-                return digest
-            } catch {
-                return nil
-            }
-        }()
+            }()
 
-        if let message = message {
-            let isVerified: Bool = self.verify(message: message,
-                                               publicKey: Array(publicKey),
-                                               signature: Array(signature))
-            guard isVerified else {
-                throw SignatureHelperError.invalid
+            if let message = message {
+                try Task.checkCancellation()
+                let isVerified: Bool = self.verify(message: message,
+                                                   publicKey: Array(publicKey),
+                                                   signature: Array(signature))
+                return isVerified
+            } else {
+                return false
             }
-        } else {
-            throw SignatureHelperError.invalid
         }
     }
 
