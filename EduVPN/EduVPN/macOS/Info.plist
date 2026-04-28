@@ -4,10 +4,6 @@
 <dict>
 	<key>EDUVPN_CLIENT_ID</key>
 	<string>$(EDUVPN_CLIENT_ID)</string>
-	<key>UPDATES_JSON_URL</key>
-	<string>$(UPDATES_JSON_URL)</string>
-	<key>UPDATES_JSON_MINISIG_URL</key>
-	<string>$(UPDATES_JSON_MINISIG_URL)</string>
 	<key>GROUP_ID</key>
 	<string>$(GROUP_ID)</string>
 	<key>TeamIdentifierPrefix</key>
