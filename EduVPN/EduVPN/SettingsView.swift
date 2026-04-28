@@ -20,6 +20,7 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
+    @AppStorage(UserDefaultsKeys.shouldCheckForUpdatesKey.rawValue) private var shouldCheckForUpdates: Bool = true
     #endif
 
     @State private var isResetAppPopoverShown: Bool = false
@@ -130,6 +131,10 @@ struct SettingsView: View {
                         .font(.body)
                     Toggle("Launch at login", isOn: $launchAtLogin)
                         .font(.body)
+                    #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+                    Toggle("Check for updates", isOn: $shouldCheckForUpdates)
+                        .font(.body)
+                    #endif
                     Divider()
                         .padding(.vertical, 5)
                     HStack {

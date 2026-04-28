@@ -63,6 +63,7 @@ struct AppMenuCommands: Commands {
     let appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "app"
 
     @Binding var isSettingsShown: Bool
+    @AppStorage(UserDefaultsKeys.shouldCheckForUpdatesKey.rawValue) private var shouldCheckForUpdates: Bool = true
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
@@ -81,6 +82,13 @@ struct AppMenuCommands: Commands {
                 isSettingsShown = true
             }
             .keyboardShortcut(",", modifiers: [.command])
+            #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+            if shouldCheckForUpdates {
+                Button("Check for Updates") {
+                    menuBridge.mainViewModel?.updateManager.beginCheckForUpdatesExplicit()
+                }
+            }
+            #endif
         }
     }
 }

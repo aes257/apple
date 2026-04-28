@@ -31,6 +31,17 @@ struct UpdateAvailableView: View {
                 }
                 .controlSize(.small)
                 Divider()
+            } else if updateManager.isCheckingForUpdatesMessageShown {
+                HStack {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .controlSize(.mini)
+                    Text("Checking for updates ...")
+                }
+                Divider()
+            } else if updateManager.isNoUpdatesMessageShown {
+                Text("No updates found")
+                Divider()
             }
         }
         .frame(minWidth: 30)

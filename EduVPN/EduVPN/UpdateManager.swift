@@ -116,6 +116,13 @@ class UpdateManager: NSObject, ObservableObject {
         }
     }
 
+    #if os(macOS)
+    @AppStorage(UserDefaultsKeys.shouldCheckForUpdatesKey.rawValue)
+    private var shouldCheckForUpdates: Bool = true
+    #endif
+
+    @Published var isCheckingForUpdatesMessageShown = false
+    @Published var isNoUpdatesMessageShown = false
     @Published var availableUpdateInfo: UpdateInfo? = nil
 
     @Published var updateState: UpdateState = .idle {
@@ -132,12 +139,15 @@ class UpdateManager: NSObject, ObservableObject {
     @Published var progressPercentage: Float = 0.0
     @Published var isOpeningInstallerPackage = false
 
+    private var isCheckingForUpdates = false
+
     private lazy var installerDownloadURLSession = URLSession(configuration: .default,
                                                               delegate: self,
                                                               delegateQueue: nil)
 
     private var installerDownloadTask: URLSessionDownloadTask?
     private var installerVerifyTask: Task<Bool, any Error>?
+    private var timer: Timer?
 
     private var downloadProgress: Float = 0 {
         didSet {
@@ -161,10 +171,55 @@ class UpdateManager: NSObject, ObservableObject {
         logger.log("UpdatesManager.init()")
         self.logger = logger
         self.clientId = clientId
+        super.init()
+        self.beginPeriodicallyCheckingForUpdatesImplicit()
+    }
+
+    func beginCheckForUpdatesExplicit() {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        self.isCheckingForUpdatesMessageShown = true
+        self.isNoUpdatesMessageShown = false
+        Task {
+            await self.checkForUpdates()
+            self.isCheckingForUpdatesMessageShown = false
+            if self.availableUpdateInfo == nil {
+                self.isNoUpdatesMessageShown = true
+                try await Task.sleep(nanoseconds: 2_000_000_000)
+                self.isNoUpdatesMessageShown = false
+            }
+        }
+        #endif
+    }
+
+    func beginPeriodicallyCheckingForUpdatesImplicit() {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        Task {
+            try await Task.sleep(nanoseconds: 5_000_000_000)
+            await self.checkForUpdates()
+            let timer = Timer(timeInterval: 60 * 60 /*1 hour*/, repeats: true) { [weak self] _ in
+                guard let self = self else { return }
+                Task {
+                    await self.checkForUpdates()
+                }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            self.timer = timer
+        }
+        #endif
     }
 
     func checkForUpdates() async {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        self.logger.log("\(#function)")
+        guard shouldCheckForUpdates else {
+            self.logger.log("\(#function): Checking for updates is disabled. Aborting.")
+            return
+        }
+        guard !isCheckingForUpdates else {
+            self.logger.log("\(#function): Already checking")
+            return
+        }
+        self.isCheckingForUpdates = true
         logger.log("UpdatesManager.checkForUpdates()")
         let updateInfos = await getUpdateInfos()
         let updateInfo = findRelevantUpdate(updateInfos: updateInfos)
@@ -175,6 +230,7 @@ class UpdateManager: NSObject, ObservableObject {
         }
         self.availableUpdateInfo = updateInfo
         #endif
+        self.isCheckingForUpdates = false
     }
 
     func beginUpdate() async {
