@@ -155,6 +155,8 @@ class UpdateManager: NSObject, ObservableObject {
         }
     }
 
+    public var tunnelManager: TunnelManager? = nil
+
     init(clientId: String, logger: Logger) {
         logger.log("UpdatesManager.init()")
         self.logger = logger
@@ -227,6 +229,15 @@ class UpdateManager: NSObject, ObservableObject {
                     self.logger.log("\(#function): Installer verification failed.")
                     self.updateState = .error
                     return
+                }
+                if let tunnelManager = tunnelManager, tunnelManager.isVPNOn() {
+                    self.updateState = .stoppingVPN
+                    do {
+                        try await tunnelManager.disableVPN()
+                    } catch {
+                        logger.log("\(#function): Error stopping VPN: \(error)")
+                        self.updateState = .error
+                    }
                 }
                 await MainActor.run {
                     self.logger.log("\(#function): Opening installer")

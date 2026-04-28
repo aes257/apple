@@ -182,6 +182,7 @@ class MainViewModel: ObservableObject {
                         self.isSystemExtensionActivationInstructionsShown = false
                     }
                     await self.initializeTunnelManager()
+                    self.updateManager.tunnelManager = self.tunnelManager
                 }
             }
         }
@@ -189,6 +190,7 @@ class MainViewModel: ObservableObject {
         #else
         Task {
             await self.initializeTunnelManager()
+            self.updateManager.tunnelManager = self.tunnelManager
         }
         #endif
     }
