@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		6F0E0A5B2F9768C400B374AD /* BLAKE2 in Frameworks */ = {isa = PBXBuildFile; productRef = 6F0E0A5A2F9768C400B374AD /* BLAKE2 */; };
-		6F0E0A5D2F9768DD00B374AD /* BLAKE2 in Frameworks */ = {isa = PBXBuildFile; productRef = 6F0E0A5C2F9768DD00B374AD /* BLAKE2 */; };
 		6F192FCF2F5EC89A00C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = 6F192D592F5EC4F500C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension */; };
 		6F3286642F4C453B00A1139E /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */; };
@@ -253,6 +252,7 @@
 				"Resources/iOS/Assets-Common.xcassets",
 				"Resources/iOS/Assets-eduVPN.xcassets",
 				"Resources/iOS/Assets-LetsConnectVPN.xcassets",
+				SignatureHelper.swift,
 				SystemExtensionHelper.swift,
 			);
 			target = 6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */;
@@ -349,7 +349,6 @@
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
 				6F82E1672D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension in Frameworks */,
 				6F82E16D2D4B5ED400FE9E22 /* TunnelKit in Frameworks */,
-				6F0E0A5D2F9768DD00B374AD /* BLAKE2 in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
