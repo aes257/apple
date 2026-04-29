@@ -157,27 +157,27 @@ date "+ (at %H:%M:%S)"
 INSTALLER_SCRIPTS_DIR="/tmp/${APP_ID}_developer_id_installer_scripts"
 rm -rf "${INSTALLER_SCRIPTS_DIR}"
 mkdir -p "${INSTALLER_SCRIPTS_DIR}"
-PIS="${INSTALLER_SCRIPTS_DIR}/preinstall"
-echo "#!/bin/sh" > ${PIS}
-echo "date > /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
-echo "if pgrep -x -f \"/Applications/${APP_NAME}.app/Contents/MacOS/${APP_NAME}\"; then" >> ${PIS}
-echo "    echo \"App is running. Telling it to quit.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
-echo "    osascript -e 'tell application \"/Applications/${APP_NAME}.app\" to quit'" >> ${PIS}
-echo "    command_status=\$?" >> ${PIS}
-echo "    echo \"command_status = \$command_status\"  >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
-echo "    if [ \"\$command_status\" -ne 0 ]; then" >> ${PIS}
-echo "      echo \"exiting with status 1\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
-echo "      exit 1" >> ${PIS}
-echo "    fi" >> ${PIS}
-echo "else" >> ${PIS}
-echo "    if pgrep -x \"${APP_ID}.TunnelExtension\"; then" >> ${PIS}
-echo "        echo \"Tunnel is on, but app is not running. Continuing with installation.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
-echo "    fi" >> ${PIS}
-echo "fi" >> ${PIS}
-echo "echo \"exiting with status 0\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PIS}
-echo "exit 0" >> ${PIS}
+PRE="${INSTALLER_SCRIPTS_DIR}/preinstall"
+echo "#!/bin/sh" > ${PRE}
+echo "date > /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "if pgrep -x -f \"/Applications/${APP_NAME}.app/Contents/MacOS/${APP_NAME}\"; then" >> ${PRE}
+echo "    echo \"App is running. Telling it to quit.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "    osascript -e 'tell application \"/Applications/${APP_NAME}.app\" to quit'" >> ${PRE}
+echo "    command_status=\$?" >> ${PRE}
+echo "    echo \"command_status = \$command_status\"  >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "    if [ \"\$command_status\" -ne 0 ]; then" >> ${PRE}
+echo "      echo \"exiting with status 1\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "      exit 1" >> ${PRE}
+echo "    fi" >> ${PRE}
+echo "else" >> ${PRE}
+echo "    if pgrep -x \"${APP_ID}.TunnelExtension\"; then" >> ${PRE}
+echo "        echo \"Tunnel is on, but app is not running. Continuing with installation.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "    fi" >> ${PRE}
+echo "fi" >> ${PRE}
+echo "echo \"exiting with status 0\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "exit 0" >> ${PRE}
 
-chmod +x ${PIS}
+chmod +x ${PRE}
 
 pkgbuild --root "${APP_FILENAME}" --identifier ${APP_ID} --version ${APP_VERSION} --install-location "/Applications/${APP_NAME}.app" --scripts "${INSTALLER_SCRIPTS_DIR}" --min-os-version ${MIN_MACOS_VERSION} --sign "${CERTIFICATE_CN}" ${PACKAGE_FILENAME}
 
