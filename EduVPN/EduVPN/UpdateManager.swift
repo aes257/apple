@@ -446,6 +446,7 @@ extension UpdateManager {
                             signatureWithMetadata: updatesJsonMinisignSignature,
                             data: updatesJsonUrlData,
                             publicKeyWithMetadata: publicKey)
+                        logger.log("updates.json signature validated with public key '\(publicKeyString)'")
                         do {
                             let updatesJSONInfo = try JSONDecoder().decode(UpdatesJSONInfo.self, from: updatesJsonUrlData)
                             let savedV = UserDefaults.standard.integer(forKey: UserDefaultsKeys.updatesJsonLastSeenVKey.rawValue)
