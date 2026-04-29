@@ -29,11 +29,13 @@ struct MainView: View {
 
     private let logger: Logger
     private let appName: String
+    private let appVersion: String
 
     @AppStorage(UserDefaultsKeys.isPrivacyDisclaimerAcceptedKey.rawValue) private var isPrivacyDisclaimerAccepted: Bool = false
 
     @ObservedObject private var viewModel: MainViewModel
     @State private var isSytemExtensionSettingsInstructionsShown: Bool = false
+    @State private var isUpdatedAlertShown = false
 
     init(viewModel: MainViewModel, appDelegate: NSObject?, isSettingsShown: Binding<Bool>) {
         self._viewModel = ObservedObject(wrappedValue: viewModel)
@@ -44,7 +46,8 @@ struct MainView: View {
         (appDelegate as? AppDelegate)?.mainViewModel = viewModel
         #endif
 
-        self.appName = Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String ?? "eduVPN"
+        self.appName = (Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String) ?? "eduVPN"
+        self.appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
     }
 
     var body: some View {
@@ -382,6 +385,11 @@ struct MainView: View {
                 }
             )
         }
+        .alert("\(self.appName) updated to version \(self.appVersion)", isPresented: $isUpdatedAlertShown) {
+            Button("Ok") { }
+        } message: {
+            Text("Please close the Installer window.")
+        }
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
             if let alertError = alertError, alertError.shouldShowToUser {
@@ -396,6 +404,9 @@ struct MainView: View {
                 self.alertError = nil
                 viewModel.alertError = nil
             }
+        }
+        .onChange(of: viewModel.updateManager.isUpdatedAlertShown) { isUpdatedAlertShown in
+            self.isUpdatedAlertShown = isUpdatedAlertShown
         }
     }
 }

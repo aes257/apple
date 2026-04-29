@@ -138,6 +138,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
     @Published var progressPercentage: Float = 0.0
     @Published var isOpeningInstallerPackage = false
+    @Published var isUpdatedAlertShown = false
 
     private var isCheckingForUpdates = false
 
@@ -172,8 +173,25 @@ class UpdateManager: NSObject, ObservableObject {
         logger.log("UpdatesManager.init()")
         self.logger = logger
         self.clientId = clientId
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         super.init()
         self.beginPeriodicallyCheckingForUpdatesImplicit()
+        self.showMessageIfOpenedFromInstaller()
+        #endif
+    }
+
+    func showMessageIfOpenedFromInstaller() {
+        let currentAppVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
+        let lastLaunchedAppVersion = UserDefaults.standard.string(forKey: UserDefaultsKeys.lastLaunchedAppVersionKey.rawValue) ?? ""
+        if CommandLine.arguments.contains("-from_installer") {
+            logger.log("\(#function): lastLaunchedAppVersion = '\(lastLaunchedAppVersion)', currentAppVersion = '\(currentAppVersion)'")
+            let isUpdated = (lastLaunchedAppVersion != "" && currentAppVersion != lastLaunchedAppVersion)
+            if isUpdated {
+                self.isUpdatedAlertShown = true
+                Self.clearDownloadedInstallerPackages()
+            }
+        }
+        UserDefaults.standard.setValue(currentAppVersion, forKey: UserDefaultsKeys.lastLaunchedAppVersionKey.rawValue)
     }
 
     func beginCheckForUpdatesExplicit() {
@@ -332,6 +350,21 @@ extension UpdateManager {
         }
         let updatesDirURL = applicationSupportURL.appendingPathComponent("update")
         return updatesDirURL.appendingPathComponent(installerPackageURL.lastPathComponent)
+    }
+
+    static func clearDownloadedInstallerPackages() {
+        let fileManager = FileManager.default
+        guard let applicationSupportURL = try? fileManager.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask, appropriateFor: nil, create: true) else {
+            return
+        }
+        let updatesDirURL = applicationSupportURL.appendingPathComponent("update")
+        if let fileURLs = try? fileManager.contentsOfDirectory(at: updatesDirURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+            for fileURL in fileURLs {
+                try? fileManager.removeItem(at: fileURL) // Deletes items individually
+            }
+        }
     }
 }
 

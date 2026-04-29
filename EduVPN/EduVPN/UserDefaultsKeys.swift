@@ -11,6 +11,7 @@ enum UserDefaultsKeys: String, CaseIterable {
     case hasAskedUserOnNotifyBeforeSessionExpiryKey = "hasAskedUserOnNotifyBeforeSessionExpiry"
     case isPrivacyDisclaimerAcceptedKey = "isPrivacyDisclaimerAccepted"
     case disableAutoConnectAtLaunchKey = "disableAutoConnectAtLaunch"
+    case lastLaunchedAppVersionKey = "lastLaunchedAppVersion"
 #if os(macOS)
     case showInStatusBarKey = "showInStatusBar"
     case isStatusItemInColorKey = "isStatusItemInColor"
