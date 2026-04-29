@@ -160,6 +160,11 @@ mkdir -p "${INSTALLER_SCRIPTS_DIR}"
 PRE="${INSTALLER_SCRIPTS_DIR}/preinstall"
 echo "#!/bin/sh" > ${PRE}
 echo "date > /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "codesign -dvvv \"/Applications/${APP_NAME}.app\" 2>&1 | grep -E \"^Authority=\" -m 1 | grep -q -E \"^Authority=Apple\"" >> ${PRE}
+echo "if [ \$? -eq 0 ]; then"  >> ${PRE}
+echo "    echo \"App Store version of ${APP_NAME}.app is installed. Aborting installation of non-app store version.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
+echo "    exit 1"  >> ${PRE}
+echo "fi" >> ${PRE}
 echo "if pgrep -x -f \"/Applications/${APP_NAME}.app/Contents/MacOS/${APP_NAME}\"; then" >> ${PRE}
 echo "    echo \"App is running. Telling it to quit.\" >> /tmp/${APP_ID}_preinstall_script.log" >> ${PRE}
 echo "    osascript -e 'tell application \"/Applications/${APP_NAME}.app\" to quit'" >> ${PRE}
