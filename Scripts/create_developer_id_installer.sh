@@ -179,6 +179,16 @@ echo "exit 0" >> ${PRE}
 
 chmod +x ${PRE}
 
+POST="${INSTALLER_SCRIPTS_DIR}/postinstall"
+echo "#!/bin/sh" > ${POST}
+echo "date > /tmp/${APP_ID}_postinstall_script.log" >> ${POST}
+echo "echo \"Running: open \'/Applications/${APP_NAME}.app\' --args -from_installer\" >> /tmp/${APP_ID}_postinstall_script.log" >> ${POST}
+echo "open \"/Applications/${APP_NAME}.app\" --args -from_installer"  >> ${POST}
+echo "echo \"exiting with status 0\" >> /tmp/${APP_ID}_postinstall_script.log" >> ${POST}
+echo "exit 0" >> ${POST}
+
+chmod +x ${POST}
+
 pkgbuild --root "${APP_FILENAME}" --identifier ${APP_ID} --version ${APP_VERSION} --install-location "/Applications/${APP_NAME}.app" --scripts "${INSTALLER_SCRIPTS_DIR}" --min-os-version ${MIN_MACOS_VERSION} --sign "${CERTIFICATE_CN}" ${PACKAGE_FILENAME}
 
 if [ $? -ne 0 ]; then
