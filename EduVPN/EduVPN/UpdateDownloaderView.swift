@@ -22,6 +22,13 @@ struct UpdateDownloaderView: View {
                 Divider()
                 if updateManager.updateState == .error {
                     Text("There was an error while updating.")
+                } else if updateManager.updateState == .verified {
+                    Text("Downloaded and verified installer package")
+                    Button("Install Update") {
+                        Task {
+                            await updateManager.beingOpeningInstaller()
+                        }
+                    }
                 } else {
                     ProgressView(updateManager.updateState.description, value: updateManager.progressPercentage, total: 100)
                         .progressViewStyle(.linear)
@@ -44,7 +51,7 @@ struct UpdateDownloaderView: View {
         .padding()
         .onAppear {
             Task {
-                await updateManager.beginUpdate()
+                await updateManager.beginDownloadAndVerifyUpdate()
             }
         }
         .onChange(of: updateManager.isOpeningInstallerPackage) { isOpening in

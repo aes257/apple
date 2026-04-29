@@ -82,7 +82,7 @@ class UpdateManager: NSObject, ObservableObject {
         case idle
         case downloading
         case verifying
-        case stoppingVPN
+        case verified
         case error
 
         var description: String {
@@ -90,7 +90,7 @@ class UpdateManager: NSObject, ObservableObject {
                 case .idle: " "
                 case .downloading: "Downloading ..."
                 case .verifying: "Verifying ..."
-                case .stoppingVPN: "Stopping VPN ..."
+                case .verified: "Verified"
                 case .error: "Error"
             }
         }
@@ -100,7 +100,7 @@ class UpdateManager: NSObject, ObservableObject {
                 case .idle: 0
                 case .downloading: 0
                 case .verifying: 60
-                case .stoppingVPN: 90
+                case .verified: 100
                 case .error: 0
             }
         }
@@ -109,8 +109,8 @@ class UpdateManager: NSObject, ObservableObject {
             switch self {
                 case .idle: 0
                 case .downloading: 60
-                case .verifying: 30
-                case .stoppingVPN: 10
+                case .verifying: 40
+                case .verified: 100
                 case .error: 0
             }
         }
@@ -148,6 +148,7 @@ class UpdateManager: NSObject, ObservableObject {
     private var installerDownloadTask: URLSessionDownloadTask?
     private var installerVerifyTask: Task<Bool, any Error>?
     private var timer: Timer?
+    private var installerLocationURL: URL?
 
     private var downloadProgress: Float = 0 {
         didSet {
@@ -233,7 +234,7 @@ class UpdateManager: NSObject, ObservableObject {
         self.isCheckingForUpdates = false
     }
 
-    func beginUpdate() async {
+    func beginDownloadAndVerifyUpdate() async {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let updateInfo = self.availableUpdateInfo else {
             return
@@ -254,6 +255,7 @@ class UpdateManager: NSObject, ObservableObject {
                 } else {
                     self.logger.log("Starting download of package file from \(installerURL.absoluteString)")
                     self.updateState = .downloading
+                    self.installerLocationURL = nil
                     let task = installerDownloadURLSession.downloadTask(with: installerURL)
                     self.installerDownloadTask = task
                     task.resume()
@@ -275,31 +277,41 @@ class UpdateManager: NSObject, ObservableObject {
         #endif
     }
 
+    func beingOpeningInstaller() async {
+        guard let installerLocationURL = self.installerLocationURL else {
+            self.logger.log("\(#function): installerLocationURL is not set")
+            return
+        }
+        if let tunnelManager = tunnelManager, tunnelManager.isVPNOn() {
+            self.updateState = .verified
+            do {
+                try await tunnelManager.disableVPN()
+            } catch {
+                logger.log("\(#function): Error stopping VPN: \(error)")
+                self.updateState = .error
+            }
+        }
+        await MainActor.run {
+            self.logger.log("\(#function): Opening installer")
+            self.isOpeningInstallerPackage = true
+            self.updateState = .idle
+            NSWorkspace.shared.open(installerLocationURL)
+        }
+    }
+
     func installerDownloadCompleted(installerLocationURL: URL?) {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.installerDownloadTask = nil
         if let installerLocationURL = installerLocationURL {
             Task {
                 let isVerified = await verifyInstallerPackageFile(localFileURL: installerLocationURL)
-                if !isVerified {
+                if isVerified {
+                    self.logger.log("\(#function): Installer verified.")
+                    self.installerLocationURL = installerLocationURL
+                    self.updateState = .verified
+                } else {
                     self.logger.log("\(#function): Installer verification failed.")
                     self.updateState = .error
-                    return
-                }
-                if let tunnelManager = tunnelManager, tunnelManager.isVPNOn() {
-                    self.updateState = .stoppingVPN
-                    do {
-                        try await tunnelManager.disableVPN()
-                    } catch {
-                        logger.log("\(#function): Error stopping VPN: \(error)")
-                        self.updateState = .error
-                    }
-                }
-                await MainActor.run {
-                    self.logger.log("\(#function): Opening installer")
-                    self.isOpeningInstallerPackage = true
-                    self.updateState = .idle
-                    NSWorkspace.shared.open(installerLocationURL)
                 }
             }
         } else {
