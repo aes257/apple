@@ -351,6 +351,7 @@ extension UpdateManager {
     }
 
     private func getUpdateInfos() async -> [UpdateInfo] {
+        logger.log("\(#function)")
         let updatesURLs: (URL, URL)? = {
             if let updatesJsonUrlString = Bundle.main.infoDictionary?["UPDATES_JSON_URL"] as? String {
                 let updatesJsonUrl = URL(string: "https://\(updatesJsonUrlString)")
@@ -362,6 +363,7 @@ extension UpdateManager {
                 let updatesJsonMinisignURL: URL? = URL(string: updatesJsonMinisignUrlString)
                 if let updatesJsonUrl = updatesJsonUrl,
                    let updatesJsonMinisignURL = updatesJsonMinisignURL {
+                    logger.log("\(#function): About to fetch \(updatesJsonUrl.absoluteString) and \(updatesJsonMinisignURL.absoluteString)")
                     return (updatesJsonUrl, updatesJsonMinisignURL)
                 } else {
                     logger.log("Error: One or both of the updates JSON URLs is / are malformed:")
