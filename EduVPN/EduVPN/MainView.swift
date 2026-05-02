@@ -54,7 +54,7 @@ struct MainView: View {
         ZStack {
             VStack {
                 #if os(macOS)
-                Text("Please follow the instructions in the Installer window to update \(self.appName)")
+                Text("Please follow the instructions in the Installer window to update \(self.appName).\n\nOnce the new version is installed, if this window is still open, close \(appName) and relaunch it.")
                     .font(.title3)
                     .foregroundColor(Color("RegularUITextColor", bundle: .main))
                     .multilineTextAlignment(.center)
