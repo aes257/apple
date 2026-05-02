@@ -449,16 +449,10 @@ extension UpdateManager {
                         logger.log("updates.json signature validated with public key '\(publicKeyString)'")
                         do {
                             let updatesJSONInfo = try JSONDecoder().decode(UpdatesJSONInfo.self, from: updatesJsonUrlData)
-                            let savedV = UserDefaults.standard.integer(forKey: UserDefaultsKeys.updatesJsonLastSeenVKey.rawValue)
-                            let fetchedV = updatesJSONInfo.v
-                            if savedV <= fetchedV {
-                                if let appId = Bundle.main.bundleIdentifier {
-                                    return updatesJSONInfo.updates[appId] ?? []
-                                } else {
-                                    return []
-                                }
+                            if let appId = Bundle.main.bundleIdentifier {
+                                return updatesJSONInfo.updates[appId] ?? []
                             } else {
-                                logger.log("v in updates.json (\(fetchedV)) is lesser than previously seen value, so ignoring this updates.json")
+                                return []
                             }
                         } catch {
                             logger.log("Error parsing updates.json: \(error)")
@@ -674,11 +668,9 @@ extension UpdateManager: URLSessionDownloadDelegate {
 }
 
 struct UpdatesJSONInfo: Decodable {
-    var v: Int
     fileprivate var updates: [String:[UpdateInfo]]
 
     enum CodingKeys: String, CodingKey {
-        case v = "v"
         case updates = "updates_v1"
     }
 }
