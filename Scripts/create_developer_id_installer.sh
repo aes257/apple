@@ -27,19 +27,6 @@ else
     exit
 fi
 
-# Read app version from AppVersion.xcconfig
-APPVERSION_XCCONFIG="EduVPN/xcconfig/AppVersion.xcconfig"
-if [ -e ${APPVERSION_XCCONFIG} ]; then
-	APP_VERSION=$(grep -w "^APP_MARKETING_VERSION" ${APPVERSION_XCCONFIG} | cut -d'=' -f2 | tr -d ' ')
-else
-	echo "Can't find '${APPVERSION_XCCONFIG}'. Please run this script from the repo root directory."
-	exit
-fi
-if [ -z "${APP_VERSION}" ]; then
-    echo "Error: Could not figure out app version from '${APPVERSION_XCCONFIG}'"
-    exit
-fi
-
 # Read min macOS deployment version from Xcode project file
 XCODEPROJ_FILE="EduVPN/EduVPN.xcodeproj/project.pbxproj"
 if [ -e ${XCODEPROJ_FILE} ]; then
@@ -105,6 +92,13 @@ case "${n}" in
         DEVELOPMENT_TEAM=${GOVVPN_DEVELOPMENT_TEAM}
 	CERTIFICATE_CN=${GOVVPN_INSTALLER_CERTIFICATE_CN}
 esac
+
+# Read app version from the app bundle
+APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" ${APP_FILENAME}/Contents/Info.plist)
+if [ -z "${APP_VERSION}" ]; then
+    echo "Error: Could not figure out app version"
+    exit
+fi
 
 echo "Creating installation package with:"
 echo "  APP_NAME = ${APP_NAME}"
