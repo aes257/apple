@@ -176,7 +176,9 @@ class UpdateManager: NSObject, ObservableObject {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         super.init()
         self.beginPeriodicallyCheckingForUpdatesImplicit()
-        self.showMessageIfOpenedFromInstaller()
+        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(2)) {
+            self.showMessageIfOpenedFromInstaller()
+        }
         #endif
     }
 
