@@ -388,7 +388,7 @@ struct MainView: View {
         .alert("\(self.appName) updated to version \(self.appVersion)", isPresented: $isUpdatedAlertShown) {
             Button("Ok") { }
         } message: {
-            Text("Please close the Installer window.")
+            Text("You many now close the Installer.")
         }
         .alert(isPresented: $isAlertPresented, error: alertError)
         .onChange(of: viewModel.alertError) { alertError in
