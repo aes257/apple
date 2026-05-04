@@ -31,17 +31,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        mainViewModel?.logger.log("applicationShouldTerminate")
         guard let tunnelManager = mainViewModel?.tunnelManager else {
+            mainViewModel?.logger.log("applicationShouldTerminate: No tunnelManager. Returning terminateNow.")
             return .terminateNow
         }
 
         if !tunnelManager.isVPNOn() {
+            mainViewModel?.logger.log("applicationShouldTerminate: VPN is not on. Returning terminateNow.")
             return .terminateNow
         }
 
         if isQuittingForLogoutShutdownOrRestart() {
+            mainViewModel?.logger.log("applicationShouldTerminate: Invoking silentlyStopVPNAndQuit")
             return silentlyStopVPNAndQuit(tunnelManager: tunnelManager)
         } else {
+            mainViewModel?.logger.log("applicationShouldTerminate: Showing confirmation alert")
             return showAlertConfirmingStopVPNAndQuit(tunnelManager: tunnelManager)
         }
     }
@@ -51,6 +56,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        mainViewModel?.logger.log("applicationWillTerminate")
         do {
             try EduVPNCommon.shared.deregister()
         } catch {
