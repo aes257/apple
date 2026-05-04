@@ -406,7 +406,10 @@ struct MainView: View {
             }
         }
         .onChange(of: viewModel.updateManager.isUpdatedAlertShown) { isUpdatedAlertShown in
-            self.isUpdatedAlertShown = isUpdatedAlertShown
+            logger.log("viewModel.isUpdatedAlertShown changed to \(isUpdatedAlertShown)")
+            if isUpdatedAlertShown {
+                self.isUpdatedAlertShown = isUpdatedAlertShown
+            }
         }
     }
 }
