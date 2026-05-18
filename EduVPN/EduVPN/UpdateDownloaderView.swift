@@ -26,7 +26,7 @@ struct UpdateDownloaderView: View {
                     Text("Downloaded and verified installer package")
                     Button("Install Update") {
                         Task {
-                            await updateManager.beingOpeningInstaller()
+                            await updateManager.beginOpeningInstaller()
                         }
                     }
                 } else {

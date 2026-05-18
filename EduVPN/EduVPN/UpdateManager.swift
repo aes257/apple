@@ -297,7 +297,8 @@ class UpdateManager: NSObject, ObservableObject {
         #endif
     }
 
-    func beingOpeningInstaller() async {
+    func beginOpeningInstaller() async {
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let installerLocationURL = self.installerLocationURL else {
             self.logger.log("\(#function): installerLocationURL is not set")
             return
@@ -317,6 +318,7 @@ class UpdateManager: NSObject, ObservableObject {
             self.updateState = .idle
             NSWorkspace.shared.open(installerLocationURL)
         }
+        #endif
     }
 
     func installerDownloadCompleted(installerLocationURL: URL?) {
