@@ -3764,7 +3764,7 @@
 			repositoryURL = "https://codeberg.org/eduVPN/tunnelkit.git";
 			requirement = {
 				kind = revision;
-				revision = ab1d1e6780213e1715ba3f2948dd7b4dc82f7a7a;
+				revision = 5dc7fec02c9415d76553b375a1e0fa46153060a8;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
