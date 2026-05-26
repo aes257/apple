@@ -28,6 +28,12 @@
 		6FC8D1B92D48CF8E006107CF /* TunnelExtension-macOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		6FC8D1F32D48D2B5006107CF /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */; };
 		6FC8D1FB2D48D2B5006107CF /* TunnelExtension-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6FC9D6012FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */; };
+		6FC9D6022FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */; };
+		6FC9D6032FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */; };
+		6FC9D6042FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */; };
+		6FC9D6052FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */; };
+		6FC9D6062FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */; };
 		6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */; };
 		6FD53DE32F484CA1000C95CF /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E22D49E936000E2D4F /* Logger.swift */; };
 		6FD53DE42F484CA1000C95CF /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3E32D49E936000E2D4F /* Shared.swift */; };
@@ -223,6 +229,7 @@
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
 		6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		6FD0BC8C2D54A2FE00C78717 /* libeduvpn_common.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libeduvpn_common.a; path = EduVPNCommon/Sources/CEduVPNCommon/macosx/libeduvpn_common.a; sourceTree = "<group>"; };
 		6FD53DF72F484F44000C95CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6FD53DF82F484F44000C95CF /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
@@ -407,6 +414,7 @@
 		6FC1A4F42D421C59005DF64E = {
 			isa = PBXGroup;
 			children = (
+				6FC9D6002FC5CA4E0013F0DB /* PrivacyInfo.xcprivacy */,
 				6F192D592F5EC4F500C693A3 /* $(APP_ID_DEV_ID).TunnelExtension.systemextension */,
 				6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */,
 				6F48C1A22DF00FD500C3B065 /* EduVPN-macOS.xcconfig */,
@@ -831,6 +839,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FC9D6032FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -838,6 +847,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FC9D6012FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -845,6 +855,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FC9D6052FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -852,6 +863,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FC9D6062FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -859,6 +871,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FC9D6022FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -866,6 +879,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FC9D6042FC5CF7C0013F0DB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
