@@ -1,4 +1,4 @@
-// DO NOT COMMIT THIS FILE TO THE REPO
+//  Copy this file to GovVPN-macOS.xcconfig when building for release
 
 #include "AppVersion.xcconfig"
 

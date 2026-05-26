@@ -1,6 +1,4 @@
-//
-//  Copy this to EduVPN-macOS.xcconfig and edit as required
-//
+//  Copy this file to EduVPN-macOS.xcconfig when building for release
 
 #include "AppVersion.xcconfig"
 

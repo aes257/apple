@@ -1,6 +1,4 @@
-//
-//  Copy this to LetsConnect-macOS.xcconfig for building for App Store release
-//
+//  Copy this file to LetsConnect-macOS.xcconfig when building for release
 
 #include "AppVersion.xcconfig"
 
