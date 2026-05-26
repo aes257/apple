@@ -13,3 +13,4 @@ GROUP_ID = group.com.commonscaretakers.letsconnect.mac
 
 APP_ID_DEV_ID = com.commonscaretakers.letsconnect-nonappstore.mac
 GROUP_ID_DEV_ID = group.com.commonscaretakers.letsconnect-nonappstore.mac
+UPDATES_JSON_URL = app.letsconnect-vpn.org/macos/updates.json

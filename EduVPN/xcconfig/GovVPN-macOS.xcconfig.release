@@ -10,3 +10,7 @@ DEVELOPMENT_TEAM = X6KYQ3HJF5
 
 APP_ID = org.govVPN.macOS
 GROUP_ID = group.org.govVPN.macOS
+
+APP_ID_DEV_ID = org.govVPN-nonappstore.macos
+GROUP_ID_DEV_ID = group.org.govVPN-nonappstore.app
+UPDATES_JSON_URL = cdn.govvpn.nl/macos/updates.json

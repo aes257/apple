@@ -10,3 +10,7 @@ DEVELOPMENT_TEAM = ZYJ4TZX4UU
 
 APP_ID = org.eduvpn.app
 GROUP_ID = group.org.eduvpn.app
+
+APP_ID_DEV_ID = org.eduvpn-nonappstore.app
+GROUP_ID_DEV_ID = group.org.eduvpn-nonappstore.app
+UPDATES_JSON_URL = app.eduvpn.org/macos/updates.json
