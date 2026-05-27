@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.1
+
+- Updated OpenSSL to 3.5.6
+- Updated Go to 1.26
+- Added privacy manifests
+
 ## 4.1.0
 
 - Remove "on-demand" (#570)
