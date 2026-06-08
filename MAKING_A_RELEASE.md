@@ -90,10 +90,11 @@ In Xcode:
   - _Product_ > _Archive_
 
 
-### Building for Developer ID release
+### Making Developer ID releases
 
-#### Build Let's Connect for macOS (Developer ID)
+#### Let's Connect for macOS (Developer ID)
 
+##### Build Let's Connect for macOS (Developer ID)
 ~~~
 cp EduVPN/xcconfig/LetsConnect-macOS.xcconfig.release EduVPN/xcconfig/LetsConnect-macOS.xcconfig
 open EduVPN/EduVPN.xcodeproj/
@@ -127,6 +128,8 @@ In Xcode (assuming Xcode 26):
   - Once notarization is complete (it can take a few minutes), the status in the Organizer window will change to _Ready to distribute_. Hover the mouse on the status, and an _Export App_ button will become visible.
   - Click on _Export App_ and save it somewhere.
 
+##### Create installer for Let's Connect for macOS (Developer ID)
+
 Xcode doesn't provide any UI to create and notarize the app installer, so we'll use a script.
 
 In Terminal / iTerm:
@@ -137,9 +140,49 @@ In Terminal / iTerm:
     ./Scripts/create_developer_id_installer.sh -n letsconnect -u <AppleDev_user> -p <app_specific_password> <exported_notarized_app>
     ```
   - You will need to authorize usage of your private key for signing while the script runs
-  - The installer package will be written to the current directory
+  - The installer package file (letsconnect_x.x.x.pkg) will be written to the current directory
 
-#### Build eduVPN for macOS (Developer ID)
+##### Publish update for Let's Connect for macOS (Developer ID)
+
+  - Create a minisign signature for the package. This SHOULD be a pre-hashed minisign signature (which is the default in minisign).
+    ```
+    # Replace both 'x.x.x's with the version number
+    minisign -S -t "timestamp:`date +%s` file:letsconnect_x.x.x.pkg" -m letsconnect_x.x.x.pkg
+    ```
+  - Verify the signature
+    ```
+    # Replace both 'x.x.x's with the version number
+    minisign -H -V -x letsconnect_x.x.x.pkg.minisig -m letsconnect_x.x.x.pkg -P <public_key>
+    ```
+  - Upload the installer package to
+    ```
+    # Replace the 'x.x.x' with the version number
+    https://app.letsconnect-vpn.org/macos/letsconnect_x.x.x.pkg
+    ```
+    If applicable, also upload to `https://app.letsconnect-vpn.org/macos/letsconnect_latest.pkg`.
+  - Upload the installer package's minisign signature to
+    ```
+    # Replace the 'x.x.x' with the version number
+    https://app.letsconnect-vpn.org/macos/letsconnect_x.x.x.pkg.minisig
+    ```
+  - Edit the `updates.json` file at `https://app.letsconnect-vpn.org/macos/updates.json` to include this release.
+    See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
+  - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
+    ```
+    minisign -S -t "timestamp:`date +%s` file:updates.json" -m updates.json
+    ```
+  - Verify the signature
+    ```
+    minisign -V -x updates.json.minisig -m updates.json -P <public_key>
+    ```
+  - Upload the minisign signature for the updated `updates.json` file to
+    ```
+    https://app.letsconnect-vpn.org/macos/updates.json
+    ```
+
+#### eduVPN for macOS (Developer ID)
+
+##### Build eduVPN for macOS (Developer ID)
 
 ~~~
 cp EduVPN/xcconfig/eduVPN-macOS.xcconfig.release EduVPN/xcconfig/eduVPN-macOS.xcconfig
@@ -174,6 +217,8 @@ In Xcode (assuming Xcode 26):
   - Once notarization is complete (it can take a few minutes), the status in the Organizer window will change to _Ready to distribute_. Hover the mouse on the status, and an _Export App_ button will become visible.
   - Click on _Export App_ and save it somewhere.
 
+##### Create installer for eduVPN for macOS (Developer ID)
+
 Xcode doesn't provide any UI to create and notarize the app installer, so we'll use a script.
 
 In Terminal / iTerm:
@@ -186,7 +231,46 @@ In Terminal / iTerm:
   - You will need to authorize usage of your private key for signing while the script runs
   - The installer package will be written to the current directory
 
-#### Build govVPN for macOS (Developer ID)
+##### Publish update for eduVPN for macOS (Developer ID)
+
+  - Create a minisign signature for the package. This SHOULD be a pre-hashed minisign signature (which is the default in minisign).
+    ```
+    # Replace both 'x.x.x's with the version number
+    minisign -S -t "timestamp:`date +%s` file:eduvpn_x.x.x.pkg" -m eduvpn_x.x.x.pkg
+    ```
+  - Verify the signature
+    ```
+    # Replace both 'x.x.x's with the version number
+    minisign -H -V -x eduvpn_x.x.x.pkg.minisig -m eduvpn_x.x.x.pkg -P <public_key>
+    ```
+  - Upload the installer package to
+    ```
+    # Replace the 'x.x.x' with the version number
+    https://app.eduvpn.org/macos/eduvpn_x.x.x.pkg
+    ```
+    If applicable, also upload to `https://app.eduvpn.org/macos/eduvpn_latest.pkg`.
+  - Upload the installer package's minisign signature to
+    ```
+    # Replace the 'x.x.x' with the version number
+    https://app.eduvpn.org/macos/eduvpn_x.x.x.pkg.minisig
+    ```
+  - Edit the `updates.json` file at `https://app.eduvpn.org/macos/updates.json` to include this release.
+    See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
+  - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
+    ```
+    minisign -S -t "timestamp:`date +%s` file:updates.json" -m updates.json
+    ```
+  - Verify the signature
+    ```
+    minisign -V -x updates.json.minisig -m updates.json -P <public_key>
+    ```
+  - Upload the minisign signature for the updated `updates.json` file to
+    ```
+    https://app.eduvpn.org/macos/updates.json
+    ```
+#### govVPN for macOS (Developer ID)
+
+##### Build govVPN for macOS (Developer ID)
 
 ~~~
 cp EduVPN/xcconfig/govVPN-macOS.xcconfig.release EduVPN/xcconfig/govVPN-macOS.xcconfig
@@ -221,6 +305,8 @@ In Xcode (assuming Xcode 26):
   - Once notarization is complete (it can take a few minutes), the status in the Organizer window will change to _Ready to distribute_. Hover the mouse on the status, and an _Export App_ button will become visible.
   - Click on _Export App_ and save it somewhere.
 
+##### Create installer for govVPN for macOS (Developer ID)
+
 Xcode doesn't provide any UI to create and notarize the app installer, so we'll use a script.
 
 In Terminal / iTerm:
@@ -233,3 +319,40 @@ In Terminal / iTerm:
   - You will need to authorize usage of your private key for signing while the script runs
   - The installer package will be written to the current directory
 
+##### Publish update for govVPN for macOS (Developer ID)
+
+  - Create a minisign signature for the package. This SHOULD be a pre-hashed minisign signature (which is the default in minisign).
+    ```
+    # Replace both 'x.x.x's with the version number
+    minisign -S -t "timestamp:`date +%s` file:govvpn_x.x.x.pkg" -m govvpn_x.x.x.pkg
+    ```
+  - Verify the signature
+    ```
+    # Replace both 'x.x.x's with the version number
+    minisign -H -V -x govvpn_x.x.x.pkg.minisig -m govvpn_x.x.x.pkg -P <public_key>
+    ```
+  - Upload the installer package to
+    ```
+    # Replace the 'x.x.x' with the version number
+    https://cdn.govvpn.nl/macos/govvpn_x.x.x.pkg
+    ```
+    If applicable, also upload to `https://cdn.govvpn.nl/macos/govvpn_latest.pkg`.
+  - Upload the installer package's minisign signature to
+    ```
+    # Replace the 'x.x.x' with the version number
+    https://cdn.govvpn.nl/macos/govvpn_x.x.x.pkg.minisig
+    ```
+  - Edit the `updates.json` file at `https://cdn.govvpn.nl/macos/updates.json` to include this release.
+    See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
+  - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
+    ```
+    minisign -S -t "timestamp:`date +%s` file:updates.json" -m updates.json
+    ```
+  - Verify the signature
+    ```
+    minisign -V -x updates.json.minisig -m updates.json -P <public_key>
+    ```
+  - Upload the minisign signature for the updated `updates.json` file to
+    ```
+    https://cdn.govvpn.nl/macos/updates.json
+    ```
