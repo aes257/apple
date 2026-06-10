@@ -487,7 +487,12 @@ extension TunnelManagerProtocol {
     }
 
     func isVPNOn() -> Bool {
-        getConnectionStatus() == .connected
+        switch getConnectionStatus() {
+            case .connected, .connecting, .reasserting:
+                return true
+            default:
+                return false
+        }
     }
 
     func isAutoConnectEnabled() -> Bool {
