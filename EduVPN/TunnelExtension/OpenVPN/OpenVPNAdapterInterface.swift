@@ -71,7 +71,7 @@ class OpenVPNAdapterInterface: TunnelAdapterInterface {
         logger.log("Starting OpenVPN tunnel")
 
         let loggerDestination = LoggerDestination(logger: logger)
-        loggerDestination.minLevel = .debug
+        loggerDestination.minLevel = .info
         loggerDestination.format = "$Dyyyy-MM-dd HH:mm:ss.SSS$d $L $N.$F:$l - $M"
         SwiftyBeaver.addDestination(loggerDestination)
         CoreConfiguration.masksPrivateData = self.configuration.masksPrivateData
