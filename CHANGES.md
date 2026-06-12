@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.2
+
+- Attempt to fix signatures in openssl xcframework
+- Fix for TunnelKit not resuming after suspend (#598)
 ## 4.1.1
 
 - Updated OpenSSL to 3.5.6
