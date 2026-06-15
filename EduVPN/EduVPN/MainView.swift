@@ -558,11 +558,10 @@ struct SystemExtensionSettingsInstructionView: View {
                 .controlSize(.small)
                 .padding(.leading, 10)
                 Text("2. Scroll down to Extensions")
-                Text("3. Select the 'By App' tab")
-                Text("4. Locate '\(appName)' in the list of apps")
-                Text("5. Click on the \(Image(systemName: "info.circle")) next to '\(appName)'")
-                Text("6. Click on the toggle next to 'Network Extension'")
-                Text("7. Authorize with your system password, or Touch ID")
+                Text("3. Select the 'By Category' tab")
+                Text("4. Click on the \(Image(systemName: "info.circle")) next to 'Network Extensions'")
+                Text("5. Click on the toggle next to '\(appName)'")
+                Text("6. Authorize with your system password, or Touch ID")
             } else if #available(macOS 15.0, *) {
                 Text("1. Open System Settings, and go to General > Login Items & Extensions")
                 Button("Open Login Items & Extensions Settings") {
