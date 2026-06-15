@@ -227,9 +227,9 @@ final class TunnelManager: TunnelManagerProtocol {
             if let session = tunnelProviderManager.connection as? NETunnelProviderSession {
                 session.stopTunnel()
             }
-            return try await withCheckedThrowingContinuation { continuation in
-                self.stopTunnelContinuation = continuation
-            }
+        }
+        return try await withCheckedThrowingContinuation { continuation in
+            self.stopTunnelContinuation = continuation
         }
         #else
         if let session = tunnelProviderManager.connection as? NETunnelProviderSession {
