@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/eduVPN/openssl-apple",
       "state" : {
-        "revision" : "75284ccd59d9027d56ba2eae9b44820ee752dc20",
-        "version" : "3.5.605"
+        "revision" : "fc4558d049a5155df550f9fc6777ae61e9a53745",
+        "version" : "3.5.606"
       }
     },
     {
@@ -32,7 +32,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/eduVPN/tunnelkit.git",
       "state" : {
-        "revision" : "5a5729c4683c68251404ec94428380b8a76957e7"
+        "revision" : "642f7481ec4187fe8b6f32eb181a296e249fabb8"
       }
     },
     {
