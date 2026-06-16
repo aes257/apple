@@ -1,9 +1,13 @@
 # Changelog
 
-## 4.1.2
+## 4.1.3
 
 - Attempt to fix signatures in openssl xcframework
-- Fix for TunnelKit not resuming after suspend (#598)
+- Fix TunnelKit not resuming after suspend (#598)
+- Fix connection toggle not working when in reasserting state (#598)
+- Make TunnelKit log level as info after making some required messages as info
+- Fix "Switch to TCP" not working in Developer ID builds
+
 ## 4.1.1
 
 - Updated OpenSSL to 3.5.6
