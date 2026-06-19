@@ -2,7 +2,7 @@
 //  UpdateManager.swift
 //  EduVPN
 
-
+import CryptoKit
 import Foundation
 import SwiftUI
 
@@ -147,7 +147,7 @@ class UpdateManager: NSObject, ObservableObject {
                                                               delegateQueue: nil)
 
     private var installerDownloadTask: URLSessionDownloadTask?
-    private var installerVerifyTask: Task<Bool, any Error>?
+    private var installerVerifyTask: Task<Data, any Error>?
     private var timer: Timer?
     private var installerLocationURL: URL?
 
@@ -486,11 +486,8 @@ extension UpdateManager {
             self.updateState = .error
             return false
         }
-        guard let minisigURL = URL(string: updateInfo.minisigURLString) else {
-            self.logger.log("\(#function): minisigURL is not well formed: \(updateInfo.minisigURLString)")
-            self.updateState = .error
-            return false
-        }
+
+        let expectedSha256HashHexString = updateInfo.sha256HashHexString
 
         var fileSize: Int? = nil
         do {
@@ -516,39 +513,50 @@ extension UpdateManager {
             return false
         }
 
-        self.logger.log("\(#function): Fetching signature from \(minisigURL) for verifying \(localFileURL.lastPathComponent)")
-        let urlSession = URLSession.shared
-        do {
-            let (minisignURLData, _) = try await urlSession.data(from: minisigURL)
-            self.logger.log("\(#function): Fetched signature")
-            let minisignSignature = try SignatureHelper.minisignSignatureFromFile(data: minisignURLData)
-            let publicKeys = ClientConfiguration.updatesDetectionSignaturePublicKeys()
-            for publicKeyString in publicKeys {
-                if let publicKey = Data(base64Encoded: publicKeyString) {
-                    do {
-                        let task = try SignatureHelper.verifyTask(
-                            signatureWithMetadata: minisignSignature,
-                            localFileURL: localFileURL,
-                            publicKeyWithMetadata: publicKey,
-                            readByteCountCallback: {
-                                self.verifyProgress = (fileSizeValue > 0) ? (Float($0) * 0.9 / Float(fileSizeValue)) : 0
-                            })
-                        self.installerVerifyTask = task
-                        let isVerified = (try? await task.value) ?? false
-                        if isVerified {
-                            logger.log("Signature validated with public key '\(publicKeyString)'")
-                        }
-                        return isVerified
-                    } catch {
-                        logger.log("Signature did not validate with public key '\(publicKeyString)': \(error)")
-                    }
-                } else {
-                    logger.log("Public key '\(publicKeyString)' is not in base64 encoding")
+        let task = Task.detached(priority: .background) {
+            let fileHandle = try FileHandle(forReadingFrom: localFileURL)
+            defer {
+                do {
+                    try fileHandle.close()
+                } catch {
+                    // Nothing to do
                 }
             }
-        } catch {
-            logger.log("Error fetching signature: \(error)")
+            do {
+                var hasher = SHA256()
+                var readByteCount = 0
+                while let data = try fileHandle.read(upToCount: 4096) {
+                    try Task.checkCancellation()
+                    hasher.update(data: data)
+                    readByteCount += data.count
+                    Task { [readByteCount] in
+                        await MainActor.run {
+                            self.verifyProgress = (fileSizeValue > 0) ? (Float(readByteCount) * 0.9 / Float(fileSizeValue)) : 0
+                        }
+                    }
+                }
+                try Task.checkCancellation()
+                let digest: Data = Data(hasher.finalize())
+                return digest
+            } catch {
+                return Data()
+            }
         }
+        self.installerVerifyTask = task
+        let computedHash = (try? await task.value) ?? Data()
+
+        if computedHash.count == 32 {
+            let computedHashString = computedHash.map { String(format: "%02x", $0) }.joined()
+            let expectedHashString = updateInfo.sha256HashHexString.lowercased()
+            let isVerified: Bool =  (computedHashString == expectedHashString)
+            if isVerified {
+                logger.log("Installer validated with sha256 comparison")
+            } else {
+                logger.log("Installer not validated. Expected hash '\(expectedHashString)', computed hash '\(computedHashString)'")
+            }
+            return isVerified
+        }
+
         return false
     }
 }
@@ -689,14 +697,14 @@ struct UpdateInfo: Decodable {
     let appVersion: String
     let minOSVersion: String
     let installerURLString: String
-    let minisigURLString: String
+    let sha256HashHexString: String
     let changelogURLString: String?
 
     enum CodingKeys: String, CodingKey {
         case appVersion = "app_version"
         case minOSVersion = "min_os_version"
         case installerURLString = "installer_url"
-        case minisigURLString = "minisig_url"
+        case sha256HashHexString = "sha256_hash"
         case changelogURLString = "changelog_url"
     }
 }
