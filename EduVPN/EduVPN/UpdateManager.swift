@@ -170,7 +170,7 @@ class UpdateManager: NSObject, ObservableObject {
     public var tunnelManager: TunnelManager? = nil
 
     init(clientId: String, logger: Logger) {
-        logger.log("UpdatesManager.init()")
+        logger.log("UpdateManager.init()")
         self.logger = logger
         self.clientId = clientId
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
@@ -183,6 +183,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func showMessageIfOpenedFromInstaller() {
+        logger.log("UpdateManager.\(#function)")
         let currentAppVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
         let lastLaunchedAppVersion = UserDefaults.standard.string(forKey: UserDefaultsKeys.lastLaunchedAppVersionKey.rawValue) ?? ""
         if CommandLine.arguments.contains("-from_installer") {
@@ -197,6 +198,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func beginCheckForUpdatesExplicit() {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.isCheckingForUpdatesMessageShown = true
         self.isNoUpdatesMessageShown = false
@@ -213,6 +215,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func beginPeriodicallyCheckingForUpdatesImplicit() {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         Task {
             try await Task.sleep(nanoseconds: 5_000_000_000)
@@ -230,8 +233,8 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     private func checkForUpdates() async {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-        self.logger.log("\(#function)")
         guard shouldCheckForUpdates else {
             self.logger.log("\(#function): Checking for updates is disabled. Aborting.")
             return
@@ -241,13 +244,12 @@ class UpdateManager: NSObject, ObservableObject {
             return
         }
         self.isCheckingForUpdates = true
-        logger.log("UpdatesManager.checkForUpdates()")
         let updateInfos = await getUpdateInfos()
         let updateInfo = findRelevantUpdate(updateInfos: updateInfos)
         if let updateInfo = updateInfo {
-            logger.log("UpdatesManager.checkForUpdates(): Found update: \(updateInfo.appVersion)")
+            logger.log("UpdateManager.checkForUpdates(): Found update: \(updateInfo.appVersion)")
         } else {
-            logger.log("UpdatesManager.checkForUpdates(): No update found")
+            logger.log("UpdateManager.checkForUpdates(): No update found")
         }
         self.availableUpdateInfo = updateInfo
         #endif
@@ -255,6 +257,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func beginDownloadAndVerifyUpdate() async {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let updateInfo = self.availableUpdateInfo else {
             return
@@ -290,6 +293,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func cancel() {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         logger.log("\(#function): Cancelling update")
         self.installerDownloadTask?.cancel()
@@ -298,6 +302,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func beginOpeningInstaller() async {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let installerLocationURL = self.installerLocationURL else {
             self.logger.log("\(#function): installerLocationURL is not set")
@@ -322,6 +327,7 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     func installerDownloadCompleted(installerLocationURL: URL?) {
+        logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.installerDownloadTask = nil
         if let installerLocationURL = installerLocationURL {
