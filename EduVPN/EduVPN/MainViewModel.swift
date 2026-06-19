@@ -118,7 +118,6 @@ class MainViewModel: ObservableObject {
             } else {
                 await self.update()
             }
-            await self.updateManager.checkForUpdates()
         }
 
         self.navigationPathObserver = self.$navigationPath.sink { [weak self] path in

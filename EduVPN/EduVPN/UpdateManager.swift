@@ -229,7 +229,7 @@ class UpdateManager: NSObject, ObservableObject {
         #endif
     }
 
-    func checkForUpdates() async {
+    private func checkForUpdates() async {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.logger.log("\(#function)")
         guard shouldCheckForUpdates else {
