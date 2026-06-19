@@ -99,10 +99,10 @@ class ClientConfiguration {
     }
 
     public static let updatesDetectionSignaturePublicKeysMap: [String:[String]] = [
-        // TODO: Development keys to be replaced
-        "org.eduvpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0", "RWThbsYU3i1hGJkdswRk+aY9sC/gvx/dunJ2jmyznZOn/JIRmRgBIBCQ"],
-        "org.letsconnect-vpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0"],
-        "org.govvpn.app.macos": ["RWT01eLw9EP5I6Sintzd1Z3f8IgIOgrQ/iq2MnOtGHqfEAj/M5Vsz6s0"],
+        // The minisign public keys used for verifying updates.json
+        "org.eduvpn.app.macos": ["RWTbIHtCWd57+tcyjPSn30I7xhPGow35NR7wBzj3qDm13TE6YFk2L2M8"],
+        "org.letsconnect-vpn.app.macos": ["RWTbIHtCWd57+tcyjPSn30I7xhPGow35NR7wBzj3qDm13TE6YFk2L2M8"],
+        "org.govvpn.app.macos": ["RWTbIHtCWd57+tcyjPSn30I7xhPGow35NR7wBzj3qDm13TE6YFk2L2M8"],
     ]
 
     static func updatesDetectionSignaturePublicKeys() -> [String] {
