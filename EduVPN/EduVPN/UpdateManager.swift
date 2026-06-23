@@ -458,12 +458,7 @@ extension UpdateManager {
                             publicKeyWithMetadata: publicKey)
                         logger.log("updates.json signature validated with public key '\(publicKeyString)'")
                         do {
-                            let updatesJSONInfo = try JSONDecoder().decode(UpdatesJSONInfo.self, from: updatesJsonUrlData)
-                            if let appId = Bundle.main.bundleIdentifier {
-                                return updatesJSONInfo.updates[appId] ?? []
-                            } else {
-                                return []
-                            }
+                            return try JSONDecoder().decode([UpdateInfo].self, from: updatesJsonUrlData)
                         } catch {
                             logger.log("Error parsing updates.json: \(error)")
                         }
@@ -682,14 +677,6 @@ extension UpdateManager: URLSessionDownloadDelegate {
             }
             return
         }
-    }
-}
-
-struct UpdatesJSONInfo: Decodable {
-    fileprivate var updates: [String:[UpdateInfo]]
-
-    enum CodingKeys: String, CodingKey {
-        case updates = "updates_v1"
     }
 }
 
