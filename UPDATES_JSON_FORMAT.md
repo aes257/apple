@@ -9,37 +9,29 @@ updates.json to help existing apps update to this release.
 
 ### Let's Connect updates.json format
 ```
-{
-    "updates_v1": {
-        "com.commonscaretakers.letsconnect-nonappstore.mac": [
-            {
-                "app_version": "<app_version>",
-                "min_os_version": "<min_os_version>",
-                "installer_url": "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg",
-                "minisig_url": "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg.minisig",
-                "changelog_url": "<changelog_url>"
-            }
-        ]
+[
+    {
+        "app_version": "<app_version>",
+        "min_os_version": "<min_os_version>",
+        "installer_url": "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg",
+        "minisig_url": "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg.minisig",
+        "changelog_url": "<changelog_url>"
     }
-}
+]
 ```
 
 ### eduVPN updates.json format
 
 ```
-{
-    "updates_v1": {
-        "org.eduvpn-nonappstore.app": [
-            {
-                "app_version": "<app_version>",
-                "min_os_version": "<min_os_version>",
-                "installer_url": "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg",
-                "minisig_url": "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg.minisig",
-                "changelog_url": "<changelog_url>"
-            }
-        ]
+[
+    {
+        "app_version": "<app_version>",
+        "min_os_version": "<min_os_version>",
+        "installer_url": "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg",
+        "minisig_url": "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg.minisig",
+        "changelog_url": "<changelog_url>"
     }
-}
+]
 ```
 ### Adding a release
 

@@ -165,6 +165,10 @@ In Terminal / iTerm:
     # Replace the 'x.x.x' with the version number
     https://app.letsconnect-vpn.org/macos/letsconnect_x.x.x.pkg.minisig
     ```
+  - Compute the SHA256 hash of the installer package
+    ```
+    sha256 letsconnect_x.x.x.pkg
+    ```
   - Edit the `updates.json` file at `https://app.letsconnect-vpn.org/macos/updates.json` to include this release.
     See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
   - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
@@ -175,9 +179,10 @@ In Terminal / iTerm:
     ```
     minisign -V -x updates.json.minisig -m updates.json -P <public_key>
     ```
-  - Upload the minisign signature for the updated `updates.json` file to
+  - Upload the `updates.json` and its minisign signature to
     ```
     https://app.letsconnect-vpn.org/macos/updates.json
+    https://app.letsconnect-vpn.org/macos/updates.json.minisig
     ```
 
 #### eduVPN for macOS (Developer ID)
@@ -254,6 +259,10 @@ In Terminal / iTerm:
     # Replace the 'x.x.x' with the version number
     https://app.eduvpn.org/macos/eduvpn_x.x.x.pkg.minisig
     ```
+  - Compute the SHA256 hash of the installer package
+    ```
+    sha256 eduvpn_x.x.x.pkg
+    ```
   - Edit the `updates.json` file at `https://app.eduvpn.org/macos/updates.json` to include this release.
     See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
   - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
@@ -264,9 +273,10 @@ In Terminal / iTerm:
     ```
     minisign -V -x updates.json.minisig -m updates.json -P <public_key>
     ```
-  - Upload the minisign signature for the updated `updates.json` file to
+  - Upload the `updates.json` and its minisign signature to
     ```
     https://app.eduvpn.org/macos/updates.json
+    https://app.eduvpn.org/macos/updates.json.minisig
     ```
 #### govVPN for macOS (Developer ID)
 
@@ -342,6 +352,10 @@ In Terminal / iTerm:
     # Replace the 'x.x.x' with the version number
     https://cdn.govvpn.nl/macos/govvpn_x.x.x.pkg.minisig
     ```
+  - Compute the SHA256 hash of the installer package
+    ```
+    sha256 govvpn_x.x.x.pkg
+    ```
   - Edit the `updates.json` file at `https://cdn.govvpn.nl/macos/updates.json` to include this release.
     See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
   - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
@@ -352,7 +366,8 @@ In Terminal / iTerm:
     ```
     minisign -V -x updates.json.minisig -m updates.json -P <public_key>
     ```
-  - Upload the minisign signature for the updated `updates.json` file to
+  - Upload the `updates.json` and its minisign signature to
     ```
     https://cdn.govvpn.nl/macos/updates.json
+    https://cdn.govvpn.nl/macos/updates.json.minisig
     ```
