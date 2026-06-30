@@ -458,7 +458,12 @@ extension UpdateManager {
                             publicKeyWithMetadata: publicKey)
                         logger.log("updates.json signature validated with public key '\(publicKeyString)'")
                         do {
-                            return try JSONDecoder().decode([UpdateInfo].self, from: updatesJsonUrlData)
+                            let updatesJSONInfo = try JSONDecoder().decode([String:[UpdateInfo]].self, from: updatesJsonUrlData)
+                            if let appId = Bundle.main.bundleIdentifier {
+                                return updatesJSONInfo[appId] ?? []
+                            } else {
+                                return []
+                            }
                         } catch {
                             logger.log("Error parsing updates.json: \(error)")
                         }
