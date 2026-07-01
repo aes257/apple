@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.4
+
+- Developer ID release
+  - Handle changes in the updates.json format (move to sha-256-based verifying)
+  - Set the correct keys to verify updates.json
+
 ## 4.1.3
 
 - Attempt to fix signatures in openssl xcframework
