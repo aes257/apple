@@ -172,12 +172,10 @@ In Terminal / iTerm:
   - Edit the `updates.json` file at `https://app.letsconnect-vpn.org/macos/updates.json` to include this release.
     See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
   - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
-    ```
-    minisign -S -t "timestamp:`date +%s` file:updates.json" -m updates.json
-    ```
+    You can use the signing command from [sign.sh](https://codeberg.org/eduVPN/app.eduvpn.org/src/branch/main/macos/sign.sh).
   - Verify the signature
     ```
-    minisign -V -x updates.json.minisig -m updates.json -P <public_key>
+    minisign -V -x updates.json.minisig -m updates.json -P RWTbIHtCWd57+tcyjPSn30I7xhPGow35NR7wBzj3qDm13TE6YFk2L2M8
     ```
   - Upload the `updates.json` and its minisign signature to
     ```
@@ -266,12 +264,10 @@ In Terminal / iTerm:
   - Edit the `updates.json` file at `https://app.eduvpn.org/macos/updates.json` to include this release.
     See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
   - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
-    ```
-    minisign -S -t "timestamp:`date +%s` file:updates.json" -m updates.json
-    ```
+    You can use the signing command from [sign.sh](https://codeberg.org/eduVPN/app.eduvpn.org/src/branch/main/macos/sign.sh).
   - Verify the signature
     ```
-    minisign -V -x updates.json.minisig -m updates.json -P <public_key>
+    minisign -V -x updates.json.minisig -m updates.json -P RWTbIHtCWd57+tcyjPSn30I7xhPGow35NR7wBzj3qDm13TE6YFk2L2M8
     ```
   - Upload the `updates.json` and its minisign signature to
     ```
@@ -359,12 +355,10 @@ In Terminal / iTerm:
   - Edit the `updates.json` file at `https://cdn.govvpn.nl/macos/updates.json` to include this release.
     See [UPDATES_JSON_FORMAT.md](UPDATES_JSON_FORMAT.md).
   - Create a minisign signature for the updated `updates.json` file. This signature can be either pre-hashed or legacy.
-    ```
-    minisign -S -t "timestamp:`date +%s` file:updates.json" -m updates.json
-    ```
+    You can use the signing command from [sign.sh](https://codeberg.org/eduVPN/app.eduvpn.org/src/branch/main/macos/sign.sh).
   - Verify the signature
     ```
-    minisign -V -x updates.json.minisig -m updates.json -P <public_key>
+    minisign -V -x updates.json.minisig -m updates.json -P RWTbIHtCWd57+tcyjPSn30I7xhPGow35NR7wBzj3qDm13TE6YFk2L2M8
     ```
   - Upload the `updates.json` and its minisign signature to
     ```
