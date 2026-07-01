@@ -1117,7 +1117,7 @@
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1163,7 +1163,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1224,7 +1224,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
@@ -1326,7 +1326,7 @@
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1369,7 +1369,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1424,7 +1424,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
@@ -1532,7 +1532,7 @@
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1578,7 +1578,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1639,7 +1639,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
@@ -1741,7 +1741,7 @@
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1784,7 +1784,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -1839,7 +1839,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
@@ -1913,7 +1913,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1959,7 +1959,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2005,7 +2005,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2051,7 +2051,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2098,7 +2098,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2145,7 +2145,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = EduVPN/iOS/EduVPN.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2309,7 +2309,7 @@
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2342,7 +2342,7 @@
 				CODE_SIGN_ENTITLEMENTS = EduVPN/macOS/EduVPN.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_ASSET_PATHS = "\"EduVPN/Preview Content\"";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2406,7 +2406,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -2499,7 +2499,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -2584,7 +2584,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -2669,7 +2669,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -2754,7 +2754,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -2839,7 +2839,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -2921,7 +2921,7 @@
 				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -3009,7 +3009,7 @@
 				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -3088,7 +3088,7 @@
 				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -3167,7 +3167,7 @@
 				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -3246,7 +3246,7 @@
 				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -3325,7 +3325,7 @@
 				CODE_SIGN_ENTITLEMENTS = "TunnelExtension/Mac-Dev-ID/TunnelExtension.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_APP_SANDBOX = YES;
@@ -3373,7 +3373,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -3402,7 +3402,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/Mac/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -3431,7 +3431,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
@@ -3460,7 +3460,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = TunnelExtension/iOS/TunnelExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2467;
+				CURRENT_PROJECT_VERSION = 2469;
 				DEVELOPMENT_TEAM = "$(inherited)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;

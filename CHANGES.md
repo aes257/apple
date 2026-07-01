@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.1.4
+## 4.1.5
 
 - Developer ID release
   - Handle changes in the updates.json format (move to sha-256-based verifying)
