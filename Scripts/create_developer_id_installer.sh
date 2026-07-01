@@ -94,7 +94,7 @@ case "${n}" in
 esac
 
 # Read app version from the app bundle
-APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" ${APP_FILENAME}/Contents/Info.plist)
+APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${APP_FILENAME}/Contents/Info.plist")
 if [ -z "${APP_VERSION}" ]; then
     echo "Error: Could not figure out app version"
     exit
