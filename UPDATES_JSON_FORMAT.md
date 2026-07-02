@@ -14,10 +14,10 @@ updates.json to help existing apps update to this release.
    "com.commonscaretakers.letsconnect-nonappstore.mac" : [
       {
          "app_version" : "<app_version>",
-         "changelog_url" : "<changelog_url>",
-         "installer_url" : "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg",
          "min_os_version" : "<min_os_version>",
-         "minisig_url" : "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg.minisig"
+         "installer_url" : "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg",
+         "sha256_hash" : "<hash>"
+         "changelog_url" : "<changelog_url>",
       }
    ]
 }
@@ -30,10 +30,10 @@ updates.json to help existing apps update to this release.
    "org.eduvpn-nonappstore.app" : [
       {
          "app_version" : "<app_version>",
-         "changelog_url" : "<changelog_url>",
-         "installer_url" : "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg",
          "min_os_version" : "<min_os_version>",
-         "minisig_url" : "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg.minisig"
+         "installer_url" : "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg",
+         "sha256_hash" : "<hash>"
+         "changelog_url" : "<changelog_url>",
       }
    ]
 }
