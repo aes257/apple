@@ -408,7 +408,7 @@ extension UpdateManager {
     private func getUpdateInfos() async -> [UpdateInfo] {
         logger.log("\(#function)")
         let updatesURLs: (URL, URL)? = {
-            if let updatesJsonUrlString = Bundle.main.infoDictionary?["UPDATES_JSON_URL"] as? String {
+            if let updatesJsonUrlString = Bundle.main.infoDictionary?["UPDATES_JSON_URL"] as? String, !updatesJsonUrlString.isEmpty {
                 let updatesJsonUrl = URL(string: "https://\(updatesJsonUrlString)")
                 var updatesJsonMinisignUrlStub = (Bundle.main.infoDictionary?["UPDATES_JSON_MINISIG_URL"] as? String) ?? ""
                 if updatesJsonMinisignUrlStub.isEmpty {
