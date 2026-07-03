@@ -172,6 +172,16 @@ private extension Logger {
             } else {
                 (hasPreExistingLogEntries, lastTwoLines) = Self.detectExistingLogEntries(logFileURL: logFileURL)
             }
+        } else {
+            let containingFolder = logFileURL.deletingLastPathComponent()
+            if !fileManager.fileExists(atPath: containingFolder.path) {
+                os_log("Creating directory at '%{public}@' for holding the application log file", log: osLog, containingFolder.path)
+                do {
+                    try fileManager.createDirectory(at: containingFolder, withIntermediateDirectories: true)
+                } catch {
+                    os_log("Error creating directory at '%{public}@' for holding the application log file", log: osLog, containingFolder.path)
+                }
+            }
         }
         guard let fileHandle = fopen(logFileURL.path, "a") else {
             return nil
