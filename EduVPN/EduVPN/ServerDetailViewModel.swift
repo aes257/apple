@@ -373,7 +373,7 @@ class ServerDetailViewModel: ObservableObject {
                     let expiresAt = Date(timeIntervalSince1970: TimeInterval(expiryTimes.endTime))
 
                     logger.log("\(#function): Got \(vpnConfigInfo.vpnProtocol) VPN config with shouldFailover = \(vpnConfigInfo.shouldFailover)")
-                    let canReconnectWithTCP = (vpnConfigInfo.vpnProtocol == .wireguard && vpnConfigInfo.shouldFailover)
+                    let canReconnectWithTCP = vpnConfigInfo.shouldFailover
                     self.canReconnectWithTCP = canReconnectWithTCP
                     self.isTurningOnVPNWithinApp = true
                     #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
