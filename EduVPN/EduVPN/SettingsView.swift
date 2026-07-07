@@ -20,7 +20,8 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
-    @AppStorage(UserDefaultsKeys.shouldCheckForUpdatesKey.rawValue) private var shouldCheckForUpdates: Bool = true
+    @AppStorage(UserDefaultsKeys.shouldAutomaticallyCheckForUpdatesKey.rawValue) private var shouldAutomaticallyCheckForUpdates: Bool = true
+    @AppStorage(UserDefaultsKeys.isCheckingForUpdatesAllowedKey.rawValue) private var isCheckingForUpdatesAllowed: Bool = true
     #endif
 
     @State private var isResetAppPopoverShown: Bool = false
@@ -132,8 +133,10 @@ struct SettingsView: View {
                     Toggle("Launch at login", isOn: $launchAtLogin)
                         .font(.body)
                     #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-                    Toggle("Check for updates", isOn: $shouldCheckForUpdates)
-                        .font(.body)
+                    if isCheckingForUpdatesAllowed {
+                        Toggle("Automatically check for updates", isOn: $shouldAutomaticallyCheckForUpdates)
+                            .font(.body)
+                    }
                     #endif
                     Divider()
                         .padding(.vertical, 5)

@@ -117,8 +117,10 @@ class UpdateManager: NSObject, ObservableObject {
     }
 
     #if os(macOS)
-    @AppStorage(UserDefaultsKeys.shouldCheckForUpdatesKey.rawValue)
-    private var shouldCheckForUpdates: Bool = true
+    @AppStorage(UserDefaultsKeys.shouldAutomaticallyCheckForUpdatesKey.rawValue)
+    private var shouldAutomaticallyCheckForUpdates: Bool = true
+    @AppStorage(UserDefaultsKeys.isCheckingForUpdatesAllowedKey.rawValue)
+    private var isCheckingForUpdatesAllowed: Bool = true
     #endif
 
     @Published var isCheckingForUpdatesMessageShown = false
@@ -203,7 +205,7 @@ class UpdateManager: NSObject, ObservableObject {
         self.isCheckingForUpdatesMessageShown = true
         self.isNoUpdatesMessageShown = false
         Task {
-            await self.checkForUpdates()
+            await self.checkForUpdates(isAutomatic: false)
             self.isCheckingForUpdatesMessageShown = false
             if self.availableUpdateInfo == nil {
                 self.isNoUpdatesMessageShown = true
@@ -219,11 +221,11 @@ class UpdateManager: NSObject, ObservableObject {
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         Task {
             try await Task.sleep(nanoseconds: 5_000_000_000)
-            await self.checkForUpdates()
+            await self.checkForUpdates(isAutomatic: true)
             let timer = Timer(timeInterval: 60 * 60 /*1 hour*/, repeats: true) { [weak self] _ in
                 guard let self = self else { return }
                 Task {
-                    await self.checkForUpdates()
+                    await self.checkForUpdates(isAutomatic: true)
                 }
             }
             RunLoop.main.add(timer, forMode: .common)
@@ -232,15 +234,19 @@ class UpdateManager: NSObject, ObservableObject {
         #endif
     }
 
-    private func checkForUpdates() async {
-        logger.log("UpdateManager.\(#function)")
+    private func checkForUpdates(isAutomatic: Bool) async {
+        logger.log("UpdateManager.checkForUpdates(isAutomatic: \(isAutomatic))")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-        guard shouldCheckForUpdates else {
-            self.logger.log("\(#function): Checking for updates is disabled. Aborting.")
+        guard isCheckingForUpdatesAllowed else {
+            self.logger.log("UpdateManager.checkForUpdates(): Checking for updates is disallowed. Aborting.")
+            return
+        }
+        if isAutomatic && !shouldAutomaticallyCheckForUpdates {
+            self.logger.log("UpdateManager.checkForUpdates(): Automatically checking for updates is disabled. Aborting.")
             return
         }
         guard !isCheckingForUpdates else {
-            self.logger.log("\(#function): Already checking")
+            self.logger.log("UpdateManager.checkForUpdates(): Already checking")
             return
         }
         self.isCheckingForUpdates = true

@@ -18,7 +18,8 @@ enum UserDefaultsKeys: String, CaseIterable {
     case showInDockKey = "showInDock"
     case launchAtLoginKey = "launchAtLogin"
     case hasSystemExtensionBeenEnabledKey = "hasSystemExtensionBeenEnabled"
-    case shouldCheckForUpdatesKey = "shouldCheckForUpdates"
+    case shouldAutomaticallyCheckForUpdatesKey = "shouldAutomaticallyCheckForUpdates"
+    case isCheckingForUpdatesAllowedKey = "isCheckingForUpdatesAllowed"
 #endif
 }
 
