@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.6
+
+- Refine turning off update checking for MDM
+- Enable "Reconnect with TCP" for OpenVPN
+
 ## 4.1.5
 
 - Developer ID release
