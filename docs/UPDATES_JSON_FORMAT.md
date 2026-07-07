@@ -7,7 +7,21 @@ updates.json to help existing apps update to this release.
 
 ## updates.json format
 
-### Let's Connect updates.json format
+The updates.json is a JSON dictionary with one key: the app bundle id. The value of the key is an array of dictionaries.
+
+  - Each dictionary in the array has these keys:
+      - `app_version` denotes the version of the app
+      - `min_os_version` is the minimum version of the OS that is required for this version of the app
+      - `installer_url` points to the URL from which the installer can be downloaded
+      - `sha256_hash` points to the SHA-256 hash of the installer, which can be used to verify it
+      - `changelog_url` points to the URL for the changelog for this version
+  - Different updates can be specified with different min OS versions. Each update should be a dictionary in the array.
+
+The updates.json for Let's Connect is hosted at: https://app.letsconnect-vpn.org/macos/updates.json
+
+The updates.json for eduVPN is hosted at: https://app.eduvpn.org/macos/updates.json
+
+### Let's Connect updates.json format with a single app version
 
 ```
 {
@@ -23,7 +37,7 @@ updates.json to help existing apps update to this release.
 }
 ```
 
-### eduVPN updates.json format
+### eduVPN updates.json format with a single app version
 
 ```
 {
