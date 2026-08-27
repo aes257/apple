@@ -40,7 +40,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/eduVPN/wireguard-apple.git",
       "state" : {
-        "revision" : "1bb478c9580f6bd87904aba2ac352c51dc37207a"
+        "revision" : "d8cd25458bb816b2aca7babb248d52fb85f0cc7f"
       }
     }
   ],
