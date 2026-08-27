@@ -32,7 +32,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://codeberg.org/eduVPN/tunnelkit.git",
       "state" : {
-        "revision" : "642f7481ec4187fe8b6f32eb181a296e249fabb8"
+        "revision" : "e9661799b93fbfdbd685ed02cb0ba2598b37fe0c"
       }
     },
     {

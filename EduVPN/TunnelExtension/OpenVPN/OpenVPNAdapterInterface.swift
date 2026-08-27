@@ -93,11 +93,11 @@ class OpenVPNAdapterInterface: TunnelAdapterInterface {
     }
 
     func wake() {
-        adapter?.resume()
+        // Nothing to do
     }
 
     func sleep(completionHandler: @escaping () -> Void) {
-        adapter?.pause(completionHandler: completionHandler)
+        // Nothing to do
     }
 
     func getTransferredByteCount(completionHandler: @escaping (TransferredByteCount?) -> Void) {
