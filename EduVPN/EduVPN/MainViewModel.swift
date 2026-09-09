@@ -97,6 +97,7 @@ class MainViewModel: ObservableObject {
         eduVPNCommon.delegate = self
         eduVPNCommon.listUpdateDelegate = self
         networkMonitor.logger = logger
+        EduVPNCommon.logCallback = { [weak self] in self?.logger.log($0) }
 
         #if os(macOS)
         MenuBridge.shared.mainViewModel = self

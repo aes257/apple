@@ -270,6 +270,7 @@ func eduVPNCommonTokenStorageURL() -> URL? {
 @MainActor
 public class EduVPNCommon {
     public static let shared = EduVPNCommon()
+    public static var logCallback: ((String) -> Void)? = nil
 
     public var delegate: EduVPNCommonOAuthDelegate? = nil
     weak public var listUpdateDelegate: EduVPNCommonListUpdateDelegate? = nil
@@ -428,6 +429,12 @@ public class EduVPNCommon {
         guard let tokensJSONData = tokensJSON.data(using: .utf8) else { return }
         var tokenStorageDirectoryURL = eduVPNCommonTokenStorageURL()?.appendingPathComponent(serverType.rawValue)
 
+        Task.detached {
+            await MainActor.run {
+                logCallback?("TokenSetter(\(serverId), \(serverType), '\(logMessageForJSONTokens(tokensJSON))')")
+            }
+        }
+
         if let tokenStorageDirectoryURL = tokenStorageDirectoryURL {
 
             // Create the directory to hold the encrypted tokens file
@@ -476,8 +483,8 @@ public class EduVPNCommon {
         if let serverIdCStr = serverIdCStr {
             serverId = String(cString: serverIdCStr)
         }
+        let serverType = ServerType(CEduVPNCommon.ServerType(UInt32(serverTypeRawValue)))
         if let serverId = serverId {
-            let serverType = ServerType(CEduVPNCommon.ServerType(UInt32(serverTypeRawValue)))
             let percentEncodedId = serverId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "invalid_server_id"
             var tokenStorageFileURL = eduVPNCommonTokenStorageURL()?
                 .appendingPathComponent(serverType.rawValue)
@@ -488,8 +495,21 @@ public class EduVPNCommon {
                         let encryptedData = try Data(contentsOf: tokenStorageFileURL)
                         let decryptedData = try Crypto.shared.decrypt(data: encryptedData)
                         if let decryptedData = decryptedData, len >= decryptedData.count {
+                            Task.detached {
+                                await MainActor.run {
+                                    if let jsonString = String(data: decryptedData, encoding: .utf8) {
+                                        logCallback?("TokenGetter(\(serverId), \(serverType)) -> '\(logMessageForJSONTokens(jsonString))'")
+                                    }
+                                }
+                            }
                             decryptedData.copyBytes(to: UnsafeMutableRawBufferPointer(start: out, count: Int(len)))
                             isDecryptedSuccessfully = true
+                        } else {
+                            Task.detached {
+                                await MainActor.run {
+                                    logCallback?("TokenGetter(\(serverId), \(serverType)) -> decryption failure (encrypted bytes: \(encryptedData.count))")
+                                }
+                            }
                         }
                     } catch {
                         NSLog("Error: \(error)")
@@ -1379,4 +1399,36 @@ extension EduVPNCommon {
 
         public var id: String { "disco-server-\(baseURL)" }
     }
+}
+
+func logMessageForJSONTokens(_ jsonString: String) -> String {
+    var message = ""
+    var eos = jsonString.endIndex
+    var position = jsonString.startIndex
+
+    repeat {
+        var searchRange = Range(uncheckedBounds: (lower: position, upper: eos))
+        if let matchingRange = jsonString.range(of: "_token", range: searchRange) {
+            let start = jsonString.index(matchingRange.lowerBound, offsetBy: -20, limitedBy: position) ?? position
+            let end = jsonString.index(matchingRange.upperBound, offsetBy: 10, limitedBy: eos) ?? eos
+            if (start > position) {
+                message.append(" ... ")
+            }
+            let range = Range(uncheckedBounds: (lower: start, upper: end))
+            message.append(jsonString.substring(with: range))
+            position = end
+        } else {
+            break
+        }
+    } while (position < eos)
+
+    let start = jsonString.index(eos, offsetBy: -40, limitedBy: position) ?? position
+    let end =  eos
+    if (start > position) {
+        message.append(" ... ")
+        let range = Range(uncheckedBounds: (lower: start, upper: end))
+        message.append(jsonString.substring(with: range))
+    }
+
+    return message
 }
