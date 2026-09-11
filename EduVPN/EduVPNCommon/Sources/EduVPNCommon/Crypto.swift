@@ -44,10 +44,25 @@ internal class Crypto {
             self.keyType = kSecAttrKeyTypeRSA
             self.algorithm = .rsaEncryptionOAEPSHA512AESGCM
         }
+
+        let hasSecurityEnclave = self.hasSecurityEnclave
+        Task {
+            await MainActor.run {
+                if hasSecurityEnclave {
+                    EduVPNCommon.logCallback?("Crypto.init: Security enclave is available")
+                } else {
+                    EduVPNCommon.logCallback?("Crypto.init: Security enclave is not available")
+                }
+            }
+        }
     }
 
     private func makeAndStoreKey(name: String) throws -> SecKey {
-
+        Task {
+            await MainActor.run {
+                EduVPNCommon.logCallback?("Crypto: makeAndStoreKey")
+            }
+        }
         guard let access =
             SecAccessControlCreateWithFlags(
                 kCFAllocatorDefault,
@@ -78,10 +93,21 @@ internal class Crypto {
         let privateKey = SecKeyCreateRandomKey(attributes as CFDictionary, &error)
 
         if let error = error {
-            throw error.takeRetainedValue() as Error
+            let err = error.takeRetainedValue() as Error
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: makeAndStoreKey: Error: \(err.localizedDescription)")
+                }
+            }
+            throw err
         }
 
         guard let unwrappedPrivateKey = privateKey else {
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: makeAndStoreKey: Error: private key is nil")
+                }
+            }
             throw CryptoError.keyCreationFailed
         }
 
@@ -89,6 +115,11 @@ internal class Crypto {
     }
 
     private func loadKey(name: String) -> SecKey? {
+        Task {
+            await MainActor.run {
+                EduVPNCommon.logCallback?("Crypto: loadKey")
+            }
+        }
         let tag = name
         let query: [String: Any] = [
             kSecClass as String: kSecClassKey,
@@ -101,6 +132,11 @@ internal class Crypto {
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
         guard status == errSecSuccess else {
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: loadKey: SecItemCopyMatching failed (return status: \(status))")
+                }
+            }
             return nil
         }
         return (item as! SecKey) // swiftlint:disable:this force_cast
@@ -110,12 +146,20 @@ internal class Crypto {
         let key = try loadKey(name: keyName) ?? makeAndStoreKey(name: keyName)
 
         guard let publicKey = SecKeyCopyPublicKey(key) else {
-            // Can't get public key
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: encrypt: Can't get public key")
+                }
+            }
             return nil
         }
         let algorithm: SecKeyAlgorithm = self.algorithm
         guard SecKeyIsAlgorithmSupported(publicKey, .encrypt, algorithm) else {
-            os_log("Can't encrypt. Algorithm not supported.", log: .default, type: .error)
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: encrypt: Algorithm not supported")
+                }
+            }
             return nil
         }
         var error: Unmanaged<CFError>?
@@ -123,11 +167,20 @@ internal class Crypto {
                                                        clearTextData as CFData,
                                                        &error) as Data?
         if let error = error {
-            os_log("Can't encrypt. %{public}@", log: .default, type: .error, (error.takeRetainedValue() as Error).localizedDescription)
+            let err = error.takeRetainedValue() as Error
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: encrypt: Error: \(err.localizedDescription)")
+                }
+            }
             return nil
         }
         guard cipherTextData != nil else {
-            os_log("Can't encrypt. No resulting cipherTextData", log: .default, type: .error)
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: encrypt: cipherTextData is nil")
+                }
+            }
             return nil
         }
 
@@ -140,7 +193,11 @@ internal class Crypto {
 
         let algorithm: SecKeyAlgorithm = self.algorithm
         guard SecKeyIsAlgorithmSupported(key, .decrypt, algorithm) else {
-            os_log("Can't decrypt. Algorithm not supported.", log: .default, type: .error)
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: decrypt: Algorithm not supported")
+                }
+            }
             return nil
         }
 
@@ -150,11 +207,20 @@ internal class Crypto {
                                                       cipherTextData as CFData,
                                                       &error) as Data?
         if let error = error {
-            os_log("Can't decrypt. %{public}@", log: .default, type: .error, (error.takeRetainedValue() as Error).localizedDescription)
+            let err = error.takeRetainedValue() as Error
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: decrypt: Error: \(err.localizedDescription)")
+                }
+            }
             return nil
         }
         guard clearTextData != nil else {
-            os_log("Can't decrypt. No resulting cleartextData.", log: .default, type: .error)
+            Task {
+                await MainActor.run {
+                    EduVPNCommon.logCallback?("Crypto: decrypt: clearTextData is nil")
+                }
+            }
             return nil
         }
         os_log("Decrypted data.", log: .default, type: .info)
