@@ -31,7 +31,7 @@ The updates.json for eduVPN is hosted at: https://app.eduvpn.org/macos/updates.j
          "min_os_version" : "<min_os_version>",
          "installer_url" : "https://app.letsconnect-vpn.org/macos/letsconnect_<app_version>.pkg",
          "sha256_hash" : "<hash>"
-         "changelog_url" : "<changelog_url>",
+         "changelog_url" : "<changelog_url>", # This is optional
       }
    ]
 }
@@ -47,7 +47,7 @@ The updates.json for eduVPN is hosted at: https://app.eduvpn.org/macos/updates.j
          "min_os_version" : "<min_os_version>",
          "installer_url" : "https://app.eduvpn.org/macos/eduvpn_<app_version>.pkg",
          "sha256_hash" : "<hash>"
-         "changelog_url" : "<changelog_url>",
+         "changelog_url" : "<changelog_url>", # This is optional
       }
    ]
 }
