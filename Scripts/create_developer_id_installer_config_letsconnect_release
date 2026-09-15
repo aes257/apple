@@ -1,0 +1,13 @@
+# To build Let's Connect Developer ID release, copy this file to:
+#   Scripts/create_developer_id_installer_config
+
+APP_NAME='Let’s Connect!'
+APP_ID="com.commonscaretakers.letsconnect-nonappstore.mac"
+DEVELOPMENT_TEAM="D9T87NF4Q7"
+APPLICATION_CERTIFICATE_CN="Developer ID Application: Commons Caretakers b.v. (D9T87NF4Q7)"
+INSTALLER_CERTIFICATE_CN="Developer ID Installer: Commons Caretakers b.v. (D9T87NF4Q7)"
+NOTARYTOOL_KEYCHAIN_PROFILE="notarytool-letsconnect-dev-id"
+APP_PROVISIONING_PROFILE_NAME="to-be-filled"
+TUN_PROVISIONING_PROFILE_NAME="to-be-filled"
+
+

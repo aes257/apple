@@ -1,0 +1,13 @@
+# To build eduVPN Developer ID release, copy this file to:
+#   Scripts/create_developer_id_installer_config
+
+APP_NAME="eduVPN"
+APP_ID="org.eduvpn-nonappstore.app"
+DEVELOPMENT_TEAM="ZYJ4TZX4UU"
+APPLICATION_CERTIFICATE_CN="Developer ID Application: SURF B.V. (ZYJ4TZX4UU)"
+INSTALLER_CERTIFICATE_CN="Developer ID Installer: SURF B.V. (ZYJ4TZX4UU)"
+NOTARYTOOL_KEYCHAIN_PROFILE="notarytool-eduvpn-dev-id"
+APP_PROVISIONING_PROFILE_NAME="to-be-filled"
+TUN_PROVISIONING_PROFILE_NAME="to-be-filled"
+
+

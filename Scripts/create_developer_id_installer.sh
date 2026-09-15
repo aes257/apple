@@ -5,19 +5,20 @@
 #
 # Run this script from the root of the eduVPN code repository.
 #
-# Get an app-specific password from appleid.apple.com and pass that as the argument for the -p switch.
+# This command takes no arguments.
 #
-# For eduVPN, run:
-#   ./Scripts/create_eduvpn_installer_macos.sh -n eduvpn -u <apple-id> -p <password> <path_to_notarized_app.app>
+# This script takes its inputs from a config file:
+#   Scripts/create_developer_id_installer_config
 #
-# For Let's Connect, run:
-#   ./Scripts/create_eduvpn_installer_macos.sh -n letsconnect -u <apple-id> -p <password> <path_to_notarized_app.app>
+# A template for the config file is at:
+#   Scripts/create_developer_id_installer_config_template.
 #
-# For govVPN, run:
-#   ./Scripts/create_eduvpn_installer_macos.sh -n govvpn -u <apple-id> -p <password> <path_to_notarized_app.app>
-
-
-usage() { echo "Usage: $0 -n <eduvpn|letsconnect|govvpn> -u <apple-id> -p <apple-id-password> <path_to_notarized_app.app>" 1>&2; exit 1; }
+# One of these configs can be used to make a release build:
+#   Scripts/create_developer_id_installer_config_letsconnect_release
+#   Scripts/create_developer_id_installer_config_eduvpn_release
+# (by copying it to Scripts/create_developer_id_installer_config)
+#
+# See docs/PREPARING_FOR_A_DEVELOPER_ID_RELEASE.md before running this script.
 
 SIGNING_INPUTS_FILE="Scripts/create_developer_id_installer_config"
 if [ -f "${SIGNING_INPUTS_FILE}" ]; then
@@ -28,7 +29,8 @@ else
 fi
 
 # Read min macOS deployment version from Xcode project file
-XCODEPROJ_FILE="EduVPN/EduVPN.xcodeproj/project.pbxproj"
+XCODEPROJ_PKG="EduVPN/EduVPN.xcodeproj"
+XCODEPROJ_FILE="${XCODEPROJ_PKG}/project.pbxproj"
 if [ -e ${XCODEPROJ_FILE} ]; then
 	MIN_MACOS_VERSION=$(grep -w "MACOSX_DEPLOYMENT_TARGET" ${XCODEPROJ_FILE} | head -n 1 | cut -d';' -f1 | cut -d'=' -f2 |  tr -d ' ')
 else
@@ -40,58 +42,181 @@ if [ -z "${MIN_MACOS_VERSION}" ]; then
     exit
 fi
 
-while getopts ":n:u:p:" o; do
-    case "${o}" in
-        n)
-            n=${OPTARG}
-            ((n == "eduvpn" || n == "letsconnect" || n == "govvpn")) || usage
-            ;;
-        u)
-            u=${OPTARG}
-            ;;
-        p)
-            p=${OPTARG}
-            ;;
-        *)
-            usage
-            ;;
-    esac
-done
+echo "Creating installation package with:"
+echo "  Configured data:"
+echo "    APP_NAME = ${APP_NAME}"
+echo "    APP_ID = ${APP_ID}"
+echo "    SIMPLIFIED_APP_NAME = ${SIMPLIFIED_APP_NAME}"
+echo "    DEVELOPMENT_TEAM = ${DEVELOPMENT_TEAM}"
+echo "    NOTARYTOOL_KEYCHAIN_PROFILE=${NOTARYTOOL_KEYCHAIN_PROFILE}"
+echo "    APPLICATION_CERTIFICATE_CN=${APPLICATION_CERTIFICATE_CN}"
+echo "    INSTALLER_CERTIFICATE_CN=${INSTALLER_CERTIFICATE_CN}"
+echo "    APP_PROVISIONING_PROFILE_NAME=${APP_PROVISIONING_PROFILE_NAME}"
+echo "    TUN_PROVISIONING_PROFILE_NAME=${TUN_PROVISIONING_PROFILE_NAME}"
+echo "  Inferred data:"
+echo "    MIN_MACOS_VERSION = ${MIN_MACOS_VERSION}"
 
-
-shift $((OPTIND - 1))
-
-APP_FILENAME=$1
-shift
-
-if [ -z "${n}" ] || [ -z "${u}" ] || [ -z "${p}" ] || [ -z "${APP_FILENAME}" ]; then
-    usage
-fi
-
-if [ ! -e "${APP_FILENAME}" ]; then
-    echo "Error: ${APP_FILENAME} does not exist"
+if [ -z "${APP_NAME}" ]; then
+    echo "Error: APP_NAME is not set in ${SIGNING_INPUTS_FILE}"
     exit
 fi
 
-case "${n}" in
-    eduvpn)
-        APP_NAME=${EDUVPN_APP_NAME}
-        APP_ID=${EDUVPN_APP_ID}
-        DEVELOPMENT_TEAM=${EDUVPN_DEVELOPMENT_TEAM}
-	CERTIFICATE_CN=${EDUVPN_INSTALLER_CERTIFICATE_CN}
-	;;
-    letsconnect)
-        APP_NAME=${LETSCONNECT_APP_NAME}
-        APP_ID=${LETSCONNECT_APP_ID}
-        DEVELOPMENT_TEAM=${LETSCONNECT_DEVELOPMENT_TEAM}
-	CERTIFICATE_CN=${LETSCONNECT_INSTALLER_CERTIFICATE_CN}
-	;;
-    govvpn)
-        APP_NAME=${GOVVPN_APP_NAME}
-        APP_ID=${GOVVPN_APP_ID}
-        DEVELOPMENT_TEAM=${GOVVPN_DEVELOPMENT_TEAM}
-	CERTIFICATE_CN=${GOVVPN_INSTALLER_CERTIFICATE_CN}
-esac
+if [ -z "${APP_ID}" ]; then
+    echo "Error: APP_ID is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${SIMPLIFIED_APP_NAME}" ]; then
+    echo "Error: SIMPLIFIED_APP_NAME is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${DEVELOPMENT_TEAM}" ]; then
+    echo "DEVELOPMENT_TEAM is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${NOTARYTOOL_KEYCHAIN_PROFILE}" ]; then
+    echo "NOTARYTOOL_KEYCHAIN_PROFILE is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${APPLICATION_CERTIFICATE_CN}" ]; then
+    echo "APPLICATION_CERTIFICATE_CN is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${INSTALLER_CERTIFICATE_CN}" ]; then
+    echo "INSTALLER_CERTIFICATE_CN is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${APP_PROVISIONING_PROFILE_NAME}" ]; then
+    echo "APP_PROVISIONING_PROFILE_NAME is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ -z "${TUN_PROVISIONING_PROFILE_NAME}" ]; then
+    echo "TUN_PROVISIONING_PROFILE_NAME is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+echo ""
+echo "Cleaning up any files in dev_id_installer/${SIMPLIFIED_APP_NAME}"
+
+rm -rf "dev_id_installer/${SIMPLIFIED_APP_NAME}"
+mkdir -p "dev_id_installer/${SIMPLIFIED_APP_NAME}"
+
+BUILD_ARCHIVE_DIR="dev_id_installer/${SIMPLIFIED_APP_NAME}/build_archive"
+BUILD_ARCHIVE_FILE_PATH="${BUILD_ARCHIVE_DIR}/${SIMPLIFIED_APP_NAME}.xcarchive"
+
+echo ""
+echo -n "=====> Building archive \"${BUILD_ARCHIVE_FILE_PATH}\"..."
+date "+ (at %H:%M:%S)"
+echo ""
+echo "Log written to: ${BUILD_ARCHIVE_DIR}/log"
+echo ""
+
+mkdir -p "${BUILD_ARCHIVE_DIR}"
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+xcodebuild \
+  -project "${XCODEPROJ_PKG}" \
+  -scheme "${XCODE_SCHEME}" \
+  -configuration "${XCODE_CONFIGURATION}" \
+  -archivePath "${BUILD_ARCHIVE_FILE_PATH}" \
+  DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM}" \
+  CODE_SIGN_STYLE="Manual" \
+  CODE_SIGN_IDENTITY="${APPLICATION_CERTIFICATE_CN}" \
+  APP_PROVISIONING_PROFILE_NAME="${APP_PROVISIONING_PROFILE_NAME}" \
+  TUN_PROVISIONING_PROFILE_NAME="${TUN_PROVISIONING_PROFILE_NAME}" \
+  archive > "${BUILD_ARCHIVE_DIR}/log"
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+EXPORT_APP_DIR="dev_id_installer/${SIMPLIFIED_APP_NAME}/export_app"
+EXPOPT="${EXPORT_APP_DIR}/ExportOptions.plist"
+EXPORT_APP_RESULT_PATH="${EXPORT_APP_DIR}/exported_app"
+APP_FILENAME="${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app"
+
+echo ""
+echo -n "=====> Exporting app to \"${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app\"..."
+date "+ (at %H:%M:%S)"
+echo ""
+
+mkdir -p "${EXPORT_APP_DIR}"
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" > ${EXPOPT}
+echo "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://apple.com\">" >> ${EXPOPT}
+echo "<plist version=\"1.0\">" >> ${EXPOPT}
+echo "<dict>" >> ${EXPOPT}
+echo "    <key>destination</key>" >> ${EXPOPT}
+echo "    <string>export</string>" >> ${EXPOPT}
+echo "    <key>method</key>" >> ${EXPOPT}
+echo "    <string>developer-id</string>" >> ${EXPOPT}
+echo "    <key>signingStyle</key>" >> ${EXPOPT}
+echo "    <string>manual</string>" >> ${EXPOPT}
+echo "    <key>signingCertificate</key>" >> ${EXPOPT}
+echo "    <string>Developer ID Application</string>" >> ${EXPOPT}
+echo "    <key>teamID</key>" >> ${EXPOPT}
+echo "    <string>${DEVELOPMENT_TEAM}</string>" >> ${EXPOPT}
+echo "    <key>provisioningProfiles</key>" >> ${EXPOPT}
+echo "    <dict>" >> ${EXPOPT}
+echo "        <key>${APP_ID}</key>" >> ${EXPOPT}
+echo "        <string>${APP_PROVISIONING_PROFILE_NAME}</string>" >> ${EXPOPT}
+echo "        <key>${APP_ID}.TunnelExtension</key>" >> ${EXPOPT}
+echo "        <string>${TUN_PROVISIONING_PROFILE_NAME}</string>" >> ${EXPOPT}
+echo "    </dict>" >> ${EXPOPT}
+echo "</dict>" >> ${EXPOPT}
+echo "</plist>" >> ${EXPOPT}
+
+xcodebuild \
+  -archivePath "${BUILD_ARCHIVE_FILE_PATH}" \
+  -exportPath "${EXPORT_APP_RESULT_PATH}" \
+  -exportOptionsPlist "${EXPOPT}" \
+  -exportArchive
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+echo ""
+echo -n "=====> Notarizing app at \"${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app\"..."
+date "+ (at %H:%M:%S)"
+echo ""
+
+echo "Creating a zip bundle of the app at ${EXPORT_APP_RESULT_PATH}/${APP_NAME}.zip"
+/usr/bin/ditto -c -k --keepParent "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app" "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.zip"
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+xcrun notarytool submit "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.zip" --keychain-profile "${NOTARYTOOL_KEYCHAIN_PROFILE}" --wait
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+echo ""
+echo -n "=====> Adding notarization information to app at \"${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app\"..."
+date "+ (at %H:%M:%S)"
+echo ""
+
+xcrun stapler staple "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app"
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
 
 # Read app version from the app bundle
 APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${APP_FILENAME}/Contents/Info.plist")
@@ -100,41 +225,15 @@ if [ -z "${APP_VERSION}" ]; then
     exit
 fi
 
-echo "Creating installation package with:"
-echo "  APP_NAME = ${APP_NAME}"
-echo "  APP_ID = ${APP_ID}"
-echo "  DEVELOPMENT_TEAM = ${DEVELOPMENT_TEAM}"
-echo "  CERTIFICATE_CN=${CERTIFICATE_CN}"
-echo "  APP_VERSION = ${APP_VERSION}"
-echo "  MIN_MACOS_VERSION = ${MIN_MACOS_VERSION}"
-
-if [ -z "${APP_NAME}" ]; then
-    echo "Error: APP_NAME is not set for ${n} in the script"
-    exit
-fi
-if [ -z "${APP_ID}" ]; then
-    echo "Error: APP_ID is not set for ${n} in the script"
-    exit
-fi
-
-if [ -z "${DEVELOPMENT_TEAM}" ]; then
-    echo "DEVELOPMENT_TEAM is not set for ${n} in the script"
-    exit
-fi
-
-if [ -z "${CERTIFICATE_CN}" ]; then
-    echo "CERTIFICATE_CN is not set for ${n} in the script"
-    exit
-fi
-
 echo ""
-echo -n "-> Checking app \"${APP_FILENAME}\"..."
+echo -n "=====> Checking exported and notarized app \"${APP_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
+echo ""
 
 if [ -e "${APP_FILENAME}" ]; then
     spctl -vvv --assess -t exec "${APP_FILENAME}" 2>&1 | tee /tmp/spctl_app.log
     if grep -q accepted /tmp/spctl_app.log; then
-	echo "App \"${APP_FILENAME}\" appears to be notarized."
+	echo "Appears to be notarized."
     else
         echo "Error: App \"${APP_FILENAME}\" is not notarized. Not creating installer." 1>&2; exit 1;
     fi
@@ -143,10 +242,18 @@ else
     echo "Error: App \"${APP_FILENAME}\" not found. Not creating installer." 1>&2; exit 1;
 fi
 
-PACKAGE_FILENAME="./${n}_${APP_VERSION}.pkg"
+CREATE_INSTALLER_DIR="dev_id_installer/${SIMPLIFIED_APP_NAME}/create_installer"
+PACKAGE_FILENAME="${CREATE_INSTALLER_DIR}/${SIMPLIFIED_APP_NAME}_${APP_VERSION}.pkg"
 echo ""
-echo -n "-> Creating installer package \"${PACKAGE_FILENAME}\"..."
+echo -n "=====> Creating installer package \"${PACKAGE_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
+echo ""
+
+mkdir -p "${CREATE_INSTALLER_DIR}"
+
+if [ $? -ne 0 ]; then
+    exit 1
+fi
 
 INSTALLER_SCRIPTS_DIR="/tmp/${APP_ID}_developer_id_installer_scripts"
 rm -rf "${INSTALLER_SCRIPTS_DIR}"
@@ -188,25 +295,27 @@ echo "exit 0" >> ${POST}
 
 chmod +x ${POST}
 
-pkgbuild --root "${APP_FILENAME}" --identifier ${APP_ID} --version ${APP_VERSION} --install-location "/Applications/${APP_NAME}.app" --scripts "${INSTALLER_SCRIPTS_DIR}" --min-os-version ${MIN_MACOS_VERSION} --sign "${CERTIFICATE_CN}" ${PACKAGE_FILENAME}
+pkgbuild --root "${APP_FILENAME}" --identifier ${APP_ID} --version ${APP_VERSION} --install-location "/Applications/${APP_NAME}.app" --scripts "${INSTALLER_SCRIPTS_DIR}" --min-os-version ${MIN_MACOS_VERSION} --sign "${INSTALLER_CERTIFICATE_CN}" ${PACKAGE_FILENAME}
 
 if [ $? -ne 0 ]; then
     exit 1
 fi
 
 echo ""
-echo -n "-> Notarizing installer package \"${PACKAGE_FILENAME}\"..."
+echo -n "=====> Notarizing installer package \"${PACKAGE_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
+echo ""
 
-xcrun notarytool submit ${PACKAGE_FILENAME} --apple-id "${u}" --password "${p}" --team-id ${DEVELOPMENT_TEAM} --wait
+xcrun notarytool submit ${PACKAGE_FILENAME} --keychain-profile "${NOTARYTOOL_KEYCHAIN_PROFILE}" --wait
 
 if [ $? -ne 0 ]; then
     exit 1
 fi
 
 echo ""
-echo -n "-> Adding notarization information to package \"${PACKAGE_FILENAME}\"..."
+echo -n "=====> Adding notarization information to installer package \"${PACKAGE_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
+echo ""
 
 xcrun stapler staple ${PACKAGE_FILENAME}
 
@@ -215,13 +324,14 @@ if [ $? -ne 0 ]; then
 fi
 
 echo ""
-echo -n "-> Checking installer package \"${PACKAGE_FILENAME}\"..."
+echo -n "=====> Checking installer package \"${PACKAGE_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
+echo ""
 
 if [ -e "${PACKAGE_FILENAME}" ]; then
     spctl -vvv --assess -t install "${PACKAGE_FILENAME}" 2>&1 | tee /tmp/spctl_installer.log
     if grep -q accepted /tmp/spctl_installer.log; then
-	echo "Looks good."
+	echo "Appears to be notarized."
     else
         echo "Error: \"${PACKAGE_FILENAME}\" is not notarized." 1>&2; exit 1;
     fi
@@ -235,9 +345,8 @@ if [ $? -ne 0 ]; then
 fi
 
 echo ""
-echo -n "-> Done"
+echo -n "=====> Done"
 date "+ (at %H:%M:%S)"
-
 echo ""
-echo "Notarized installation package is at: \"${PACKAGE_FILENAME}\""
 
+echo "Notarized installation package is at: \"${PACKAGE_FILENAME}\""
