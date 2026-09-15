@@ -112,8 +112,8 @@ dev_id_installer/letsconnect/create_installer/letsconnect_<version>.pkg
 
   - Create a minisign signature for the package. This SHOULD be a pre-hashed minisign signature (which is the default in minisign).
     ```
-    # Replace both 'x.x.x's with the version number
-    minisign -S -t "timestamp:`date +%s` file:letsconnect_x.x.x.pkg" -m letsconnect_x.x.x.pkg
+    # Replace the 'x.x.x' with the version number
+    minisign -S -m letsconnect_x.x.x.pkg
     ```
   - Verify the signature
     ```
@@ -170,8 +170,8 @@ dev_id_installer/eduvpn/create_installer/eduvpn_<version>.pkg
 
   - Create a minisign signature for the package. This SHOULD be a pre-hashed minisign signature (which is the default in minisign).
     ```
-    # Replace both 'x.x.x's with the version number
-    minisign -S -t "timestamp:`date +%s` file:eduvpn_x.x.x.pkg" -m eduvpn_x.x.x.pkg
+    # Replace the 'x.x.x' with the version number
+    minisign -S -m eduvpn_x.x.x.pkg
     ```
   - Verify the signature
     ```
