@@ -3,10 +3,13 @@
 
 APP_NAME='Let’s Connect!'
 APP_ID="com.commonscaretakers.letsconnect-nonappstore.mac"
+SIMPLIFIED_APP_NAME="letsconnect"
+XCODE_SCHEME="LetsConnect-macOS-Dev-ID"
+XCODE_CONFIGURATION="LetsConnect-Release"
 DEVELOPMENT_TEAM="D9T87NF4Q7"
+NOTARYTOOL_KEYCHAIN_PROFILE="notarytool-letsconnect-dev-id"
 APPLICATION_CERTIFICATE_CN="Developer ID Application: Commons Caretakers b.v. (D9T87NF4Q7)"
 INSTALLER_CERTIFICATE_CN="Developer ID Installer: Commons Caretakers b.v. (D9T87NF4Q7)"
-NOTARYTOOL_KEYCHAIN_PROFILE="notarytool-letsconnect-dev-id"
 APP_PROVISIONING_PROFILE_NAME="to-be-filled"
 TUN_PROVISIONING_PROFILE_NAME="to-be-filled"
 
