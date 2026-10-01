@@ -128,6 +128,7 @@ xcodebuild \
   -scheme "${XCODE_SCHEME}" \
   -configuration "${XCODE_CONFIGURATION}" \
   -archivePath "${BUILD_ARCHIVE_FILE_PATH}" \
+  -destination "generic/platform=macOS" \
   DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM}" \
   CODE_SIGN_STYLE="Manual" \
   CODE_SIGN_IDENTITY="${APPLICATION_CERTIFICATE_CN}" \
