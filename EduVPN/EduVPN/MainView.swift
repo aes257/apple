@@ -524,11 +524,11 @@ struct SystemExtensionActivationAlertInstructionView: View {
         VStack(alignment: .leading, spacing: 5) {
             if #available(macOS 15.0, *) {
                 Text("1. In the macOS alert shown, choose 'Open System Settings'")
-                Text("2. In the Settings window, click on the toggle next to '\(appName)'")
+                Text("2. In the Settings window, click on the toggle next to '\(appName) (Developer ID)'")
                 Text("3. Authorize with your system password, or Touch ID")
             } else if #available(macOS 13.0, *) {
                 Text("1. In the macOS alert shown, choose 'Open Security Preferences'")
-                Text("2. Under 'Security', look for a message saying: System software from \"\(appName)\" was blocked from loading.")
+                Text("2. Under 'Security', look for a message saying: System software from \"\(appName) (Developer ID)\" was blocked from loading.")
                 Text("3. Click on 'Allow' next to that message")
                 Text("4. Authorize with your system password, or Touch ID")
             }
@@ -560,7 +560,7 @@ struct SystemExtensionSettingsInstructionView: View {
                 Text("2. Scroll down to Extensions")
                 Text("3. Select the 'By Category' tab")
                 Text("4. Click on the \(Image(systemName: "info.circle")) next to 'Network Extensions'")
-                Text("5. Click on the toggle next to '\(appName)'")
+                Text("5. Click on the toggle next to '\(appName) (Developer ID)'")
                 Text("6. Authorize with your system password, or Touch ID")
             } else if #available(macOS 15.0, *) {
                 Text("1. Open System Settings, and go to General > Login Items & Extensions")
@@ -573,7 +573,7 @@ struct SystemExtensionSettingsInstructionView: View {
                 .padding(.leading, 10)
                 Text("2. Scroll down to Extensions")
                 Text("3. Click on the \(Image(systemName: "info.circle")) next to 'Network Extensions' under 'Extensions'")
-                Text("4. Click on the toggle next to '\(appName)'")
+                Text("4. Click on the toggle next to '\(appName) (Developer ID)'")
                 Text("5. Authorize with your system password, or Touch ID")
             } else if #available(macOS 13.0, *) {
                 Text("1. Open System Settings, and go to Privacy & Security")
@@ -585,7 +585,7 @@ struct SystemExtensionSettingsInstructionView: View {
                 .controlSize(.small)
                 .padding(.leading, 10)
                 Text("2. Scroll down to 'Security'")
-                Text("3. Look for a message saying: System software from \"\(appName)\" was blocked from loading.")
+                Text("3. Look for a message saying: System software from \"\(appName) (Developer ID)\" was blocked from loading.")
                 Text("4. Click on 'Allow' next to that message")
                 Text("5. Authorize with your system password, or Touch ID")
             }
