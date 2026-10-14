@@ -146,7 +146,7 @@ EXPORT_APP_RESULT_PATH="${EXPORT_APP_DIR}/exported_app"
 APP_FILENAME="${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app"
 
 echo ""
-echo -n "=====> Exporting app to \"${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app\"..."
+echo -n "=====> Exporting app to \"${APP_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
 echo ""
 
@@ -191,12 +191,12 @@ if [ $? -ne 0 ]; then
 fi
 
 echo ""
-echo -n "=====> Notarizing app at \"${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app\"..."
+echo -n "=====> Notarizing app at \"${APP_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
 echo ""
 
 echo "Creating a zip bundle of the app at ${EXPORT_APP_RESULT_PATH}/${APP_NAME}.zip"
-/usr/bin/ditto -c -k --keepParent "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app" "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.zip"
+/usr/bin/ditto -c -k --keepParent "${APP_FILENAME}" "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.zip"
 
 if [ $? -ne 0 ]; then
     exit 1
@@ -209,11 +209,11 @@ if [ $? -ne 0 ]; then
 fi
 
 echo ""
-echo -n "=====> Adding notarization information to app at \"${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app\"..."
+echo -n "=====> Adding notarization information to app at \"${APP_FILENAME}\"..."
 date "+ (at %H:%M:%S)"
 echo ""
 
-xcrun stapler staple "${EXPORT_APP_RESULT_PATH}/${APP_NAME}.app"
+xcrun stapler staple "${APP_FILENAME}"
 
 if [ $? -ne 0 ]; then
     exit 1
