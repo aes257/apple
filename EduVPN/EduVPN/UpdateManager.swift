@@ -415,12 +415,24 @@ extension UpdateManager {
         logger.log("\(#function)")
         let updatesURLs: (URL, URL)? = {
             if let updatesJsonUrlString = Bundle.main.infoDictionary?["UPDATES_JSON_URL"] as? String, !updatesJsonUrlString.isEmpty {
-                let updatesJsonUrl = URL(string: "https://\(updatesJsonUrlString)")
+                let updatesJsonUrl: URL? = {
+                    if updatesJsonUrlString.starts(with: "localhost") {
+                        return URL(string: "http://\(updatesJsonUrlString)")
+                    } else {
+                        return URL(string: "https://\(updatesJsonUrlString)")
+                    }
+                }()
                 var updatesJsonMinisignUrlStub = (Bundle.main.infoDictionary?["UPDATES_JSON_MINISIG_URL"] as? String) ?? ""
                 if updatesJsonMinisignUrlStub.isEmpty {
                     updatesJsonMinisignUrlStub = "\(updatesJsonUrlString).minisig"
                 }
-                let updatesJsonMinisignUrlString: String = "https://\(updatesJsonMinisignUrlStub)"
+                let updatesJsonMinisignUrlString: String = {
+                    if updatesJsonMinisignUrlStub.starts(with: "localhost") {
+                        return "http://\(updatesJsonMinisignUrlStub)"
+                    } else {
+                        return "https://\(updatesJsonMinisignUrlStub)"
+                    }
+                }()
                 let updatesJsonMinisignURL: URL? = URL(string: updatesJsonMinisignUrlString)
                 if let updatesJsonUrl = updatesJsonUrl,
                    let updatesJsonMinisignURL = updatesJsonMinisignURL {
