@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.1.7
+
+- Improve stability of OpenVPN sessions (#311, #602, #604)
+- Enable IPv6-only devices to connect to WireGuard IPv4+IPv6 server (#593)
+- For Developer ID release only:
+  - Script the build process as well in creating the installer package
+
 ## 4.1.6
 
 - Refine turning off update checking for MDM
