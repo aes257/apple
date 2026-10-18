@@ -17,9 +17,10 @@ enum SignatureHelperError: LocalizedError {
     case unsupportedAlgorithm
     case legacySignatureNotAllowed
     case legacySignatureNotAllowedForFileVerification
-    case invalid
+    case hashingFailure(String)
+    case signatureVerificationFailure
 
-    var errorDescription: String? {
+    var localizedDescription: String? {
         switch self {
         case .signatureFetchFailed:
             return NSLocalizedString(
@@ -49,8 +50,10 @@ enum SignatureHelperError: LocalizedError {
             return NSLocalizedString(
                 "Legacy minisign signature is not allowed for verifying files",
                 comment: "error message")
-        case .invalid:
-            return NSLocalizedString("Signature was invalid.", comment: "")
+        case .hashingFailure(let errorDescription):
+                return NSLocalizedString("Hashing failure: \(errorDescription)", comment: "error message")
+        case .signatureVerificationFailure:
+            return NSLocalizedString("Signature verification failure.", comment: "error message")
         }
     }
 }
@@ -99,35 +102,27 @@ struct SignatureHelper {
         let publicKey = publicKeyWithMetadata.subdata(in: 10..<42)
         let signature = signatureWithMetadata.subdata(in: 10..<74)
 
-        let message: Data? = {
-            if isPreHashed {
-                do {
-                    var hasher = try BLAKE2b()
-                    hasher.update(data: data)
-                    let digest: Data = hasher.finalize()
-                    return digest
-                } catch {
-                    return nil
+        if isPreHashed {
+            do {
+                var hasher = try BLAKE2b()
+                hasher.update(data: data)
+                let digest: Data = hasher.finalize()
+                let isVerified: Bool = self.verify(message: digest,
+                                                   publicKey: Array(publicKey),
+                                                   signature: Array(signature))
+                guard isVerified else {
+                    throw SignatureHelperError.signatureVerificationFailure
                 }
-            } else {
-                return data.withUnsafeBytes { bufferPointer in
-                    if let bufferBaseAddress = bufferPointer.baseAddress {
-                        return Data(bytes: bufferBaseAddress, count: data.count)
-                    }
-                    return nil
-                }
+            } catch {
+                throw SignatureHelperError.hashingFailure(error.localizedDescription)
             }
-        }()
-
-        if let message = message {
-            let isVerified: Bool = self.verify(message: message,
+        } else {
+            let isVerified: Bool = self.verify(message: data,
                                                publicKey: Array(publicKey),
                                                signature: Array(signature))
             guard isVerified else {
-                throw SignatureHelperError.invalid
+                throw SignatureHelperError.signatureVerificationFailure
             }
-        } else {
-            throw SignatureHelperError.invalid
         }
     }
 
