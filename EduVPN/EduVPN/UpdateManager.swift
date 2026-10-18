@@ -144,7 +144,7 @@ class UpdateManager: NSObject, ObservableObject {
 
     private var isCheckingForUpdates = false
 
-    private lazy var installerDownloadURLSession = URLSession(configuration: .default,
+    private lazy var installerDownloadURLSession = URLSession(configuration: .ephemeral,
                                                               delegate: self,
                                                               delegateQueue: nil)
 
@@ -452,7 +452,10 @@ extension UpdateManager {
         let updatesURLContents: (Data, Data)? = await {
             if let updatesURLs = updatesURLs {
                 let (updatesJsonUrl, updatesJsonMinisignURL) = updatesURLs
-                let urlSession = URLSession.shared
+                var urlSessionConfig = URLSessionConfiguration.ephemeral
+                urlSessionConfig.urlCache = nil
+                urlSessionConfig.requestCachePolicy = .reloadIgnoringCacheData
+                let urlSession = URLSession(configuration: urlSessionConfig)
                 do {
                     let (updatesJsonUrlData, _) = try await urlSession.data(from: updatesJsonUrl)
                     let (updatesJsonMinisignURLData, _) = try await urlSession.data(from: updatesJsonMinisignURL)
