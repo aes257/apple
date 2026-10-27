@@ -279,7 +279,7 @@ class UpdateManager: NSObject, ObservableObject {
         }
 
         self.isOpeningInstallerPackage = false
-        if let installerURL = URL(string: updateInfo.installerURLString) {
+        if let installerURL = URL(string: updateInfo.installURLString) {
             if let localURL = Self.localTargetURL(for: installerURL) {
                 if FileManager.default.fileExists(atPath: localURL.path) {
                     self.logger.log("Using already download package file.")
@@ -518,7 +518,11 @@ extension UpdateManager {
             return false
         }
 
-        let expectedSha256HashHexString = updateInfo.sha256HashHexString
+        guard let expectedSha256HashHexString = updateInfo.sha256HashHexString else {
+            self.logger.log("\(#function): No sha256 hash available in update info")
+            self.updateState = .error
+            return false
+        }
 
         var fileSize: Int? = nil
         do {
@@ -578,7 +582,7 @@ extension UpdateManager {
 
         if computedHash.count == 32 {
             let computedHashString = computedHash.map { String(format: "%02x", $0) }.joined()
-            let expectedHashString = updateInfo.sha256HashHexString.lowercased()
+            let expectedHashString = expectedSha256HashHexString.lowercased()
             let isVerified: Bool =  (computedHashString == expectedHashString)
             if isVerified {
                 logger.log("Installer validated with sha256 comparison")
@@ -594,6 +598,115 @@ extension UpdateManager {
 #else
 extension UpdateManager {
     func findUpdate() async -> UpdateInfo? {
+        let bundleIdentifier: String? = Bundle.main.bundleIdentifier
+        guard let bundleId = bundleIdentifier else {
+            logger.log("\(#function): Bundle ID not found")
+            return nil
+        }
+        guard let encodedBundleId = bundleId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
+            logger.log("\(#function): Bundle ID cannot be percent encoded")
+            return nil
+        }
+        let itunesQueryURLString = "https://itunes.apple.com/lookup?bundleId=\(encodedBundleId)"
+        guard let itunesQueryURL = URL(string: itunesQueryURLString) else {
+            logger.log("\(#function): Cannot form URL with urlString: \(itunesQueryURLString)")
+            return nil
+        }
+        let urlSessionConfig = URLSessionConfiguration.ephemeral
+        urlSessionConfig.urlCache = nil
+        urlSessionConfig.requestCachePolicy = .reloadIgnoringCacheData
+        let urlSession = URLSession(configuration: urlSessionConfig)
+        logger.log("\(#function): Fetching \(itunesQueryURLString)")
+        do {
+            let (queryResultData, _) = try await urlSession.data(from: itunesQueryURL)
+            let queryResult = try JSONDecoder().decode(AppStoreQueryResult.self, from: queryResultData)
+            let updateInfo = findUpdateFromQueryResult(queryResult: queryResult, bundleId: bundleId)
+            self.availableUpdateInfo = updateInfo
+            return updateInfo
+        } catch {
+            logger.log("Error fetching App Store query URL (\(itunesQueryURLString)): \(error)")
+        }
+        return nil
+    }
+
+    func findUpdateFromQueryResult(queryResult: AppStoreQueryResult, bundleId: String) -> UpdateInfo? {
+        guard queryResult.resultCount > 0 else {
+            logger.log("\(#function): resultCount == \(queryResult.resultCount). Assuming no update.")
+            return nil
+        }
+        guard let result = queryResult.results.filter({ $0.bundleId == bundleId }).first else {
+            logger.log("\(#function): queryResult.results doesn't contain a result with a matching bundle id. Assuming no update.")
+            return nil
+        }
+        let dateFormatter = ISO8601DateFormatter()
+        guard let updateReleaseDate = dateFormatter.date(from: result.currentVersionReleaseDate) else {
+            logger.log("\(#function): Unable to parse currentVersionReleaseDate '\(result.currentVersionReleaseDate)'. Assuming no update.")
+            return nil
+        }
+
+        let currentAppVersion = VersionNumber(string: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "")
+        let currentOSVersion = VersionNumber(osVersion: ProcessInfo.processInfo.operatingSystemVersion)
+        let updateAppVersion = VersionNumber(string: result.version)
+        let updateOSVersion = VersionNumber(string: result.minimumOsVersion)
+        let validUpdateInfo: UpdateInfo? = {
+            if updateOSVersion.isValid() && currentOSVersion >= updateOSVersion {
+                // Update is installable in current OS
+                if updateAppVersion.isValid() && (currentAppVersion < updateAppVersion) {
+                    // Update version is valid and higher than current app version
+                    return UpdateInfo(
+                        appVersion: result.version,
+                        minOSVersion: result.minimumOsVersion,
+                        installURLString: result.trackViewUrl,
+                        sha256HashHexString: nil, changelogURLString: nil
+                    )
+                }
+            }
+            return nil
+        }()
+
+        struct PersistedUpdateInfo {
+            let appVersion: VersionNumber
+            let minimumOSVersion: VersionNumber
+            let releaseDate: Date
+        }
+        let earliestKnownValidUpdateInfo: PersistedUpdateInfo? = {
+            if let lastKnownValidUpdateInfoString = UserDefaults.standard.string(forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue) {
+                let components = lastKnownValidUpdateInfoString.split(separator: ",")
+                if components.count == 3 {
+                    let appVersion = VersionNumber(string: String(components[0]))
+                    let minOSVersion = VersionNumber(string: String(components[1]))
+                    if let releaseDate = dateFormatter.date(from: String(components[2])) {
+                        if minOSVersion.isValid() && currentOSVersion >= minOSVersion {
+                            if appVersion.isValid() && (currentAppVersion < appVersion) {
+                                return PersistedUpdateInfo(appVersion: appVersion, minimumOSVersion: minOSVersion, releaseDate: releaseDate)
+                            }
+                        }
+                    }
+                }
+            }
+            return nil
+        }()
+
+        if earliestKnownValidUpdateInfo == nil {
+            // If the persisted update info is not applicable anymore, overwrite it with the current valid one
+            if let validUpdateInfo = validUpdateInfo {
+                let infoString = "\(validUpdateInfo.appVersion),\(validUpdateInfo.minOSVersion),\(result.currentVersionReleaseDate)"
+                UserDefaults.standard.set(infoString, forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue)
+            }
+        }
+
+        let now = Date()
+        // If currently available update was released a month back, we can show that as available
+        if now.timeIntervalSince(updateReleaseDate) > (60 * 60 * 24 * 30) /* 1 month */ {
+            return validUpdateInfo
+        }
+
+        // If an earlier known update was released a month back, we can show the currently available update
+        if let earliestKnownValidUpdateInfo = earliestKnownValidUpdateInfo {
+            if now.timeIntervalSince(earliestKnownValidUpdateInfo.releaseDate) > (60 * 60 * 24 * 30) /* 1 month */ {
+                return validUpdateInfo
+            }
+        }
         return nil
     }
 }
@@ -725,15 +838,28 @@ extension UpdateManager: URLSessionDownloadDelegate {
 struct UpdateInfo: Decodable {
     let appVersion: String
     let minOSVersion: String
-    let installerURLString: String
-    let sha256HashHexString: String
+    let installURLString: String
+    let sha256HashHexString: String?
     let changelogURLString: String?
 
     enum CodingKeys: String, CodingKey {
         case appVersion = "app_version"
         case minOSVersion = "min_os_version"
-        case installerURLString = "installer_url"
+        case installURLString = "installer_url"
         case sha256HashHexString = "sha256_hash"
         case changelogURLString = "changelog_url"
     }
+}
+
+struct AppStoreQueryResult: Decodable {
+    let resultCount: Int
+    let results: [AppStoreUpdateInfo]
+}
+
+struct AppStoreUpdateInfo: Decodable {
+    let bundleId: String
+    let currentVersionReleaseDate: String
+    let minimumOsVersion: String
+    let trackViewUrl: String
+    let version: String
 }

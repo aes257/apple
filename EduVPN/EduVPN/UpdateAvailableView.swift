@@ -9,6 +9,7 @@ import SwiftUI
 struct UpdateAvailableView: View {
     @ObservedObject private var updateManager: UpdateManager
     @State var isDownloaderShown = false
+    @Environment(\.openURL) private var openURL
 
     init(updateManager: UpdateManager) {
         self.updateManager = updateManager
@@ -26,7 +27,13 @@ struct UpdateAvailableView: View {
                         Text("Version \(availableUpdateInfo.appVersion) is available")
                     }
                     Button("Update") {
+                        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
                         self.isDownloaderShown = true
+                        #else
+                        if let installURL = URL(string: availableUpdateInfo.installURLString) {
+                            openURL(installURL)
+                        }
+                        #endif
                     }
                 }
                 .controlSize(.small)
