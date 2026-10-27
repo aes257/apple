@@ -250,8 +250,7 @@ class UpdateManager: NSObject, ObservableObject {
             return
         }
         self.isCheckingForUpdates = true
-        let updateInfos = await getUpdateInfos()
-        let updateInfo = findRelevantUpdate(updateInfos: updateInfos)
+        let updateInfo = await findUpdate()
         if let updateInfo = updateInfo {
             logger.log("UpdateManager.checkForUpdates(): Found update: \(updateInfo.appVersion)")
         } else {
@@ -386,6 +385,13 @@ extension UpdateManager {
 
 #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
 extension UpdateManager {
+
+    private func findUpdate() async -> UpdateInfo? {
+        let updateInfos = await getUpdateInfos()
+        let updateInfo = findRelevantUpdate(updateInfos: updateInfos)
+        return updateInfo
+    }
+
     private func findRelevantUpdate(updateInfos: [UpdateInfo]) -> UpdateInfo? {
         let currentOSVersion = VersionNumber(osVersion: ProcessInfo.processInfo.operatingSystemVersion)
         let currentAppVersion = VersionNumber(string: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "")
