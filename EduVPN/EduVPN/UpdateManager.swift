@@ -175,9 +175,9 @@ class UpdateManager: NSObject, ObservableObject {
         logger.log("UpdateManager.init()")
         self.logger = logger
         self.clientId = clientId
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         super.init()
         self.beginPeriodicallyCheckingForUpdatesImplicit()
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(2)) {
             self.showMessageIfOpenedFromInstaller()
         }
@@ -219,10 +219,14 @@ class UpdateManager: NSObject, ObservableObject {
     func beginPeriodicallyCheckingForUpdatesImplicit() {
         logger.log("UpdateManager.\(#function)")
         #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        let repeatInterval: TimeInterval = 60 * 60 // one hour
+        #else
+        let repeatInterval: TimeInterval = 60 * 60 * 24 // one day
+        #endif
         Task {
             try await Task.sleep(nanoseconds: 5_000_000_000)
             await self.checkForUpdates(isAutomatic: true)
-            let timer = Timer(timeInterval: 60 * 60 /*1 hour*/, repeats: true) { [weak self] _ in
+            let timer = Timer(timeInterval: repeatInterval, repeats: true) { [weak self] _ in
                 guard let self = self else { return }
                 Task {
                     await self.checkForUpdates(isAutomatic: true)
@@ -231,12 +235,13 @@ class UpdateManager: NSObject, ObservableObject {
             RunLoop.main.add(timer, forMode: .common)
             self.timer = timer
         }
-        #endif
     }
 
     private func checkForUpdates(isAutomatic: Bool) async {
         logger.log("UpdateManager.checkForUpdates(isAutomatic: \(isAutomatic))")
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        #if !BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+        precondition(isAutomatic == true)
+        #endif
         guard isCheckingForUpdatesAllowed else {
             self.logger.log("UpdateManager.checkForUpdates(): Checking for updates is disallowed. Aborting.")
             return
@@ -257,7 +262,6 @@ class UpdateManager: NSObject, ObservableObject {
             logger.log("UpdateManager.checkForUpdates(): No update found")
         }
         self.availableUpdateInfo = updateInfo
-        #endif
         self.isCheckingForUpdates = false
     }
 
@@ -585,6 +589,12 @@ extension UpdateManager {
         }
 
         return false
+    }
+}
+#else
+extension UpdateManager {
+    func findUpdate() async -> UpdateInfo? {
+        return nil
     }
 }
 #endif
