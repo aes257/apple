@@ -52,8 +52,10 @@ struct UpdateAvailableView: View {
             }
         }
         .frame(minWidth: 30)
+        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         .sheet(isPresented: $isDownloaderShown) {
             UpdateDownloaderView(updateManager: updateManager, dismissWith: { isDownloaderShown = false })
         }
+        #endif
     }
 }

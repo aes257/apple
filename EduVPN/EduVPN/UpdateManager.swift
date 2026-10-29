@@ -144,9 +144,11 @@ class UpdateManager: NSObject, ObservableObject {
 
     private var isCheckingForUpdates = false
 
+    #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
     private lazy var installerDownloadURLSession = URLSession(configuration: .ephemeral,
                                                               delegate: self,
                                                               delegateQueue: nil)
+    #endif
 
     private var installerDownloadTask: URLSessionDownloadTask?
     private var installerVerifyTask: Task<Data, any Error>?
@@ -190,30 +192,15 @@ class UpdateManager: NSObject, ObservableObject {
         let lastLaunchedAppVersion = UserDefaults.standard.string(forKey: UserDefaultsKeys.lastLaunchedAppVersionKey.rawValue) ?? ""
         if CommandLine.arguments.contains("-from_installer") {
             logger.log("\(#function): lastLaunchedAppVersion = '\(lastLaunchedAppVersion)', currentAppVersion = '\(currentAppVersion)'")
+            #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
             let isUpdated = (lastLaunchedAppVersion != "" && currentAppVersion != lastLaunchedAppVersion)
             if isUpdated {
                 self.isUpdatedAlertShown = true
                 Self.clearDownloadedInstallerPackages()
             }
+            #endif
         }
         UserDefaults.standard.setValue(currentAppVersion, forKey: UserDefaultsKeys.lastLaunchedAppVersionKey.rawValue)
-    }
-
-    func beginCheckForUpdatesExplicit() {
-        logger.log("UpdateManager.\(#function)")
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-        self.isCheckingForUpdatesMessageShown = true
-        self.isNoUpdatesMessageShown = false
-        Task {
-            await self.checkForUpdates(isAutomatic: false)
-            self.isCheckingForUpdatesMessageShown = false
-            if self.availableUpdateInfo == nil {
-                self.isNoUpdatesMessageShown = true
-                try await Task.sleep(nanoseconds: 2_000_000_000)
-                self.isNoUpdatesMessageShown = false
-            }
-        }
-        #endif
     }
 
     func beginPeriodicallyCheckingForUpdatesImplicit() {
@@ -264,10 +251,27 @@ class UpdateManager: NSObject, ObservableObject {
         self.availableUpdateInfo = updateInfo
         self.isCheckingForUpdates = false
     }
+}
+
+#if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
+extension UpdateManager {
+    func beginCheckForUpdatesExplicit() {
+        logger.log("UpdateManager.\(#function)")
+        self.isCheckingForUpdatesMessageShown = true
+        self.isNoUpdatesMessageShown = false
+        Task {
+            await self.checkForUpdates(isAutomatic: false)
+            self.isCheckingForUpdatesMessageShown = false
+            if self.availableUpdateInfo == nil {
+                self.isNoUpdatesMessageShown = true
+                try await Task.sleep(nanoseconds: 2_000_000_000)
+                self.isNoUpdatesMessageShown = false
+            }
+        }
+    }
 
     func beginDownloadAndVerifyUpdate() async {
         logger.log("UpdateManager.\(#function)")
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let updateInfo = self.availableUpdateInfo else {
             return
         }
@@ -298,21 +302,17 @@ class UpdateManager: NSObject, ObservableObject {
                 return
             }
         }
-        #endif
     }
 
     func cancel() {
         logger.log("UpdateManager.\(#function)")
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         logger.log("\(#function): Cancelling update")
         self.installerDownloadTask?.cancel()
         self.installerVerifyTask?.cancel()
-        #endif
     }
 
     func beginOpeningInstaller() async {
         logger.log("UpdateManager.\(#function)")
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         guard let installerLocationURL = self.installerLocationURL else {
             self.logger.log("\(#function): installerLocationURL is not set")
             return
@@ -332,12 +332,10 @@ class UpdateManager: NSObject, ObservableObject {
             self.updateState = .idle
             NSWorkspace.shared.open(installerLocationURL)
         }
-        #endif
     }
 
     func installerDownloadCompleted(installerLocationURL: URL?) {
         logger.log("UpdateManager.\(#function)")
-        #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
         self.installerDownloadTask = nil
         if let installerLocationURL = installerLocationURL {
             Task {
@@ -355,11 +353,8 @@ class UpdateManager: NSObject, ObservableObject {
             self.logger.log("\(#function): Installer download failed.")
             self.updateState = .error
         }
-        #endif
     }
-}
 
-extension UpdateManager {
     nonisolated static func localTargetURL(for installerPackageURL: URL) -> URL? {
         let fileManager = FileManager.default
         guard let applicationSupportURL = try? fileManager.url(
@@ -385,10 +380,6 @@ extension UpdateManager {
             }
         }
     }
-}
-
-#if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
-extension UpdateManager {
 
     private func findUpdate() async -> UpdateInfo? {
         let updateInfos = await getUpdateInfos()
@@ -462,7 +453,7 @@ extension UpdateManager {
         let updatesURLContents: (Data, Data)? = await {
             if let updatesURLs = updatesURLs {
                 let (updatesJsonUrl, updatesJsonMinisignURL) = updatesURLs
-                var urlSessionConfig = URLSessionConfiguration.ephemeral
+                let urlSessionConfig = URLSessionConfiguration.ephemeral
                 urlSessionConfig.urlCache = nil
                 urlSessionConfig.requestCachePolicy = .reloadIgnoringCacheData
                 let urlSession = URLSession(configuration: urlSessionConfig)
@@ -595,7 +586,9 @@ extension UpdateManager {
         return false
     }
 }
-#else
+#endif
+
+#if !BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
 extension UpdateManager {
     func findUpdate() async -> UpdateInfo? {
         let bundleIdentifier: String? = Bundle.main.bundleIdentifier
@@ -712,6 +705,7 @@ extension UpdateManager {
 }
 #endif
 
+#if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
 extension UpdateManager: URLSessionDownloadDelegate {
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
         Task {
@@ -834,6 +828,7 @@ extension UpdateManager: URLSessionDownloadDelegate {
         }
     }
 }
+#endif
 
 struct UpdateInfo: Decodable {
     let appVersion: String

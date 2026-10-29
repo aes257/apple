@@ -5,6 +5,7 @@
 
 import SwiftUI
 
+#if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
 struct UpdateDownloaderView: View {
     @ObservedObject private var updateManager: UpdateManager
     var dismissWith: () -> Void
@@ -61,3 +62,4 @@ struct UpdateDownloaderView: View {
         }
     }
 }
+#endif
