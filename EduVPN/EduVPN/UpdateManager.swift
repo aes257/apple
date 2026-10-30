@@ -148,6 +148,12 @@ class UpdateManager: NSObject, ObservableObject {
     private lazy var installerDownloadURLSession = URLSession(configuration: .ephemeral,
                                                               delegate: self,
                                                               delegateQueue: nil)
+    #else
+    struct PersistedUpdateInfo {
+        let appVersion: VersionNumber
+        let minimumOSVersion: VersionNumber
+        let releaseDate: Date
+    }
     #endif
 
     private var installerDownloadTask: URLSessionDownloadTask?
@@ -631,44 +637,15 @@ extension UpdateManager {
             logger.log("\(#function): queryResult.results doesn't contain a result with a matching bundle id. Assuming no update.")
             return nil
         }
-        let dateFormatter = ISO8601DateFormatter()
-        guard let updateReleaseDate = dateFormatter.date(from: result.currentVersionReleaseDate) else {
-            logger.log("\(#function): Unable to parse currentVersionReleaseDate '\(result.currentVersionReleaseDate)'. Assuming no update.")
-            return nil
-        }
-
         let currentAppVersion = VersionNumber(string: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "")
         let currentOSVersion = VersionNumber(osVersion: ProcessInfo.processInfo.operatingSystemVersion)
-        let updateAppVersion = VersionNumber(string: result.version)
-        let updateOSVersion = VersionNumber(string: result.minimumOsVersion)
-        let validUpdateInfo: UpdateInfo? = {
-            if updateOSVersion.isValid() && currentOSVersion >= updateOSVersion {
-                // Update is installable in current OS
-                if updateAppVersion.isValid() && (currentAppVersion < updateAppVersion) {
-                    // Update version is valid and higher than current app version
-                    return UpdateInfo(
-                        appVersion: result.version,
-                        minOSVersion: result.minimumOsVersion,
-                        installURLString: result.trackViewUrl,
-                        sha256HashHexString: nil, changelogURLString: nil
-                    )
-                }
-            }
-            return nil
-        }()
-
-        struct PersistedUpdateInfo {
-            let appVersion: VersionNumber
-            let minimumOSVersion: VersionNumber
-            let releaseDate: Date
-        }
-        let earliestKnownValidUpdateInfo: PersistedUpdateInfo? = {
-            if let lastKnownValidUpdateInfoString = UserDefaults.standard.string(forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue) {
-                let components = lastKnownValidUpdateInfoString.split(separator: ",")
+        let persistedUpdateInfo: PersistedUpdateInfo? = {
+            if let persistedUpdateInfoString = UserDefaults.standard.string(forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue) {
+                let components = persistedUpdateInfoString.split(separator: ",")
                 if components.count == 3 {
                     let appVersion = VersionNumber(string: String(components[0]))
                     let minOSVersion = VersionNumber(string: String(components[1]))
-                    if let releaseDate = dateFormatter.date(from: String(components[2])) {
+                    if let releaseDate = ISO8601DateFormatter().date(from: String(components[2])) {
                         if minOSVersion.isValid() && currentOSVersion >= minOSVersion {
                             if appVersion.isValid() && (currentAppVersion < appVersion) {
                                 return PersistedUpdateInfo(appVersion: appVersion, minimumOSVersion: minOSVersion, releaseDate: releaseDate)
@@ -679,28 +656,74 @@ extension UpdateManager {
             }
             return nil
         }()
+        let (updateInfoToReturn, shouldPersistUpdateInfo) = findUpdateWith(
+            appStoreUpdateInfo: result,
+            currentAppVersion: currentAppVersion,
+            currentOSVersion: currentOSVersion,
+            currentDate: Date(),
+            persistedUpdateInfo: persistedUpdateInfo)
+        if shouldPersistUpdateInfo && (updateInfoToReturn != nil) {
+            let infoString = "\(result.version),\(result.minimumOsVersion),\(result.currentVersionReleaseDate)"
+            UserDefaults.standard.set(infoString, forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue)
+        }
+        return updateInfoToReturn
+    }
 
-        if earliestKnownValidUpdateInfo == nil {
-            // If the persisted update info is not applicable anymore, overwrite it with the current valid one
-            if let validUpdateInfo = validUpdateInfo {
-                let infoString = "\(validUpdateInfo.appVersion),\(validUpdateInfo.minOSVersion),\(result.currentVersionReleaseDate)"
-                UserDefaults.standard.set(infoString, forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue)
+    func findUpdateWith(appStoreUpdateInfo: AppStoreUpdateInfo,
+                        currentAppVersion: VersionNumber,
+                        currentOSVersion: VersionNumber,
+                        currentDate: Date,
+                        persistedUpdateInfo: PersistedUpdateInfo?) -> (UpdateInfo?, Bool) {
+        guard let updateReleaseDate = ISO8601DateFormatter().date(from: appStoreUpdateInfo.currentVersionReleaseDate) else {
+            logger.log("\(#function): Unable to parse currentVersionReleaseDate '\(appStoreUpdateInfo.currentVersionReleaseDate)' in App Store lookup result as a date. Assuming no update.")
+            return (nil, false)
+        }
+        let updateAppVersion = VersionNumber(string: appStoreUpdateInfo.version)
+        let updateOSVersion = VersionNumber(string: appStoreUpdateInfo.minimumOsVersion)
+        let validUpdateInfo: UpdateInfo? = {
+            if updateOSVersion.isValid() && currentOSVersion >= updateOSVersion {
+                // Update is installable in current OS
+                if updateAppVersion.isValid() && (currentAppVersion < updateAppVersion) {
+                    // Update version is valid and higher than current app version
+                    return UpdateInfo(
+                        appVersion: appStoreUpdateInfo.version,
+                        minOSVersion: appStoreUpdateInfo.minimumOsVersion,
+                        installURLString: appStoreUpdateInfo.trackViewUrl,
+                        sha256HashHexString: nil, changelogURLString: nil
+                    )
+                }
             }
+            return nil
+        }()
+        let earliestKnownValidUpdateInfo: PersistedUpdateInfo? = {
+            if let persistedUpdateInfo = persistedUpdateInfo {
+                let persistedMinOSVersion = persistedUpdateInfo.minimumOSVersion
+                let persistedAppVersion = persistedUpdateInfo.appVersion
+                let persistedReleaseDate = persistedUpdateInfo.releaseDate
+                if persistedMinOSVersion.isValid() && currentOSVersion >= persistedMinOSVersion {
+                    if persistedAppVersion.isValid() && (currentAppVersion < persistedAppVersion) {
+                        return PersistedUpdateInfo(
+                            appVersion: persistedAppVersion,
+                            minimumOSVersion: persistedMinOSVersion,
+                            releaseDate: persistedReleaseDate)
+                    }
+                }
+            }
+            return nil
+        }()
+        // If the persisted update info is not applicable anymore, overwrite it with the current valid one
+        let shouldPersist = ((earliestKnownValidUpdateInfo == nil) && (validUpdateInfo != nil))
+        // If currently available update was released a month back, we can show that it is available
+        if currentDate.timeIntervalSince(updateReleaseDate) > (60 * 60 * 24 * 30) /* 1 month */ {
+            return (validUpdateInfo, shouldPersist)
         }
-
-        let now = Date()
-        // If currently available update was released a month back, we can show that as available
-        if now.timeIntervalSince(updateReleaseDate) > (60 * 60 * 24 * 30) /* 1 month */ {
-            return validUpdateInfo
-        }
-
         // If an earlier known update was released a month back, we can show the currently available update
         if let earliestKnownValidUpdateInfo = earliestKnownValidUpdateInfo {
-            if now.timeIntervalSince(earliestKnownValidUpdateInfo.releaseDate) > (60 * 60 * 24 * 30) /* 1 month */ {
-                return validUpdateInfo
+            if currentDate.timeIntervalSince(earliestKnownValidUpdateInfo.releaseDate) > (60 * 60 * 24 * 30) /* 1 month */ {
+                return (validUpdateInfo, shouldPersist)
             }
         }
-        return nil
+        return (nil, false)
     }
 }
 #endif
