@@ -45,7 +45,7 @@ enum AlertError: LocalizedError, Equatable {
                 return reason
             case .vpnError(let vpnError):
                 if vpnError.code == NEVPNError.configurationReadWriteFailed {
-                    return "Could not save the VPN configuration.\n\nIn case you chose 'Don't Allow' in the system prompt, please try to reconnect and select 'Allow' in the system prompt."
+                    return "Could not add the VPN configuration.\n\nIn case you chose 'Don't Allow' in the system prompt, please try to reconnect and select 'Allow' in the system prompt."
                 } else {
                     return String(describing: vpnError)
                 }
