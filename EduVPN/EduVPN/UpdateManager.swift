@@ -116,12 +116,10 @@ class UpdateManager: NSObject, ObservableObject {
         }
     }
 
-    #if os(macOS)
     @AppStorage(UserDefaultsKeys.shouldAutomaticallyCheckForUpdatesKey.rawValue)
-    private var shouldAutomaticallyCheckForUpdates: Bool = true
+    internal var shouldAutomaticallyCheckForUpdates: Bool = true
     @AppStorage(UserDefaultsKeys.isCheckingForUpdatesAllowedKey.rawValue)
-    private var isCheckingForUpdatesAllowed: Bool = true
-    #endif
+    internal var isCheckingForUpdatesAllowed: Bool = true
 
     @Published var isCheckingForUpdatesMessageShown = false
     @Published var isNoUpdatesMessageShown = false
@@ -656,12 +654,18 @@ extension UpdateManager {
             }
             return nil
         }()
+        logger.log("\(#function): appStoreUpdateInfo = \(result)")
+        logger.log("\(#function): currentAppVersion = \(currentAppVersion)")
+        logger.log("\(#function): currentOSVersion = \(currentOSVersion)")
+        logger.log("\(#function): persistedUpdateInfo = \(String(describing: persistedUpdateInfo))")
         let (updateInfoToReturn, shouldPersistUpdateInfo) = findUpdateWith(
             appStoreUpdateInfo: result,
             currentAppVersion: currentAppVersion,
             currentOSVersion: currentOSVersion,
             currentDate: Date(),
             persistedUpdateInfo: persistedUpdateInfo)
+        logger.log("\(#function): updateInfoToReturn = \(String(describing: updateInfoToReturn))")
+        logger.log("\(#function): shouldPersistUpdateInfo = \(shouldPersistUpdateInfo)")
         if shouldPersistUpdateInfo && (updateInfoToReturn != nil) {
             let infoString = "\(result.version),\(result.minimumOsVersion),\(result.currentVersionReleaseDate)"
             UserDefaults.standard.set(infoString, forKey: UserDefaultsKeys.lastKnownValidUpdate.rawValue)

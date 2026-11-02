@@ -20,9 +20,10 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.isStatusItemInColorKey.rawValue) private var isStatusItemInColor: Bool = false
     @AppStorage(UserDefaultsKeys.showInDockKey.rawValue) private var showInDock: Bool = true
     @AppStorage(UserDefaultsKeys.launchAtLoginKey.rawValue) private var launchAtLogin: Bool = false
+    #endif
+
     @AppStorage(UserDefaultsKeys.shouldAutomaticallyCheckForUpdatesKey.rawValue) private var shouldAutomaticallyCheckForUpdates: Bool = true
     @AppStorage(UserDefaultsKeys.isCheckingForUpdatesAllowedKey.rawValue) private var isCheckingForUpdatesAllowed: Bool = true
-    #endif
 
     @State private var isResetAppPopoverShown: Bool = false
     @State private var isLogUnavailableAlertShown: Bool = false
@@ -132,12 +133,10 @@ struct SettingsView: View {
                         .font(.body)
                     Toggle("Launch at login", isOn: $launchAtLogin)
                         .font(.body)
-                    #if BUILDING_FOR_DEVELOPER_ID_DISTRIBUTION
                     if isCheckingForUpdatesAllowed {
                         Toggle("Automatically check for updates", isOn: $shouldAutomaticallyCheckForUpdates)
                             .font(.body)
                     }
-                    #endif
                     Divider()
                         .padding(.vertical, 5)
                     HStack {
@@ -205,6 +204,14 @@ struct SettingsView: View {
                         }
                     }
                     .font(.body)
+                }
+
+                if isCheckingForUpdatesAllowed {
+                    Section("Updates") {
+                        Toggle("Automatically check for updates", isOn: $shouldAutomaticallyCheckForUpdates)
+                            .font(.body)
+                        Text("If enabled, the app informs you if an update is left uninstalled for more than a month")
+                    }
                 }
 
                 Section("Logs") {
