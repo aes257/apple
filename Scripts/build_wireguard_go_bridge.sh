@@ -40,7 +40,17 @@ export PATH=${PATH}:/usr/local/bin:/opt/homebrew/bin
 reqd_go_version="1.27"
 go_version=$(go version)
 if [[ "$go_version" == *"go${reqd_go_version}."* ]]; then
-    cd "$wireguard_go_dir" && /usr/bin/make
+    case "$PLATFORM_NAME" in
+      iphoneos|iphonesimulator)
+        cd "$wireguard_go_dir" && /usr/bin/make
+        ;;
+      macosx)
+        cd "$wireguard_go_dir" && ARCHS="arm64 x86_64" /usr/bin/make
+        ;;
+      *)
+        echo "Unknown platform: $PLATFORM_NAME" && exit 1
+        ;;
+    esac
 else
     echo "Error: Go version ${reqd_go_version} is required" >&2
     exit 1
