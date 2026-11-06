@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.8
+
+- Show "Update available" in App Store apps not updated for >1 month (#599)
+- Improve error when the user doesn't allow app to create VPN (#579)
+- Move to Xcode 27.2
+
 ## 4.1.7
 
 - Improve stability of OpenVPN sessions (#311, #602, #604)
