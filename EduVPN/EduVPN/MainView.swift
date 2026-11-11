@@ -168,8 +168,10 @@ struct MainView: View {
                                                 } label: {
                                                     Label("Delete", systemImage: "trash")
                                                 }
+                                                .disabled(section.isPreConfigured)
                                             }
                                         }
+                                        .deleteDisabled(section.isPreConfigured)
                                     }
                                     .onDelete { indexSet in
                                         indexSet.reversed().forEach {

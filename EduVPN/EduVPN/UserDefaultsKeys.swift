@@ -24,5 +24,5 @@ enum UserDefaultsKeys: String, CaseIterable {
 #endif
     case shouldAutomaticallyCheckForUpdatesKey = "shouldAutomaticallyCheckForUpdates"
     case isCheckingForUpdatesAllowedKey = "isCheckingForUpdatesAllowed"
+    case preConfiguredServersKey = "preConfiguredServers"
 }
-

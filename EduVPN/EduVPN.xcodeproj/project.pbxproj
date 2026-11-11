@@ -296,6 +296,7 @@
 				NetworkMonitor.swift,
 				NetworkMonitorView.swift,
 				NotificationManager.swift,
+				PreConfiguredServersManager.swift,
 				Resources/CountryFlags.xcassets,
 				"Resources/macOS/Assets-Common.xcassets",
 				"Resources/macOS/Assets-eduVPN.xcassets",

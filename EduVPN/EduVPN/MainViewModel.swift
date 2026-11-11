@@ -15,9 +15,21 @@ class MainViewModel: ObservableObject {
     struct Section: Identifiable {
         let serverType: EduVPNCommon.ServerType
         let servers: [EduVPNCommon.Server]
+        let isPreConfigured: Bool
 
-        var title: String { serverType.description }
-        var id: EduVPNCommon.ServerType { serverType }
+        var title: String {
+            if isPreConfigured {
+                return NSLocalizedString("Pre-configured Servers", comment: "list view section header")
+            }
+            return serverType.description
+        }
+
+        var id: String {
+            if isPreConfigured {
+                return "PCS"
+            }
+            return serverType.serverTypeId
+        }
     }
 
     @AppStorage(UserDefaultsKeys.disableAutoConnectAtLaunchKey.rawValue) private var disableAutoConnectAtLaunch: Bool = false
@@ -56,6 +68,7 @@ class MainViewModel: ObservableObject {
     public let networkMonitor: NetworkMonitor
 
     public let updateManager: UpdateManager
+    public let preConfiguredServersManager: PreConfiguredServersManager
 
     private var navigationPathObserver: AnyCancellable?
     private var alertErrorObserver: AnyCancellable?
@@ -74,6 +87,7 @@ class MainViewModel: ObservableObject {
     #endif
 
     public var urlOpener: ((URL) -> Void)? = nil
+    private var isEnsuredThatPreConfiguredServersAreAdded = false
 
     enum PublisherError: Error {
         case timeoutWaitingForNetworkConnectivity
@@ -87,6 +101,7 @@ class MainViewModel: ObservableObject {
 
         self.networkMonitor = NetworkMonitor()
         self.updateManager = UpdateManager(clientId: self.eduVPNCommon.clientId, logger: self.logger)
+        self.preConfiguredServersManager = PreConfiguredServersManager(logger: self.logger)
 
         self._notificationManager = ObservedObject(wrappedValue: NotificationManager(logger: logger))
 
@@ -323,14 +338,87 @@ class MainViewModel: ObservableObject {
         }
     }
 
+    func addMissingPreConfiguredServers(
+        addedCustomServers: [EduVPNCommon.SimpleServerData],
+        preConfiguredServersMap: [String:String]) -> Int {
+            var numberOfServersAdded = 0
+            for preConfiguredServerURLString in preConfiguredServersMap.keys {
+                let isAlreadyAdded = addedCustomServers.contains { $0.identifier == preConfiguredServerURLString }
+                if !isAlreadyAdded {
+                    do {
+                        logger.log("addMissingPreConfiguredServers: Adding pre-configured server \(preConfiguredServerURLString)")
+                        try eduVPNCommon.addServerNonInteractively(serverType: .custom, serverId: preConfiguredServerURLString)
+                        numberOfServersAdded = numberOfServersAdded + 1
+                    } catch {
+                        self.alertError = logged(#function, AlertError(error))
+                    }
+                }
+            }
+            return numberOfServersAdded
+    }
+
+    func sortOutPreConfiguredServers(
+        addedCustomServers: [EduVPNCommon.SimpleServerData],
+        preConfiguredServersMap: [String:String]
+    ) -> ([EduVPNCommon.SimpleServerData], [EduVPNCommon.SimpleServerData]) {
+        var preConfiguredServers: [EduVPNCommon.SimpleServerData] = []
+        var customServers: [EduVPNCommon.SimpleServerData] = []
+        for addedCustomServer in addedCustomServers {
+            if let preConfiguredServerName = preConfiguredServersMap[addedCustomServer.identifier] {
+                if preConfiguredServerName.isEmpty {
+                    preConfiguredServers.append(addedCustomServer)
+                } else {
+                    let server = EduVPNCommon.SimpleServerData(
+                        displayName: .stringForAnyLanguage(preConfiguredServerName),
+                        identifier: addedCustomServer.identifier,
+                        profiles: addedCustomServer.profiles
+                    )
+                    preConfiguredServers.append(server)
+                }
+            } else {
+                customServers.append(addedCustomServer)
+            }
+        }
+        return (preConfiguredServers, customServers)
+    }
+
     func update() async {
         do {
-            let servers = try await eduVPNCommon.listServers()
+            var servers = try await eduVPNCommon.listServers()
+
+            var addedCustomServers = servers.customServers ?? []
+            let preConfiguredServersMap = self.preConfiguredServersManager.preConfiguredServersMap
+            if !isEnsuredThatPreConfiguredServersAreAdded {
+                let numberOfServersAdded = addMissingPreConfiguredServers(
+                    addedCustomServers: addedCustomServers,
+                    preConfiguredServersMap: preConfiguredServersMap)
+                if numberOfServersAdded > 0 {
+                    servers = try await eduVPNCommon.listServers()
+                }
+                isEnsuredThatPreConfiguredServersAreAdded = true
+            }
+
             let instituteAccessServers = servers.instituteAccessServers ?? []
             let secureInternetServer = servers.secureInternetServer
-            let customServers = servers.customServers ?? []
+            addedCustomServers = servers.customServers ?? []
+
+            let (preConfiguredServers, customServers) = sortOutPreConfiguredServers(
+                addedCustomServers: addedCustomServers, preConfiguredServersMap: preConfiguredServersMap)
 
             var sections: [Section] = []
+            if !preConfiguredServers.isEmpty {
+                sections.append(
+                    Section(
+                        serverType: .custom,
+                        servers: preConfiguredServers
+                            .sorted {
+                                ($0.displayName?.stringForCurrentLanguage() ?? "") < ($1.displayName?.stringForCurrentLanguage() ?? "")
+                            }
+                            .map { .customServer($0) },
+                        isPreConfigured: true
+                    )
+                )
+            }
             if !instituteAccessServers.isEmpty {
                 sections.append(
                     Section(
@@ -339,7 +427,8 @@ class MainViewModel: ObservableObject {
                             .sorted {
                                 ($0.displayName?.stringForCurrentLanguage() ?? "") < ($1.displayName?.stringForCurrentLanguage() ?? "")
                             }
-                            .map { .instituteAccessServer($0) }
+                            .map { .instituteAccessServer($0) },
+                        isPreConfigured: false
                     )
                 )
             }
@@ -347,7 +436,8 @@ class MainViewModel: ObservableObject {
                 sections.append(
                     Section(
                         serverType: .secureInternet,
-                        servers: [.secureInternetServer(secureInternetServer)]
+                        servers: [.secureInternetServer(secureInternetServer)],
+                        isPreConfigured: false
                     )
                 )
                 availableSecureInternetCountryCodes = (secureInternetServer.locations ?? [])
@@ -367,7 +457,8 @@ class MainViewModel: ObservableObject {
                         serverType: .custom,
                         servers: customServers
                             .sorted { $0.identifier < $1.identifier }
-                            .map { .customServer($0) }
+                            .map { .customServer($0) },
+                        isPreConfigured: false
                     )
                 )
             }

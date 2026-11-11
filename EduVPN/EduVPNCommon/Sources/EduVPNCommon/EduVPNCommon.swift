@@ -1193,6 +1193,12 @@ extension EduVPNCommon {
             case identifier
             case profiles
         }
+
+        public init(displayName: LanguageMappedString?, identifier: String, profiles: Profiles) {
+            self.displayName = displayName
+            self.identifier = identifier
+            self.profiles = profiles
+        }
     }
 
     public struct InstituteAccessServerData: Decodable, Sendable {
