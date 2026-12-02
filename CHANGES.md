@@ -16,7 +16,7 @@
 ## 4.1.6
 
 - Refine turning off update checking for MDM
-- Enable "Reconnect with TCP" for OpenVPN
+- Enable "Reconnect with TCP" for OpenVPN (#595)
 
 ## 4.1.5
 
@@ -38,7 +38,7 @@
 - Updated Go to 1.26
 - Added privacy manifests
 - Enabled releasing the macOS app outside of the Mac App Store
-- Enabled updating the app when released outside of the Mac App Store
+- Enabled updating the app when released outside of the Mac App Store (#575)
 
 ## 4.1.0
 
