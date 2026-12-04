@@ -394,11 +394,13 @@ extension UpdateManager {
     private func findRelevantUpdate(updateInfos: [UpdateInfo]) -> UpdateInfo? {
         let currentOSVersion = VersionNumber(osVersion: ProcessInfo.processInfo.operatingSystemVersion)
         let currentAppVersion = VersionNumber(string: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "")
+        logger.log("findRelevantUpdate: Current app version is \(currentAppVersion), OS version is \(currentOSVersion)")
         var matchingUpdateAppVersion = VersionNumber(majorVersion: 0, minorVersion: 0, patchVersion: 0)
         var matchingUpdateInfo: UpdateInfo? = nil
         for updateInfo in updateInfos {
             let updateAppVersion = VersionNumber(string: updateInfo.appVersion)
             let minOSVersion = VersionNumber(string: updateInfo.minOSVersion)
+            logger.log("findRelevantUpdate: updates.json has version \(updateAppVersion)")
             if currentOSVersion >= minOSVersion {
                 // Update is installable in current OS
                 if updateAppVersion.isValid() && updateAppVersion >= matchingUpdateAppVersion {
