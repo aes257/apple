@@ -51,8 +51,8 @@ echo "    DEVELOPMENT_TEAM = ${DEVELOPMENT_TEAM}"
 echo "    NOTARYTOOL_KEYCHAIN_PROFILE=${NOTARYTOOL_KEYCHAIN_PROFILE}"
 echo "    APPLICATION_CERTIFICATE_CN=${APPLICATION_CERTIFICATE_CN}"
 echo "    INSTALLER_CERTIFICATE_CN=${INSTALLER_CERTIFICATE_CN}"
-echo "    APP_PROVISIONING_PROFILE_NAME=${APP_PROVISIONING_PROFILE_NAME}"
-echo "    TUN_PROVISIONING_PROFILE_NAME=${TUN_PROVISIONING_PROFILE_NAME}"
+echo "    APP_PROVISIONING_PROFILE_PATH=${APP_PROVISIONING_PROFILE_PATH}"
+echo "    TUN_PROVISIONING_PROFILE_PATH=${TUN_PROVISIONING_PROFILE_PATH}"
 echo "  Inferred data:"
 echo "    MIN_MACOS_VERSION = ${MIN_MACOS_VERSION}"
 
@@ -91,13 +91,23 @@ if [ -z "${INSTALLER_CERTIFICATE_CN}" ]; then
     exit
 fi
 
-if [ -z "${APP_PROVISIONING_PROFILE_NAME}" ]; then
-    echo "APP_PROVISIONING_PROFILE_NAME is not set in ${SIGNING_INPUTS_FILE}"
+if [ -z "${APP_PROVISIONING_PROFILE_PATH}" ]; then
+    echo "APP_PROVISIONING_PROFILE_PATH is not set in ${SIGNING_INPUTS_FILE}"
     exit
 fi
 
-if [ -z "${TUN_PROVISIONING_PROFILE_NAME}" ]; then
-    echo "TUN_PROVISIONING_PROFILE_NAME is not set in ${SIGNING_INPUTS_FILE}"
+if [ -z "${TUN_PROVISIONING_PROFILE_PATH}" ]; then
+    echo "TUN_PROVISIONING_PROFILE_PATH is not set in ${SIGNING_INPUTS_FILE}"
+    exit
+fi
+
+if [ ! -f "${APP_PROVISIONING_PROFILE_PATH}" ]; then
+    echo "File '${APP_PROVISIONING_PROFILE_PATH}' (set as APP_PROVISIONING_PROFILE_PATH) does not exist"
+    exit
+fi
+
+if [ ! -f "${TUN_PROVISIONING_PROFILE_PATH}" ]; then
+    echo "File '${TUN_PROVISIONING_PROFILE_PATH}' (set as TUN_PROVISIONING_PROFILE_PATH) does not exist"
     exit
 fi
 
@@ -106,6 +116,54 @@ echo "Cleaning up any files in dev_id_installer/${SIMPLIFIED_APP_NAME}"
 
 rm -rf "dev_id_installer/${SIMPLIFIED_APP_NAME}"
 mkdir -p "dev_id_installer/${SIMPLIFIED_APP_NAME}"
+
+echo ""
+echo -n "=====> Importing provisioning profiles"
+date "+ (at %H:%M:%S)"
+echo ""
+
+PROV_PROF_DIR="dev_id_installer/${SIMPLIFIED_APP_NAME}/provisioning_profile"
+APP_PROV_PROF_PLIST_FILE_PATH="${PROV_PROF_DIR}/app_provisioning_profile.plist"
+TUN_PROV_PROF_PLIST_FILE_PATH="${PROV_PROF_DIR}/tun_provisioning_profile.plist"
+mkdir -p "${PROV_PROF_DIR}"
+
+security cms -D -i "${APP_PROVISIONING_PROFILE_PATH}" > "${APP_PROV_PROF_PLIST_FILE_PATH}"
+APP_PROVISIONING_PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "${APP_PROV_PROF_PLIST_FILE_PATH}")
+APP_PROVISIONING_PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "${APP_PROV_PROF_PLIST_FILE_PATH}")
+
+security cms -D -i "${TUN_PROVISIONING_PROFILE_PATH}" > "${TUN_PROV_PROF_PLIST_FILE_PATH}"
+TUN_PROVISIONING_PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "${TUN_PROV_PROF_PLIST_FILE_PATH}")
+TUN_PROVISIONING_PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "${TUN_PROV_PROF_PLIST_FILE_PATH}")
+
+if [ "${APP_PROVISIONING_PROFILE_UUID}" == "" ]; then
+    echo "Cannot find UUID in app provisioning profile plist file ${APP_PROV_PROF_PLIST_FILE_PATH}"
+    exit
+fi
+
+if [ "${TUN_PROVISIONING_PROFILE_UUID}" == "" ]; then
+    echo "Cannot find UUID in tun provisioning profile plist file ${TUN_PROV_PROF_PLIST_FILE_PATH}"
+    exit
+fi
+
+if [[ "${APP_PROVISIONING_PROFILE_UUID}" == Error* ]]; then
+    echo "Error finding UUID in app provisioning profile plist file ${APP_PROV_PROF_PLIST_FILE_PATH}: ${APP_PROVISIONING_PROFILE_UUID}"
+    exit
+fi
+
+if [[ "${TUN_PROVISIONING_PROFILE_UUID}" == Error* ]]; then
+    echo "Error finding UUID in tun provisioning profile plist file ${TUN_PROV_PROF_PLIST_FILE_PATH}: ${TUN_PROVISIONING_PROFILE_UUID}"
+    exit
+fi
+
+XCODE_PROVISIONING_PROFILES_DIR="${HOME}/Library/Developer/Xcode/UserData/Provisioning Profiles"
+
+mkdir -p "${XCODE_PROVISIONING_PROFILES_DIR}"
+cp "${APP_PROVISIONING_PROFILE_PATH}" "${XCODE_PROVISIONING_PROFILES_DIR}/${APP_PROVISIONING_PROFILE_UUID}.provisionprofile"
+cp "${TUN_PROVISIONING_PROFILE_PATH}" "${XCODE_PROVISIONING_PROFILES_DIR}/${TUN_PROVISIONING_PROFILE_UUID}.provisionprofile"
+
+echo "Imported provisioning profiles:"
+echo "  App:    ${APP_PROVISIONING_PROFILE_NAME} (${APP_PROVISIONING_PROFILE_UUID})"
+echo "  Tunnel: ${TUN_PROVISIONING_PROFILE_NAME} (${TUN_PROVISIONING_PROFILE_UUID})"
 
 BUILD_ARCHIVE_DIR="dev_id_installer/${SIMPLIFIED_APP_NAME}/build_archive"
 BUILD_ARCHIVE_FILE_PATH="${BUILD_ARCHIVE_DIR}/${SIMPLIFIED_APP_NAME}.xcarchive"

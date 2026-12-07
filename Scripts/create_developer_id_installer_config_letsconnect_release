@@ -10,7 +10,7 @@ DEVELOPMENT_TEAM="D9T87NF4Q7"
 NOTARYTOOL_KEYCHAIN_PROFILE="notarytool-letsconnect-dev-id"
 APPLICATION_CERTIFICATE_CN="Developer ID Application: Commons Caretakers b.v. (D9T87NF4Q7)"
 INSTALLER_CERTIFICATE_CN="Developer ID Installer: Commons Caretakers b.v. (D9T87NF4Q7)"
-APP_PROVISIONING_PROFILE_NAME="to-be-filled"
-TUN_PROVISIONING_PROFILE_NAME="to-be-filled"
+APP_PROVISIONING_PROFILE_PATH="to-be-filled"
+TUN_PROVISIONING_PROFILE_PATH="to-be-filled"
 
 
