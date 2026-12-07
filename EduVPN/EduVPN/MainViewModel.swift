@@ -138,6 +138,9 @@ class MainViewModel: ObservableObject {
 
         self.navigationPathObserver = self.$navigationPath.sink { [weak self] path in
             guard let self = self else { return }
+            // We might be here at launch time.
+            // Don't make eduvpn-common calls till we are registered.
+            guard self.eduVPNCommon.isRegistered else { return }
             if path.count == 0 {
                 // Used pressed back button
                 self.eduVPNCommon.setClientConnectionState(.main)

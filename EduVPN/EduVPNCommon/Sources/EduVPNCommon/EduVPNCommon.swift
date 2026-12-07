@@ -538,6 +538,8 @@ public class EduVPNCommon {
     var currentDiscoverySearchOperationCookie: UInt?
     var currentFailoverTestingOperationCookie: UInt?
 
+    public private(set) var isRegistered = false
+
     private init() {
         guard let clientId = (Bundle.main.infoDictionary?["EDUVPN_CLIENT_ID"] as? String) else {
             fatalError("EDUVPN_CLIENT_ID is not configured in xcconfig or Info.plist")
@@ -569,6 +571,8 @@ public class EduVPNCommon {
         } catch {
             fatalError("Error setting token handlers with libeduvpn-common: \(error)")
         }
+
+        self.isRegistered = true
     }
 
     public func getLog() -> String? {
