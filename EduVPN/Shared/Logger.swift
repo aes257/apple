@@ -228,7 +228,9 @@ private extension Logger {
     @discardableResult
     static func truncateEarlyLogEntries(logFileURL: URL, tempFileURL: URL, osLog: OSLog) -> (Bool, [String]) {
         var tempFileHandle: UnsafeMutablePointer<FILE>?
-        let logFileHandle = fopen(logFileURL.path, "r")
+        guard let logFileHandle = fopen(logFileURL.path, "r") else {
+            return (false, [])
+        }
 
         var bufferPointer: UnsafeMutablePointer<CChar>?
         var bufferSize: Int = 0
@@ -276,9 +278,7 @@ private extension Logger {
             }
         } while (bytesRead > 0)
 
-        if let logFileHandle = logFileHandle {
-            fclose(logFileHandle)
-        }
+        fclose(logFileHandle)
         if let tmpFileHandle = tempFileHandle {
             fclose(tmpFileHandle)
         }
