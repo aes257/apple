@@ -765,9 +765,7 @@ public class EduVPNCommon {
             }
         } catch {
             if let error = error as? EduVPNCommonError {
-                Task {
-                    await serverDelegate?.errorWhenHandlingStateTransition(error: error)
-                }
+                serverDelegate?.errorWhenHandlingStateTransition(error: error)
             } else {
                 NSLog("Unexpected error: \(error)")
             }
