@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.1.9
+
+- Added support for pre-configured servers (#534)
+- Fix crash at launch for some users in iOS (#613)
+- Fix crashes in tunel seen while initializing logging (#614)
+- Updated eduvpn-common to 5.0.4
+- Minor:
+  - More detailed logging when looking for an update using updates.json
+  - Fix typo in alert shown after non-appstore version is updated
+  - create_developer_id_installer.sh: Add importing of provisioning profile
+
 ## 4.1.8
 
 - Show "Update available" in App Store apps not updated for >1 month (#599)
