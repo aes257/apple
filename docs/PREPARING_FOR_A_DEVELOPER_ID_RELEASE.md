@@ -153,7 +153,7 @@ Let's start from the [Apple Developer Portal] homepage.
   - Choose the _Developer ID Application_ certificate created earlier (choose based on the expiry date), click on _Continue_
   - Enter a _Provisioning Profile Name_, say "eduVPN Developer ID App 01JAN2026" (with appropriate app name, and date replaced as current date)
   - Click on _Generate_, then on _Download_. macOS might offer to install it. DO NOT install it.
-  - The file would be in `~/Downloads/`. Move it to a location from where you can use it when building the app. It needs to be imported into Xcode before we build.
+  - The file would be in `~/Downloads/`. Move it to a location from where you can use it when building the app.
 
 ### Create Tunnel's Provisioning Profile
 
@@ -162,7 +162,7 @@ Let's start from the [Apple Developer Portal] homepage.
   - Choose the _Developer ID Application_ certificate created earlier (choose based on the expiry date), click on _Continue_
   - Enter a _Provisioning Profile Name_, say "eduVPN Developer ID Tunnel 01JAN2026" (with appropriate app name, and date replaced as current date)
   - Click on _Generate_, then on _Download_. macOS might offer to install it. DO NOT install it.
-  - The file would be in `~/Downloads/`. Move it to a location from where you can use it when building the app. It needs to be imported into Xcode before we build.
+  - The file would be in `~/Downloads/`. Move it to a location from where you can use it when building the app.
 
 ## Prepare the build machine
 
@@ -176,43 +176,15 @@ Let's start from the [Apple Developer Portal] homepage.
 
 #### Setup Provisioning Profiles for Let's Connect
 
-  - In Xcode (assuming Xcode 26):
-  - Go to: View > Navigators > Project (if this has no visible effect, that's fine, you might already in the correct tab)
-  - Select the EduVPN project in the top of the list on the left pane
-  - Set the app's provisioning profile
-      - Under `TARGETS` in the editor pane, select _EduVPN-macOS-Dev-ID_
-      - Go to the _Signing and Capabilities_ tab
-      - Select the _LetsConnect-Release_ configuration under _Signing and Capabilities_
-      - Ensure _Automaticaly manage signing_ is unchecked
-      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *Let's Connect App's Provisioning Profile* downloaded from the Apple Developer portal.
-      - Edit the `Scripts/create_developer_id_installer_config_letsconnect_release` file and set the name of this provisioning profile as shown in Xcode as the value of `APP_PROVISIONING_PROFILE_NAME`
-  - Set the tunnel's provisioning profile
-      - Under `TARGETS` in the editor pane, select _TunnelExtension-macOS-Dev-ID_
-      - Go to the _Signing and Capabilities_ tab
-      - Select the _LetsConnect-Release_ configuration under _Signing and Capabilities_
-      - Ensure _Automaticaly manage signing_ is unchecked
-      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *Let's Connect Tunnel's Provisioning Profile* downloaded from the Apple Developer portal.
-      - Edit the `Scripts/create_developer_id_installer_config_letsconnect_release` file and set the name of this provisioning profile as shwn in Xcode as the value of `TUN_PROVISIONING_PROFILE_NAME`
+  - Edit the `Scripts/create_developer_id_installer_config_letsconnect_release` file
+      - Set `APP_PROVISIONING_PROFILE_PATH` to the full file path of the app provisioning profile downloaded from the [Apple Developer Portal]
+      - Set `TUN_PROVISIONING_PROFILE_PATH` to the full file path of the tunnel provisioning profile downloaded from the [Apple Developer Portal]
 
 #### Setup Provisioning Profiles for eduVPN
 
-  - In Xcode (assuming Xcode 26):
-  - Go to: View > Navigators > Project (if this has no visible effect, that's fine, you might already in the correct tab)
-  - Select the EduVPN project in the top of the list on the left pane
-  - Set the app's provisioning profile
-      - Under `TARGETS` in the editor pane, select _EduVPN-macOS-Dev-ID_
-      - Go to the _Signing and Capabilities_ tab
-      - Select the _EduVPN-Release_ configuration under _Signing and Capabilities_
-      - Ensure _Automaticaly manage signing_ is unchecked
-      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *eduVPN App's Provisioning Profile* downloaded from the Apple Developer portal.
-      - Edit the `Scripts/create_developer_id_installer_config_eduvpn_release` file and set the name of this provisioning profile as shown in Xcode as the value of `APP_PROVISIONING_PROFILE_NAME`
-  - Set the tunnel's provisioning profile
-      - Under `TARGETS` in the editor pane, select _TunnelExtension-macOS-Dev-ID_
-      - Go to the _Signing and Capabilities_ tab
-      - Select the _EduVPN-Release_ configuration under _Signing and Capabilities_
-      - Ensure _Automaticaly manage signing_ is unchecked
-      - Click on the _Provisioning Profile_ dropdown menu. Choose _Import profile_ and choose the *eduVPN Tunnel's Provisioning Profile* downloaded from the Apple Developer portal.
-      - Edit the `Scripts/create_developer_id_installer_config_eduvpn_release` file and set the name of this provisioning profile as shown in Xcode as the value of `TUN_PROVISIONING_PROFILE_NAME`
+  - Edit the `Scripts/create_developer_id_installer_config_eduvpn_release` file
+      - Set `APP_PROVISIONING_PROFILE_PATH` to the full file path of the app provisioning profile downloaded from the [Apple Developer Portal]
+      - Set `TUN_PROVISIONING_PROFILE_PATH` to the full file path of the tunnel provisioning profile downloaded from the [Apple Developer Portal]
 
 ### Store app-specific password in the keychain
 
