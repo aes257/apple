@@ -1,7 +1,7 @@
 %global gomodulesmode GO111MODULE=on
     
 Name:           python3-eduvpn-common
-Version:        5.0.0
+Version:        5.0.4
 Release:        1%{?dist}
 Summary:        Python3 eduvpn-common wrapper
 
@@ -46,6 +46,18 @@ popd
 %{python3_sitelib}/eduvpn_common-%{version}*
 
 %changelog
+* Tue Nov 03 2026 Jeroen Wijenbergh <jeroen.wijenbergh@geant.org> - 5.0.4-1
+- New version
+
+* Wed Jul 22 2026 Jeroen Wijenbergh <jeroen.wijenbergh@geant.org> - 5.0.3-1
+- New version
+
+* Fri Apr 24 2026 Jeroen Wijenbergh <jeroen.wijenbergh@geant.org> - 5.0.2-1
+- New version
+
+* Wed Mar 18 2026 Jeroen Wijenbergh <jeroen.wijenbergh@geant.org> - 5.0.1-1
+- New version
+
 * Tue Mar 17 2026 Jeroen Wijenbergh <jeroen.wijenbergh@geant.org> - 5.0.0-1
 - New version
 

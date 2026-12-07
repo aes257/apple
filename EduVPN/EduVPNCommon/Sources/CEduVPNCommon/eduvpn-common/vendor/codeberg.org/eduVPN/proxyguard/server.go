@@ -3,17 +3,20 @@ package proxyguard
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"path/filepath"
 	"strings"
 	"time"
 )
 
 type tunnelServer struct {
 	wgaddr *net.UDPAddr
+	logip  bool
 }
 
 func (s tunnelServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -93,6 +96,10 @@ func (s tunnelServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
+	// Log originating ip and port if requested
+	if s.logip {
+		log.Logf("%v proxied as %v", r.RemoteAddr, wgconn.LocalAddr().String())
+	}
 	// tunnel the traffic using the buffered connection
 	err = tunnel(r.Context(), wgconn, brw, nil)
 	if err == nil {
@@ -111,7 +118,7 @@ func (s tunnelServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // wgp is the WireGuard port
 // tcpp is the TCP listening port
 // to is the IP:PORT string
-func Server(ctx context.Context, listen string, to string) error {
+func Server(ctx context.Context, listen string, to string, logip bool, credentialsDir string) error {
 	wgaddr, err := net.ResolveUDPAddr("udp", to)
 	if err != nil {
 		return err
@@ -125,14 +132,23 @@ func Server(ctx context.Context, listen string, to string) error {
 		return err
 	}
 	s := &http.Server{
-		Handler:      tunnelServer{wgaddr: wgaddr},
+		Handler:      tunnelServer{wgaddr: wgaddr, logip: logip},
 		ReadTimeout:  time.Second * 10,
 		WriteTimeout: time.Second * 10,
+		TLSConfig:    &tls.Config{MinVersion: tls.VersionTLS13},
 	}
+	// only enable HTTP/1.0 and HTTP/1.1
+	s.Protocols = new(http.Protocols)
+	s.Protocols.SetHTTP1(true)
 
 	errc := make(chan error, 1)
 	log.Logf("ready and listening on %s", tcpaddr.String())
 	go func() {
+		if credentialsDir != "" {
+			errc <- s.ServeTLS(tcpconn, filepath.Join(credentialsDir, "fullchain.pem"), filepath.Join(credentialsDir, "privkey.pem"))
+
+			return
+		}
 		errc <- s.Serve(tcpconn)
 	}()
 	defer func() {

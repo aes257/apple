@@ -22,7 +22,7 @@ func NewPinger(gateway string, size int) (*Pinger, error) {
 	if isV4 {
 		l, err = icmp.ListenPacket("ip4:icmp", "0.0.0.0")
 	} else {
-		l, err = icmp.ListenPacket("ip6:icmp", "::")
+		l, err = icmp.ListenPacket("ip6:ipv6-icmp", "::")
 	}
 	if err != nil {
 		return nil, fmt.Errorf("failed creating ping with error: %w", err)

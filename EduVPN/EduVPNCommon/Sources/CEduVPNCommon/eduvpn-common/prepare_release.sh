@@ -76,9 +76,9 @@ fi
 dch -v ${PROJECT_VERSION} --distribution unstable "New version"
 
 # Update fedora spec
-sed -i "s/^Version:.*/Version:        ${PROJECT_VERSION}/" rpm/specs/python3-eduvpn-common.spec
+sed -i "s/^Version:.*/Version:        ${PROJECT_VERSION}/" rpm/SPECS/python3-eduvpn-common.spec
 # We set the author and email the same as debian's
-sed -i "/^%changelog/a * $(LC_ALL=C date +'%a %b %d %Y') ${DEBFULL_NAME} <${DEBEMAIL}> - ${PROJECT_VERSION}-1\n- New version\n" rpm/specs/python3-eduvpn-common.spec
+sed -i "/^%changelog/a * $(LC_ALL=C date +'%a %b %d %Y') ${DEBFULL_NAME} <${DEBEMAIL}> - ${PROJECT_VERSION}-1\n- New version\n" rpm/SPECS/python3-eduvpn-common.spec
 
 # Replace version number
 # replace in internal/commonver

@@ -17,8 +17,8 @@ jobs:
     strategy:
       matrix:
         image:
-          - "fedora:42"
-          - "fedora:43"
+          - "fedora:44"
+          - "fedora:45"
         arch:
           - "amd64"
 

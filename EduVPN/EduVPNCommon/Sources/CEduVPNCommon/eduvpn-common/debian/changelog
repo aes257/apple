@@ -1,3 +1,27 @@
+python3-eduvpn-common (5.0.4) unstable; urgency=medium
+
+  * New version
+
+ -- dev <jeroen.wijenbergh@geant.org>  Tue, 03 Nov 2026 12:50:44 +0100
+
+python3-eduvpn-common (5.0.3) unstable; urgency=medium
+
+  * New version
+
+ -- Jeroen Wijenbergh <jeroen.wijenbergh@geant.org>  Wed, 22 Jul 2026 13:59:15 +0200
+
+python3-eduvpn-common (5.0.2) unstable; urgency=medium
+
+  * New version
+
+ -- Jeroen Wijenbergh <jeroen.wijenbergh@geant.org>  Fri, 24 Apr 2026 14:38:06 +0200
+
+python3-eduvpn-common (5.0.1) unstable; urgency=medium
+
+  * New version
+
+ -- Jeroen Wijenbergh <jeroen.wijenbergh@geant.org>  Wed, 18 Mar 2026 16:35:50 +0100
+
 python3-eduvpn-common (5.0.0) unstable; urgency=medium
 
   * New version

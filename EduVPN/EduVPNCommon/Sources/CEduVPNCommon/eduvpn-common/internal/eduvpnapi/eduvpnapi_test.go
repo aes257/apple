@@ -43,7 +43,8 @@ func tokenHandler(t *testing.T, gt []string) func(http.ResponseWriter, *http.Req
 {
 	"access_token": "validaccess",
 	"refresh_token": "validrefresh",
-	"expires_in": 3600
+	"expires_in": 3600,
+	"token_type": "bearer"
 }
 		`))
 			if err != nil {

@@ -7,6 +7,7 @@ package eduoauth
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -176,6 +177,12 @@ func (oauth *OAuth) tokenResponse(reader io.Reader) (*TokenResponse, error) {
 		return nil, fmt.Errorf("failed to decode JSON: %w", err)
 	}
 
+	// we only support bearer tokens
+	// this type is case insensitive
+	if !strings.EqualFold(res.Type, "bearer") {
+		return nil, fmt.Errorf("token type is not bearer: %v", res.Type)
+	}
+
 	return &res, nil
 }
 
@@ -254,7 +261,7 @@ func (oauth *OAuth) tokensWithAuthCode(ctx context.Context, authCode string) err
 	if err != nil {
 		// else just read the whole body to get the error response and return
 		b, rerr := io.ReadAll(read)
-		if err != nil {
+		if rerr != nil {
 			// We do error: %v here and not %w is because we do not want to wrap the error
 			// As it is not the actual cause of the error
 			// It is just there for misc info
@@ -446,9 +453,9 @@ func (s *exchangeSession) Authcode(values url.Values) (string, error) {
 	if state == "" {
 		return "", fmt.Errorf("no parameter 'state' found in URL")
 	}
-	// The state is the first entry
-	if state != s.State {
-		return "", fmt.Errorf("failed matching state; expected '%s' got '%s'", s.State, state)
+	// Compare the state parameter in constant time
+	if subtle.ConstantTimeCompare([]byte(state), []byte(s.State)) != 1 {
+		return "", fmt.Errorf("state parameter does not match")
 	}
 
 	// check if an error is present

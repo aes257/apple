@@ -64,7 +64,8 @@ func verifyWithKeys(
 	default:
 		return false, fmt.Errorf(
 			"invalid filename '%s'; expected 'server_list.json' or 'organization_list.json'",
-			filename)
+			filename,
+		)
 	}
 
 	sig, err := minisign.DecodeSignature(signatureFileContent)
@@ -76,7 +77,8 @@ func verifyWithKeys(
 	if forcePrehash && sig.SignatureAlgorithm != [2]byte{'E', 'D'} {
 		return false, fmt.Errorf(
 			"invalid signature algorithm '%s'; expected `ED (BLAKE2b-prehashed EdDSA)`",
-			sig.SignatureAlgorithm[:])
+			sig.SignatureAlgorithm[:],
+		)
 	}
 
 	// Find allowed key used for signature

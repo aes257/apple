@@ -15,10 +15,9 @@ jobs:
         image:
           - "debian:bookworm"
           - "debian:trixie"
-          - "ubuntu:jammy"
           - "ubuntu:noble"
-          - "ubuntu:plucky"
-          - "ubuntu:questing"
+          - "ubuntu:resolute"
+          - "ubuntu:stonking"
         # Add arm64 here for ARM builds
         arch:
           - "amd64"

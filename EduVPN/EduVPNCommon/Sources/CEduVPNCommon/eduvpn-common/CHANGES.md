@@ -1,3 +1,21 @@
+# 5.0.4 (2026-11-03)
+* RPM/DEB: Update targets to build for
+* Deps: Update
+
+# 5.0.3 (2026-07-22)
+* Ping Windows: Fix v6 malformed packet
+* Update dependencies
+
+# 5.0.2 (2026-04-24)
+* Dependencies: Update
+* Building: Build for Ubuntu 26.04
+* Tests: Add token type bearer in responses for eduoauth-go v2.1.0 update
+* Go: Require 1.25
+
+# 5.0.1 (2026-03-18)
+* Pip packaging:
+  - Fix so file path in Python wrapper
+
 # 5.0.0 (2026-03-17)
 * MacOS:
   - Use a 'custom redirect' for OAuth for the move to ASWebAuthenticationSession

@@ -1,3 +1,8 @@
+# 2.1.0 (2026-04-24)
+- Check if tokens are actually bearer
+- Compare state parameter in constant time
+- Fix wrong error check
+
 # 2.0.2 (2026-02-23)
 - Add more logging regarding requests
 

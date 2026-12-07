@@ -6,4 +6,4 @@ package commonver
 
 // Version is the latest version
 // Update this when releasing
-const Version = "5.0.0"
+const Version = "5.0.4"

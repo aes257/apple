@@ -177,7 +177,8 @@ func testServer(t *testing.T) *test.Server {
 {
 	"access_token": "validaccess",
 	"refresh_token": "validrefresh",
-	"expires_in": 3600
+	"expires_in": 3600,
+	"token_type": "bearer"
 }`,
 		},
 		{

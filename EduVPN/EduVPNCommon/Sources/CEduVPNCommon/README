@@ -4,9 +4,12 @@ When libeduvpn_common is updated, the following should be done:
 
   - Edit VERSION in Makefile.update_eduvpn_common
   - Run: make -f Makefile.update_eduvpn_common
+    - In case wget is unable to download the tar bundle and minisig,
+      download using a browser and place the files in the current
+      directory
   - Update ./libeduvpn_common.h
   - Update ./exports.h
     - Copy from eduvpn-common/exports/exports.h
 
 Current version of eduvpn-common is:
-  4.0.0
+  5.0.4

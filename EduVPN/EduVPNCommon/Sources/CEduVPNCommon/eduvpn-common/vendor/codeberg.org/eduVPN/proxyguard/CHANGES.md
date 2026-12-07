@@ -1,3 +1,17 @@
+# 2.2.0 (2026-11-02)
+- Server:
+  - Add support for TLS using systemd's CREDENTIALS_DIRECTORY env var
+  - Only accept HTTP/1.0 and HTTP/1.1 connections
+  - Remove systemd sysconfig file
+
+# 2.1.1 (2026-08-26)
+- Systemd Server: Allow specifying other args through environment file
+
+# 2.1.0 (2026-08-25)
+- Server: Conditionally log the originating IP (default disabled)
+- Go: Update to 1.26
+- CI: Use Codeberg runner
+
 # 2.0.1 (2025-08-14)
 - Client: Disable HTTP/2
 - Contrib: fix vpn_setup.sh script for 2.x ProxyGuard client
