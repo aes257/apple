@@ -121,7 +121,9 @@ class MainViewModel: ObservableObject {
         let stateFilePath = eduVPNCommon.eduVPNCommonConfigStateFilePath
         let hasCurrentVersionData = FileManager.default.fileExists(atPath: stateFilePath)
         Task {
+            self.logger.log("About to register with eduvpn-common")
             await self.eduVPNCommon.register()
+            self.logger.log("Registered with eduvpn-common")
             if !hasCurrentVersionData && DataMigration.hasOldAppData() {
                 await MainActor.run {
                     self.isMigratingDataFromPreviousVersion = true
