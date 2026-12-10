@@ -551,17 +551,16 @@ public class EduVPNCommon {
         self.eduVPNCommonConfigStateFilePath = storagePath.appending("/state.json")
     }
 
+    @MainActor
     public func register() async {
         let appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown version"
-
-        #if os(iOS)
-        // We sometimes observe a Go runtime crash in iOS on app launch,
-        // so we delay making our first Go call
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        #endif
+        let localClientId = self.clientId
+        let localConfigStoragePath = self.eduVPNCommonConfigStoragePath
 
         do {
-            try register(name: clientId, version: appVersion, configDirectory: eduVPNCommonConfigStoragePath)
+            try await Task.detached(priority: .userInitiated) {
+                try self.register(name: localClientId, version: appVersion, configDirectory: localConfigStoragePath)
+            }.value
         } catch {
             fatalError("Error registering with libeduvpn-common: \(error)")
         }
@@ -571,7 +570,6 @@ public class EduVPNCommon {
         } catch {
             fatalError("Error setting token handlers with libeduvpn-common: \(error)")
         }
-
         self.isRegistered = true
     }
 
@@ -580,7 +578,7 @@ public class EduVPNCommon {
         return try? String(contentsOf: logURL)
     }
 
-    private func register(name: String, version: String, configDirectory: String) throws {
+    private nonisolated func register(name: String, version: String, configDirectory: String) throws {
         try name.withCString { nameCStr in
             try version.withCString { versionCStr in
                 try configDirectory.withCString { configDirectoryCStr in
@@ -955,7 +953,9 @@ public class EduVPNCommon {
         let errorCStr = Deregister()
         let result = processCallResult(errorCStr: errorCStr)
         switch result {
-            case .success(_): return
+            case .success(_):
+                self.isRegistered = false
+                return
             case .error(let error): throw error
         }
     }
