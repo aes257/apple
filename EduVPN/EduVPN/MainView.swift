@@ -299,6 +299,7 @@ struct MainView: View {
                     viewModel.isMigratingDataFromPreviousVersion ||
                     viewModel.isSystemExtensionActivationControlsShown ||
                     viewModel.updateManager.isOpeningInstallerPackage ||
+                    !viewModel.eduVPNCommon.isRegistered ||
                     !viewModel.isTunnelManagerInitialized)
             .onAppear {
                 viewModel.urlOpener = { url in
