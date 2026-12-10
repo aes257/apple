@@ -100,7 +100,7 @@ class DataMigration {
     }
 
     @MainActor
-    static func migrate(logger: Logger) async throws {
+    static func migrate(logger: Logger) async {
         guard let oldAppData = readOldAppData() else { return }
         let eduVPNCommon = EduVPNCommon.shared
 
@@ -134,7 +134,11 @@ class DataMigration {
             // updating disco server_list.json and retry. Failing that, add as custom server.
             if !unmigratedServerBaseURLs.isEmpty {
                 logger.log("\(#function): Updating discovery servers")
-                _ = try await eduVPNCommon.getDiscoveryServers(searchQuery: "", shouldUseCachedDataOnly: false)
+                do {
+                    _ = try await eduVPNCommon.getDiscoveryServers(searchQuery: "", shouldUseCachedDataOnly: false)
+                } catch {
+                    logger.log("\(#function): Error updating discovery servers: \(error)")
+                }
                 logger.log("\(#function): Updated discovery servers")
                 for serverURLString in unmigratedServerBaseURLs {
                     do {

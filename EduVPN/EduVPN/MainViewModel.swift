@@ -126,7 +126,7 @@ class MainViewModel: ObservableObject {
                 await MainActor.run {
                     self.isMigratingDataFromPreviousVersion = true
                 }
-                try await DataMigration.migrate(logger: logger)
+                await DataMigration.migrate(logger: logger)
                 await self.update()
                 await MainActor.run {
                     self.isMigratingDataFromPreviousVersion = false
