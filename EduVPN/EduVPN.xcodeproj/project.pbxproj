@@ -54,6 +54,9 @@
 		6FD53E092F484FA9000C95CF /* TunnelKitOpenVPN in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E082F484FA9000C95CF /* TunnelKitOpenVPN */; };
 		6FD53E0B2F484FAD000C95CF /* TunnelKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E0A2F484FAD000C95CF /* TunnelKit */; };
 		6FD53E0D2F484FB1000C95CF /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FD53E0C2F484FB1000C95CF /* WireGuardKit */; };
+		6FE84AC130D94FF100B41304 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6F82E1682D4B5E9900FE9E22 /* WireGuardKit */; };
+		6FE84AC230D94FF100B41304 /* BLAKE2 in Frameworks */ = {isa = PBXBuildFile; productRef = 6F0E0A5C2F9768DD00B374AD /* BLAKE2 */; };
+		6FE84AC330D94FF100B41304 /* WireGuardKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FBA09C92D96750D00A46C53 /* WireGuardKit */; };
 		6FE9C3C82D49E658000E2D4F /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
 		6FE9C3C92D49E658000E2D4F /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C62D49E5F8000E2D4F /* PacketTunnelProvider.swift */; };
 		6FE9C3CA2D49E665000E2D4F /* TunnelConfiguration+WgQuickConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FE9C3C32D49E5F8000E2D4F /* TunnelConfiguration+WgQuickConfig.swift */; };
@@ -222,10 +225,10 @@
 		6F48C1A42DF00FD500C3B065 /* GovVPN-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "GovVPN-macOS.xcconfig"; path = "xcconfig/GovVPN-macOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-iOS.xcconfig"; path = "xcconfig/LetsConnect-iOS.xcconfig"; sourceTree = "<group>"; };
 		6F48C1A62DF00FD500C3B065 /* LetsConnect-macOS.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = "LetsConnect-macOS.xcconfig"; path = "xcconfig/LetsConnect-macOS.xcconfig"; sourceTree = "<group>"; };
-		6FBA09E32D96750D00A46C53 /* .app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = .app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FBA09E32D96750D00A46C53 /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC1A4FD2D421C59005DF64E /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC5C4AB2F46C07600775A51 /* eduVPN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = eduVPN.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		6FC5C4EF2F46C15E00775A51 /* TunnelExtension.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = "TunnelExtension.systemextension"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FC5C4EF2F46C15E00775A51 /* net.roopc.eduVPN-mac-developerid.TunnelExtension.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = "net.roopc.eduVPN-mac-developerid.TunnelExtension.systemextension"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-macOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6FC8D1B02D48CF8E006107CF /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
 		6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "TunnelExtension-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -234,6 +237,7 @@
 		6FD53DF72F484F44000C95CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6FD53DF82F484F44000C95CF /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		6FD53DF92F484F44000C95CF /* TunnelExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TunnelExtension.entitlements; sourceTree = "<group>"; };
+		6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = AppVersion.xcconfig; sourceTree = "<group>"; };
 		6FE9C3B92D49E5F8000E2D4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6FE9C3BA2D49E5F8000E2D4F /* TunnelExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TunnelExtension.entitlements; sourceTree = "<group>"; };
 		6FE9C3BC2D49E5F8000E2D4F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -340,6 +344,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FE84AC330D94FF100B41304 /* WireGuardKit in Frameworks */,
 				6FBA09D32D96750D00A46C53 /* libeduvpn_common.a in Frameworks */,
 				6FBA09D42D96750D00A46C53 /* TunnelKitOpenVPN in Frameworks */,
 				6FBA09D52D96750D00A46C53 /* EduVPNCommon in Frameworks */,
@@ -352,6 +357,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6FE84AC230D94FF100B41304 /* BLAKE2 in Frameworks */,
+				6FE84AC130D94FF100B41304 /* WireGuardKit in Frameworks */,
 				6FD0BC8D2D54A2FE00C78717 /* libeduvpn_common.a in Frameworks */,
 				6F82E16B2D4B5EC700FE9E22 /* TunnelKitOpenVPN in Frameworks */,
 				6F8EF1002D535E60003692D3 /* EduVPNCommon in Frameworks */,
@@ -427,6 +434,7 @@
 				6FE9C3E42D49E936000E2D4F /* Shared */,
 				6FE9C3C72D49E5F8000E2D4F /* TunnelExtension */,
 				6FC8D1AF2D48CF8E006107CF /* Frameworks */,
+				6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */,
 				6FC1A4FE2D421C59005DF64E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -437,9 +445,9 @@
 				6FC1A4FD2D421C59005DF64E /* eduVPN.app */,
 				6FC8D1AE2D48CF8E006107CF /* TunnelExtension-macOS.appex */,
 				6FC8D1F22D48D2B5006107CF /* TunnelExtension-iOS.appex */,
-				6FBA09E32D96750D00A46C53 /* .app */,
+				6FBA09E32D96750D00A46C53 /* eduVPN.app */,
 				6FC5C4AB2F46C07600775A51 /* eduVPN.app */,
-				6FC5C4EF2F46C15E00775A51 /* TunnelExtension.systemextension */,
+				6FC5C4EF2F46C15E00775A51 /* net.roopc.eduVPN-mac-developerid.TunnelExtension.systemextension */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -621,7 +629,7 @@
 				6FBA09CD2D96750D00A46C53 /* EduVPNCommon */,
 			);
 			productName = EduVPN;
-			productReference = 6FBA09E32D96750D00A46C53 /* .app */;
+			productReference = 6FBA09E32D96750D00A46C53 /* eduVPN.app */;
 			productType = "com.apple.product-type.application";
 		};
 		6FC1A4FC2D421C59005DF64E /* EduVPN-macOS */ = {
@@ -672,9 +680,6 @@
 				6FD53DC92F484C74000C95CF /* PBXTargetDependency */,
 				6FC5C4F92F46C15E00775A51 /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (
-				6FC5C4AC2F46C07600775A51 /* EduVPN-macOS-Dev-ID */,
-			);
 			name = "EduVPN-macOS-Dev-ID";
 			packageProductDependencies = (
 				6FD53DE62F484D61000C95CF /* TunnelKitOpenVPN */,
@@ -700,9 +705,6 @@
 			dependencies = (
 				6FD53DF62F484EB4000C95CF /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (
-				6FC5C4F12F46C15E00775A51 /* TunnelExtension-macOS-Dev-ID */,
-			);
 			name = "TunnelExtension-macOS-Dev-ID";
 			packageProductDependencies = (
 				6FD53E062F484FA5000C95CF /* TunnelKitOpenVPNAppExtension */,
@@ -711,7 +713,7 @@
 				6FD53E0C2F484FB1000C95CF /* WireGuardKit */,
 			);
 			productName = "TunnelExtension-macOS-Dev-ID";
-			productReference = 6FC5C4EF2F46C15E00775A51 /* TunnelExtension.systemextension */;
+			productReference = 6FC5C4EF2F46C15E00775A51 /* net.roopc.eduVPN-mac-developerid.TunnelExtension.systemextension */;
 			productType = "com.apple.product-type.system-extension";
 		};
 		6FC8D1AD2D48CF8E006107CF /* TunnelExtension-macOS */ = {
@@ -1049,6 +1051,7 @@
 /* Begin XCBuildConfiguration section */
 		6F2828822D759CEB00BA384F /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1262,6 +1265,7 @@
 		};
 		6F28288A2D759D3700BA384F /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1456,6 +1460,7 @@
 		};
 		6F2828922D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -1549,6 +1554,7 @@
 		};
 		6F2828942D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1593,6 +1599,7 @@
 		};
 		6F2828962D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1609,6 +1616,7 @@
 		};
 		6F2828972D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1653,6 +1661,7 @@
 		};
 		6F2828992D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1669,6 +1678,7 @@
 		};
 		6F28289A2D759D6400BA384F /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -2159,6 +2169,7 @@
 		};
 		6FC1A50A2D421C5A005DF64E /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -2221,6 +2232,7 @@
 		};
 		6FC1A50B2D421C5A005DF64E /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6FE84B7530D9500D00B41304 /* AppVersion.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
