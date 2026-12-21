@@ -12,8 +12,23 @@ GOOS_iphonesimulator := ios
 
 export CGO_ENABLED := 1
 export GOOS := $(GOOS_$(PLATFORM_NAME))
-export CGO_CFLAGS := -isysroot $(SDKROOT)
-export CGO_LDFLAGS := -isysroot $(SDKROOT)
+
+# When called from Xcode, IPHONEOS_DEPLOYMENT_TARGET / MACOSX_DEPLOYMENT_TARGET are set
+# from the build settings. We pass the minimum OS version to the C compiler explicitly,
+# rather than relying on clang reading these environment variables, because Go's build
+# cache takes CGO_CFLAGS into account but not the environment variables. Without this,
+# objects compiled earlier for a different minimum OS version get reused from the cache.
+ifneq ($(IPHONEOS_DEPLOYMENT_TARGET),)
+MIN_VERSION_FLAG_iphoneos := -miphoneos-version-min=$(IPHONEOS_DEPLOYMENT_TARGET)
+MIN_VERSION_FLAG_iphonesimulator := -mios-simulator-version-min=$(IPHONEOS_DEPLOYMENT_TARGET)
+endif
+ifneq ($(MACOSX_DEPLOYMENT_TARGET),)
+MIN_VERSION_FLAG_macosx := -mmacosx-version-min=$(MACOSX_DEPLOYMENT_TARGET)
+endif
+MIN_VERSION_FLAG := $(MIN_VERSION_FLAG_$(PLATFORM_NAME))
+
+export CGO_CFLAGS := -isysroot $(SDKROOT) $(MIN_VERSION_FLAG)
+export CGO_LDFLAGS := -isysroot $(SDKROOT) $(MIN_VERSION_FLAG)
 
 # -tags=release is needed for libeduvpn-common to have server discovery info embedded in it
 export GOFLAGS := -tags=release
