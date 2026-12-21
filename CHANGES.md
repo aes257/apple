@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.11
+
+- Attempt to fix EduVPNCommon build for fixing crash at launch for some users in iOS (#615)
+
 ## 4.1.10
 
 - Attempt a better fix for crash at launch for some users in iOS (#615)
