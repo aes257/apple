@@ -2,3 +2,6 @@
 // Both iOS and macOS apps use the same version number.
 
 APP_MARKETING_VERSION = 4.1.10
+
+MACOSX_DEPLOYMENT_TARGET = 13.0
+IPHONEOS_DEPLOYMENT_TARGET = 16.0
