@@ -11,7 +11,7 @@ GOOS_iphoneos := ios
 GOOS_iphonesimulator := ios
 CGO_FLAGS_macosx := -isysroot $(SDKROOT) -mmacosx-version-min=${MACOSX_DEPLOYMENT_TARGET}
 CGO_FLAGS_iphoneos := -isysroot $(SDKROOT) -mios-version-min=${IPHONEOS_DEPLOYMENT_TARGET}
-CGO_FLAGS_iphoneosimulator := -isysroot $(SDKROOT) -mios-simulator-version-min=${IPHONEOS_DEPLOYMENT_TARGET}
+CGO_FLAGS_iphonesimulator := -isysroot $(SDKROOT) -mios-simulator-version-min=${IPHONEOS_DEPLOYMENT_TARGET}
 
 export CGO_ENABLED := 1
 export GOOS := $(GOOS_$(PLATFORM_NAME))
