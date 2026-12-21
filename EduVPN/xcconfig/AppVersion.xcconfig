@@ -2,3 +2,9 @@
 // Both iOS and macOS apps use the same version number.
 
 APP_MARKETING_VERSION = 4.1.10
+
+// The minimum iOS version for all iOS targets (app, tunnel extension, and the
+// Go libraries built by the BuildEduVPNCommon-iOS and WireGuardGoBridge-iOS targets).
+// Don't set this in the Xcode project's build settings; set it only here.
+
+IPHONEOS_DEPLOYMENT_TARGET = 16.0

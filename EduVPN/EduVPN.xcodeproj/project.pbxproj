@@ -1205,6 +1205,7 @@
 		};
 		6F2828872D759CEB00BA384F /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1231,7 +1232,6 @@
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1250,6 +1250,7 @@
 		};
 		6F2828892D759CEB00BA384F /* LetsConnect-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1408,6 +1409,7 @@
 		};
 		6F28288F2D759D3700BA384F /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -1431,7 +1433,6 @@
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1451,6 +1452,7 @@
 		};
 		6F2828912D759D3700BA384F /* LetsConnect-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A52DF00FD500C3B065 /* LetsConnect-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -1620,6 +1622,7 @@
 		};
 		6F2828972D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1646,7 +1649,6 @@
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1665,6 +1667,7 @@
 		};
 		6F2828992D759D5600BA384F /* GovVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1823,6 +1826,7 @@
 		};
 		6F28289F2D759D6400BA384F /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -1846,7 +1850,6 @@
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1866,6 +1869,7 @@
 		};
 		6F2828A12D759D6400BA384F /* GovVPN-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A32DF00FD500C3B065 /* GovVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -1879,6 +1883,7 @@
 		};
 		6F97824A2D5B3B9100607EF2 /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -1895,6 +1900,7 @@
 		};
 		6F97824B2D5B3B9100607EF2 /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -1931,7 +1937,6 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1977,7 +1982,6 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2023,7 +2027,6 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2069,7 +2072,6 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
@@ -2116,7 +2118,6 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
@@ -2163,7 +2164,6 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = (
@@ -3449,7 +3449,6 @@
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3478,7 +3477,6 @@
 				INFOPLIST_FILE = TunnelExtension/iOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = TunnelExtensioniOS;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3527,6 +3525,7 @@
 		};
 		6FC8D22E2D48D94D006107CF /* EduVPN-Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUGGING_SYMBOLS = YES;
@@ -3543,6 +3542,7 @@
 		};
 		6FC8D22F2D48D94D006107CF /* EduVPN-Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 6F48C1A12DF00FD500C3B065 /* EduVPN-iOS.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
