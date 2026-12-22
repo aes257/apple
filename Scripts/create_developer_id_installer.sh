@@ -30,11 +30,11 @@ fi
 
 # Read min macOS deployment version from Xcode project file
 XCODEPROJ_PKG="EduVPN/EduVPN.xcodeproj"
-XCODEPROJ_FILE="${XCODEPROJ_PKG}/project.pbxproj"
-if [ -e ${XCODEPROJ_FILE} ]; then
-	MIN_MACOS_VERSION=$(grep -w "MACOSX_DEPLOYMENT_TARGET" ${XCODEPROJ_FILE} | head -n 1 | cut -d';' -f1 | cut -d'=' -f2 |  tr -d ' ')
+APPVERSION_XCCONFIG_FILE="EduVPN/xcconfig/AppVersion.xcconfig"
+if [ -e ${APPVERSION_XCCONFIG_FILE} ]; then
+	MIN_MACOS_VERSION=$(grep -w "MACOSX_DEPLOYMENT_TARGET" ${APPVERSION_XCCONFIG_FILE} | head -n 1 | cut -d';' -f1 | cut -d'=' -f2 |  tr -d ' ')
 else
-	echo "Can't find '${XCODEPROJ_FILE}'. Please run this script from the repo root directory."
+	echo "Can't find '${APPVERSION_XCCONFIG_FILE}'. Please run this script from the repo root directory."
 	exit
 fi
 if [ -z "${MIN_MACOS_VERSION}" ]; then
