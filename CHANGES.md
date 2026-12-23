@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.1.14
+
+- Minor fix in out-of-AppStore build script
+
 ## 4.1.13
 
 - No code changes
