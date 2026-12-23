@@ -16,18 +16,25 @@ of the app.
 The setting can be set using the `defaults` command (macOS only) or through MDM
 (macOS and iOS).
 
+When setting it using the `defaults` command in macOS, you may see an error
+like "Error: Could not write domain". That indicates you need to give
+permission for your terminal app (Terminal, iTerm, etc.) to access the folder
+where the preferences are stored. In that case, please grant your terminal app
+permission in _System Settings_ > _Privacy & Security_ > _Full Disk Access_
+and run the `defaults` command again.
+
 ### Examples
 
 Here are some ways to set this setting through the command-line:
 
   - A single server
-    - `defaults write <app_id> PreAddedInstituteAccessServers -string "https://demo.eduvpn.nl/"`
+    - `defaults write <app_id> preConfiguredServers -string "https://demo.eduvpn.nl/"`
   - A single server with a name
-    - `defaults write <app_id> PreAddedInstituteAccessServers -string "Demo Server=https://demo.eduvpn.nl/"`
+    - `defaults write <app_id> preConfiguredServers -string "Demo Server=https://demo.eduvpn.nl/"`
   - Multiple servers, comma-separated
-    - `defaults write <app_id> PreAddedInstituteAccessServers -string "https://demo.eduvpn.nl/,https://vpn.tuxed.net/"`
+    - `defaults write <app_id> preConfiguredServers -string "https://demo.eduvpn.nl/,https://vpn.tuxed.net/"`
   - Multiple servers with names, comma-separated
-    - `defaults write <app_id> PreAddedInstituteAccessServers -string "Demo Server=https://demo.eduvpn.nl/,Fr Ko=https://vpn.tuxed.net/"`
+    - `defaults write <app_id> preConfiguredServers -string "Demo Server=https://demo.eduvpn.nl/,Fr Ko=https://vpn.tuxed.net/"`
 
 For reference, the are the app ids for each app that can be used in place of `<app_id>` in the above examples:
 
