@@ -653,7 +653,6 @@
 			name = "EduVPN-macOS";
 			packageProductDependencies = (
 				6F82E1662D4B5E9600FE9E22 /* TunnelKitOpenVPNAppExtension */,
-				6F82E1682D4B5E9900FE9E22 /* WireGuardKit */,
 				6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */,
 				6F82E16C2D4B5ED400FE9E22 /* TunnelKit */,
 				6F8EF0FF2D535E60003692D3 /* EduVPNCommon */,
@@ -3758,11 +3757,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */;
 			productName = TunnelKitOpenVPNAppExtension;
-		};
-		6F82E1682D4B5E9900FE9E22 /* WireGuardKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 6FC2AAD82D48DA8B00BFEB8A /* XCRemoteSwiftPackageReference "wireguard-apple" */;
-			productName = WireGuardKit;
 		};
 		6F82E16A2D4B5EC700FE9E22 /* TunnelKitOpenVPN */ = {
 			isa = XCSwiftPackageProductDependency;
