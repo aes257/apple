@@ -408,6 +408,10 @@ class ServerDetailViewModel: ObservableObject {
             if tunnelManager.isVPNOn() {
                 self.state = .connected
             } else {
+                // Refresh the profile picker before showing the 'not connected' state,
+                // so that the user can switch to another profile even if connecting
+                // with the current profile fails
+                updateProfilePickerWithCurrentServer()
                 self.state = .notConnected
             }
             self.alertError = logged(#function, AlertError(error))
@@ -475,7 +479,8 @@ class ServerDetailViewModel: ObservableObject {
     }
 
     @MainActor
-    func configureProfilePicker(with profilesMap: [String:EduVPNCommon.Profile], selectedProfileId: String?) {
+    func configureProfilePicker(with profiles: EduVPNCommon.Profiles) {
+        let profilesMap = profiles.map ?? [:]
         let availableProfiles = profilesMap
             .map { ($0.key, $0.value) }
             .sorted {
@@ -488,21 +493,41 @@ class ServerDetailViewModel: ObservableObject {
             }
         self.availableProfiles = availableProfiles
         self.isChangingProfileSelectionInCode = true
-        self.selectedProfileId = selectedProfileId ?? availableProfiles.first?.0 ?? ""
+        if profilesMap[profiles.current] != nil {
+            self.selectedProfileId = profiles.current
+        } else {
+            self.selectedProfileId = availableProfiles.first?.0 ?? ""
+        }
         self.isChangingProfileSelectionInCode = false
+    }
+
+    /// The server as stored in eduvpn-common, if it's the server handled by this view model.
+    ///
+    /// eduvpn-common stores the profile list and the chosen profile of a server before
+    /// it asks the server for a VPN config, so these are available even when that fails.
+    private func storedCurrentServer() -> EduVPNCommon.Server? {
+        guard let currentServer = try? eduVPNCommon.getCurrentServer(),
+              currentServer.serverType == server.serverType,
+              currentServer.serverId == server.serverId else {
+            return nil
+        }
+        return currentServer
+    }
+
+    @MainActor
+    private func updateProfilePickerWithCurrentServer() {
+        if let currentServer = storedCurrentServer() {
+            configureProfilePicker(with: currentServer.profiles)
+        }
     }
 
     @MainActor
     private func updateControlsWithCurrentServer() throws {
         logger.log("\(#function)")
         var currentProfileName: EduVPNCommon.LanguageMappedString?
-        if let currentServer = try? eduVPNCommon.getCurrentServer() {
-            let currentProfileId = currentServer.profiles.current
-            currentProfileName = currentServer.profiles.map?[currentProfileId]?.displayName
-            self.configureProfilePicker(with: currentServer.profiles.map ?? [:], selectedProfileId: currentProfileId)
-            self.isChangingProfileSelectionInCode = true
-            self.selectedProfileId = currentProfileId
-            self.isChangingProfileSelectionInCode = false
+        if let currentServer = storedCurrentServer() {
+            currentProfileName = currentServer.profiles.map?[currentServer.profiles.current]?.displayName
+            self.configureProfilePicker(with: currentServer.profiles)
         }
 
         self.canReconnectWithTCP = tunnelManager.canReconnectWithTCP()
@@ -721,6 +746,10 @@ class ServerDetailViewModel: ObservableObject {
                 }
             }
         } else {
+            if state != .waitingForProfileSelection && storedCurrentServer()?.profiles.current == profileId {
+                // Already the current profile. Nothing to do.
+                return
+            }
             Task {
                 do {
                     try self.eduVPNCommon.setProfileId(self.selectedProfileId)
@@ -754,16 +783,7 @@ extension ServerDetailViewModel: EduVPNCommonServerDelegate {
     }
 
     func askForProfileSelection(profiles: EduVPNCommon.Profiles) {
-        let profilesMap = (profiles.map ?? [:])
-        let selectedProfileId: String? = {
-            if !profiles.current.isEmpty {
-                if profilesMap.contains(where: { $0.key == profiles.current }) {
-                    return profiles.current
-                }
-            }
-            return nil
-        }()
-        configureProfilePicker(with: profilesMap, selectedProfileId: selectedProfileId)
+        configureProfilePicker(with: profiles)
         self.state = .waitingForProfileSelection
     }
 

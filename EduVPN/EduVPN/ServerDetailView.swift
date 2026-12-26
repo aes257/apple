@@ -314,7 +314,7 @@ struct ServerDetailAdditionalControl: View {
             .frame(height: verticalSizeClass == .compact ? nil : 60)
             ZStack {
                 switch viewModel.state {
-                    case .waitingForProfileSelection, .notConnected, .connected, .connecting, .testingConnection, .disconnecting, .reconnecting:
+                    case .notStarted, .waitingForProfileSelection, .notConnected, .connected, .connecting, .testingConnection, .disconnecting, .reconnecting:
                         if !viewModel.availableProfiles.isEmpty {
                             VStack {
                                 #if os(macOS)
