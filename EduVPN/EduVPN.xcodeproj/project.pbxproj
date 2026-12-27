@@ -3735,10 +3735,10 @@
 		};
 		6FC2AAD92D48DE9D00BFEB8A /* XCRemoteSwiftPackageReference "tunnelkit" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://codeberg.org/eduVPN/tunnelkit.git";
+			repositoryURL = "https://github.com/aes257/tunnelkit.git";
 			requirement = {
 				kind = revision;
-				revision = 3c46fe83dee1b1022ea35f51150d5371812a88df;
+				revision = 77c60494a300d281038eabe428e9297d2c7d7c41;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

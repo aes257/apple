@@ -30,9 +30,9 @@
     {
       "identity" : "tunnelkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://codeberg.org/eduVPN/tunnelkit.git",
+      "location" : "https://github.com/aes257/tunnelkit.git",
       "state" : {
-        "revision" : "3c46fe83dee1b1022ea35f51150d5371812a88df"
+        "revision" : "77c60494a300d281038eabe428e9297d2c7d7c41"
       }
     },
     {
